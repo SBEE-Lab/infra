@@ -40,6 +40,12 @@ Linux 빌드 호스트에서 해당 호스트를 빌드합니다.
 nix build .#checks.x86_64-linux.nixos-psi
 ```
 
+모듈의 VM 테스트는 `modules/<모듈>/test/default.nix`에 NixOS test 모듈로 둡니다. 이 디렉터리가 있으면 `checks/flake-module.nix`가 `nixosModule-<모듈>`로 등록하므로 따로 적지 않습니다.
+
+```bash
+nix build .#checks.x86_64-linux.nixosModule-<모듈>
+```
+
 macOS에서는 일상적인 검증으로 Linux system toplevel을 빌드하지 않습니다. 호스트 평가와 native CI를 우선하고, 필요한 개별 Linux 테스트는 명시적인 `x86_64-linux` 속성으로 실행합니다.
 
 Python 변경:
