@@ -25,6 +25,18 @@
           edge-pairs = pkgs.callPackage ./edge-pairs.nix { inherit (self) nixosConfigurations; };
         }
       );
+      nixosModules = lib.optionalAttrs (system == "x86_64-linux") (
+        lib.mapAttrs'
+          (
+            name: _:
+            lib.nameValuePair "nixosModule-${name}" (
+              self.nixosConfigurations.eta.pkgs.testers.runNixOSTest ../modules/${name}/test
+            )
+          )
+          (
+            lib.filterAttrs (name: _: builtins.pathExists ../modules/${name}/test) (builtins.readDir ../modules)
+          )
+      );
     in
     {
       treefmt = {
@@ -34,6 +46,7 @@
         inherit (self') formatter;
       }
       // nixosMachines
+      // nixosModules
       // packages
       // devShells;
     };
