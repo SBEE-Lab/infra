@@ -41,6 +41,7 @@ nav = [
     { "백업" = "admin/backup.md" },
     { "객체 스토리지" = "admin/object-storage.md" },
     { "CI/CD" = "admin/ci-cd.md" },
+    { "k3s" = "admin/k3s.md" },
     { "아키텍처" = "admin/architecture.md" },
     { "아키텍처 도식" = [
       { "도식 모음" = "admin/architecture-diagrams.md" },
