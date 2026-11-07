@@ -18,6 +18,7 @@ RAID1은 디스크 한 개의 장애에 대비할 뿐 백업을 대체하지 않
 - `/home`, HDD 데이터 경로, `/workspace`, `/dev`, `/proc`, `/run`, `/sys`, `/var/log/journal`은 제외합니다. systemd journal은 백업 중에도 기록되어 borg가 경고로 끝나고, 로그는 Loki에 따로 수집됩니다.
 - `/nix/store/*.drv.chroot`와 `/nix/store/*.lock`도 제외합니다. Nix 빌드가 백업 중에 이 경로를 만들고 지우면 borg가 경고로 끝납니다. `*.lock`은 이름이 `Cargo.lock`이나 `flake.lock`인 store path도 제외하므로, 전체 복원 후 `nix-store --verify --check-contents --repair`로 빠진 경로를 다시 받습니다. `cannot repair path`로 실패한 경로는 Nix DB에 유효한 상태로 남아 일반 평가로는 다시 생기지 않습니다. 그 경로를 쓰는 flake를 `nix eval --repair`로 평가해 다시 만듭니다.
 - 실행 중인 PostgreSQL 데이터 디렉터리는 제외하고, 백업 전에 생성한 SQL 덤프를 포함합니다.
+- Docker가 켜진 호스트는 Docker data-root(기본 `/var/lib/docker`)를 제외합니다. 이미지와 빌드 캐시는 다시 받거나 다시 빌드할 수 있습니다.
 - `--one-file-system`으로 명시하지 않은 다른 마운트를 따라가지 않습니다.
 
 HDD의 연구 데이터와 사용자 홈은 이 백업으로 보호하지 않습니다. 해당 데이터의 별도 보호 정책이 필요합니다.
