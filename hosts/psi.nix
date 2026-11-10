@@ -40,6 +40,7 @@ in
     ../modules/container-registry
     ../modules/rustfs
     ../modules/vllm
+    ../modules/agentgateway
     ../modules/biodb
     ../modules/biodb/databases.nix
   ];
@@ -84,6 +85,8 @@ in
   };
 
   services.fstrim.enable = true;
+
+  services.agentgateway.enable = true;
 
   networking.hostName = "psi";
 
