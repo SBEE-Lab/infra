@@ -8,7 +8,7 @@ let
   pushBot = "docker-push-bot";
   admin = "registry-admin";
   credential = name: "/run/credentials/zot.service/${name}";
-  # CI overwrites the <image>-cache:buildkit tag on every build.
+  # CI overwrites its cache/<project>/<image>:buildkit tag on every build.
   pushActions = [
     "read"
     "create"
@@ -75,7 +75,7 @@ in
           # Fixed keys keep UI sessions valid across zot restarts.
           sessionKeysFile = credential "session-keys.json";
         };
-        # Only research/ and infra/ exist for non-admins; any other repository
+        # Only these top-level paths exist for non-admins; any other repository
         # matches no pattern and is denied. zot applies the single longest
         # matching pattern, so a more specific pattern must restate every
         # policy it should keep.
@@ -97,6 +97,22 @@ in
               {
                 groups = [ "sjanglab-students" ];
                 actions = [ "read" ];
+              }
+            ];
+            # Upstream images kept with their digests for build base layers.
+            # Only CI reads them; admins manage what gets mirrored.
+            "mirror/**".policies = [
+              {
+                users = [ pushBot ];
+                actions = [ "read" ];
+              }
+            ];
+            # BuildKit caches are overwritten on every build and disposable,
+            # so only CI reads them.
+            "cache/**".policies = [
+              {
+                users = [ pushBot ];
+                actions = pushActions;
               }
             ];
             "infra/**".policies = [

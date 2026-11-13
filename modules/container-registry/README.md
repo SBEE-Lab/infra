@@ -8,11 +8,14 @@ docker and skopeo pull from local disk without leaving the host.
 ## Repository layout
 
 - `research/<project>/<image>:<version>` for project images.
-- `research/base/<image>:<version>` for shared runtimes such as PyTorch.
+- `research/base/<image>:<version>` for shared runtimes the lab builds.
+- `mirror/<registry>/<path>:<tag>` for upstream base images kept unchanged,
+  such as `mirror/docker.io/pytorch/pytorch`. The upstream digest is
+  preserved, so Dockerfiles pin it.
+- `cache/<project>/<image>:buildkit` for CI BuildKit caches.
 - `infra/<image>:<version>` for service and CI images.
 
-Other paths are reserved for administrators. CI keeps its BuildKit cache next to
-each image as `<image>-cache:buildkit`.
+Other paths are reserved for administrators.
 
 Only publish redistributable build artifacts. Images must not contain model
 parameters, research data, internal source code, credentials, or software whose
@@ -22,12 +25,12 @@ license prohibits redistribution.
 
 Every request needs a login; there is no anonymous pull.
 
-| Identity | `research/**` | `infra/**` |
-| --- | --- | --- |
-| `sjanglab-admins`, `registry-admin` | read, push, overwrite, delete | same |
-| `docker-push-bot` | read, push, overwrite tags | same |
-| `sjanglab-researchers` | read, push new tags | none |
-| `sjanglab-students` | read | none |
+| Identity | `research/**` | `mirror/**` | `cache/**`, `infra/**` |
+| --- | --- | --- | --- |
+| `sjanglab-admins`, `registry-admin` | read, push, overwrite, delete | same | same |
+| `docker-push-bot` | read, push, overwrite tags | read | read, push, overwrite tags |
+| `sjanglab-researchers` | read, push new tags | none | none |
+| `sjanglab-students` | read | none | none |
 
 Researchers cannot overwrite a published tag, so a version always names the
 same image. `registry-admin` is a break-glass account for recovery when
