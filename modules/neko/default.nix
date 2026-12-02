@@ -152,12 +152,6 @@ in
     restartUnits = [ "podman-neko.service" ];
   };
 
-  # ca.x is cask's Dure CA endpoint. Dure's current ca.n default is not
-  # published, so keep this private alias explicit until the registry owns it.
-  networking.extraHosts = lib.mkAfter ''
-    fdec:ca5f:90ad:6fdd:8e76:62fc:c0f7:297d ca.x
-  '';
-
   # A private .n certificate keeps OAuth callbacks inside Naru.
   # acme-setup owns /var/lib/acme as acme:acme, including certificates
   # received by acme-sync. Keep nginx able to read both local and synced keys.
@@ -166,7 +160,7 @@ in
   security.acme = {
     acceptTerms = true;
     defaults.email = "sjang.bioe@gmail.com";
-    certs.${domain}.server = "https://ca.x/acme/acme/directory";
+    certs.${domain}.server = config.dure.ca.acmeURL;
   };
   services.nginx = {
     enable = true;
