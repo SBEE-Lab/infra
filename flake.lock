@@ -417,10 +417,10 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1795344026,
-        "narHash": "sha256-tr8TEE2K/7YpaD/+1/TIunv4N2G4V8351L0zza4j7dM=",
+        "lastModified": 1795951474,
+        "narHash": "sha256-5Go16eMJJd6yCmZt28qbnXwW7SEC60w2/TrmBYF7dcw=",
         "ref": "main",
-        "rev": "d001828f3f847f9977fe79730b00c7d634bf14ba",
+        "rev": "64f57c3edf85af3b5ebc0154cf3657f1394d2000",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/SBEE-Lab/nixpkgs"
