@@ -71,6 +71,7 @@ let
       "modules/monitoring/secrets.yaml" = [ "rho" ];
       "modules/n8n/secrets.yaml" = [ "tau" ];
       "terraform/authentik/neko-secrets.yaml" = [ "rho" ];
+      "terraform/authentik/rustfs-secrets.yaml" = [ "psi" ];
       "modules/nextcloud/secrets.yaml" = [ "tau" ];
       "modules/nfs/secrets.yaml" = [ "psi" ];
       "modules/niks3/secrets.yaml" = [ "psi" ];

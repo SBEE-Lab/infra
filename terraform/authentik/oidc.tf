@@ -162,6 +162,26 @@ locals {
       group_property_mapping_keys = ["registry"]
       property_mappings           = local.oidc_default_property_mappings
     }
+    rustfs = {
+      name            = "RustFS"
+      slug            = "rustfs"
+      client_id       = "rustfs"
+      client_secret   = data.sops_file.rustfs_secrets.data["RUSTFS_OIDC_CLIENT_SECRET"]
+      client_type     = "confidential"
+      sub_mode        = "hashed_user_id"
+      meta_launch_url = "https://s3.sjanglab.org/rustfs/console/"
+      allowed_redirect_uris = [
+        {
+          matching_mode     = "strict"
+          redirect_uri_type = "authorization"
+          url               = "https://s3.sjanglab.org/rustfs/admin/v3/oidc/callback/authentik"
+        },
+      ]
+      property_mappings = concat(
+        local.oidc_default_property_mappings,
+        [authentik_property_mapping_provider_scope.rustfs_policy.id],
+      )
+    }
     vaultwarden = {
       name            = "Vaultwarden"
       slug            = "vaultwarden"
@@ -202,6 +222,17 @@ resource "authentik_property_mapping_provider_scope" "quorum_slack" {
   expression = <<-EOF
     connection = request.user.usersourceconnection_set.filter(source__slug="slack").first()
     return {"slack_user_id": connection.identifier} if connection else {}
+  EOF
+}
+
+# RustFS takes policy names only from this claim; without it a login gets none.
+resource "authentik_property_mapping_provider_scope" "rustfs_policy" {
+  name       = "rustfs-policy"
+  scope_name = "rustfs"
+  expression = <<-EOF
+    if ak_is_group_member(request.user, name="sjanglab-admins"):
+        return {"rustfs_policy": ["consoleAdmin"]}
+    return {}
   EOF
 }
 
