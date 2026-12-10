@@ -40,6 +40,7 @@ in
     ../modules/backup/borg.nix
     ../modules/niks3
     ../modules/container-registry
+    ../modules/rustfs
     ../modules/vllm
     ../modules/biodb
     ../modules/biodb/databases.nix

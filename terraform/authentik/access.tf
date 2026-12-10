@@ -18,6 +18,7 @@ locals {
     quorum      = local.lab
     # zot maps the groups claim to repository permissions; staff get none.
     registry = local.members
+    rustfs   = ["sjanglab_admins"]
   }
 
   app_uuids = merge(

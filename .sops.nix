@@ -68,9 +68,11 @@ let
       ];
       "modules/buildbot/secrets.yaml" = [ "psi" ];
       "modules/container-registry/secrets.yaml" = [ "psi" ];
+      "modules/rustfs/secrets.yaml" = [ "psi" ];
       "modules/monitoring/secrets.yaml" = [ "rho" ];
       "modules/n8n/secrets.yaml" = [ "tau" ];
       "terraform/authentik/neko-secrets.yaml" = [ "rho" ];
+      "terraform/authentik/rustfs-secrets.yaml" = [ "psi" ];
       "modules/nextcloud/secrets.yaml" = [ "tau" ];
       "modules/nfs/secrets.yaml" = [ "psi" ];
       "modules/niks3/secrets.yaml" = [ "psi" ];
