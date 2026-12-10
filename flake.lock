@@ -125,11 +125,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796202378,
-        "narHash": "sha256-I1iz5DFP/prHdP2fSytIhTGj2zsNjWt9n5EGPNZRd/E=",
+        "lastModified": 1796219588,
+        "narHash": "sha256-v6GMsD00765vgwL9hHRkWeWsP1jDD4XdhnMMhJn0RKY=",
         "owner": "dure-net",
         "repo": "dure",
-        "rev": "9e7d8ffa857b64ea761d1903179465f1cc4b6b8c",
+        "rev": "beb68747970f4be5538bfa32d2bfbe63307e023f",
         "type": "github"
       },
       "original": {
