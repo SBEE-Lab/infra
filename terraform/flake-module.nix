@@ -91,6 +91,7 @@
           p.hashicorp_local
           p.hashicorp_null
           p.cloudflare_cloudflare
+          p.aminueza_minio
           authentikProvider
           headscaleProvider
           healthchecksioProvider
