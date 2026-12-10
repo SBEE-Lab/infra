@@ -10,7 +10,7 @@ let
   domain = "cloud.sjanglab.org";
   whiteboardPort = 3002;
   certDir = "/var/lib/acme/${domain}";
-  rhwp-viewer = inputs.rhwp-nextcloud.packages.${pkgs.stdenv.hostPlatform.system}.rhwp-viewer;
+  rhwp-nextcloud = inputs.rhwp.packages.${pkgs.stdenv.hostPlatform.system}.rhwp-nextcloud;
   oidcProvider = {
     identifier = "authentik";
     clientId = "4GdFUqIaLHa3Hx5VnMul6RU8iaJG8GqtUHXHjfqo";
@@ -89,7 +89,7 @@ in
         groupfolders
         ;
 
-      rhwpviewer = rhwp-viewer;
+      rhwpviewer = rhwp-nextcloud;
     };
 
     phpOptions = {
