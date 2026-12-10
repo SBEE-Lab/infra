@@ -76,6 +76,7 @@ in
     ../modules/buildbot/edge-proxy.nix
     ../modules/gitea-mq
     ../modules/container-registry/edge-proxy.nix
+    ../modules/rustfs/edge-proxy.nix
     ../modules/nginx/edge.nix
     ../modules/niks3/edge-proxy.nix
     ../modules/uptermd

@@ -135,6 +135,16 @@ resource "cloudflare_dns_record" "container_registry" {
   comment = "Container Registry public endpoint on eta"
 }
 
+resource "cloudflare_dns_record" "rustfs" {
+  zone_id = data.sops_file.secrets.data["CLOUDFLARE_ZONE_ID"]
+  name    = "s3.sjanglab.org"
+  content = "141.164.53.203"
+  type    = "A"
+  ttl     = 300
+  proxied = false
+  comment = "RustFS S3 public endpoint on eta"
+}
+
 resource "cloudflare_dns_record" "k3s" {
   zone_id = data.sops_file.secrets.data["CLOUDFLARE_ZONE_ID"]
   name    = "k3s.sjanglab.org"
