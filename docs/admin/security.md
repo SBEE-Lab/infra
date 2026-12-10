@@ -177,6 +177,7 @@ inv update-sops-files
 | `logging.sjanglab.org` | eta | eta (public edge), rho (동기화, 인증·Grafana) |
 | `status.sjanglab.org` | eta | eta |
 | `nixbot.sjanglab.org` | eta | eta (public edge), psi (동기화, service stack) |
+| `s3.sjanglab.org` | eta | eta (public edge), psi (동기화, RustFS) |
 | `mq.sjanglab.org` | eta | eta |
 | `upterm.sjanglab.org` | eta | eta |
 

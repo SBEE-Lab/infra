@@ -24,6 +24,7 @@ Nix가 provider 버전의 단일 기준입니다. 실행 cache는 unit별 `.terr
 |------|------|
 | `dns` | 공개 ingress가 필요한 Cloudflare DNS. 내부 서비스 이름은 Headscale split DNS |
 | `r2` | 서비스 bucket·custom domain. niks3, Stalwart blobs, eta Restic 등 |
+| `rustfs` | psi RustFS의 서비스 계정, 계정별 bucket과 canned policy. [객체 스토리지](object-storage.md#service-accounts) 참조 |
 | `authentik` | 사용자·그룹, proxy/OIDC provider, application, outpost attachment, policy·claim mapping |
 | `headscale` | Authentik과 같은 사용자 inventory에서 생성한 database ACL policy |
 | `healthchecksio` | dead-man checks와 기존 Slack integration 연결 |
@@ -41,6 +42,7 @@ Terraform은 Authentik의 구조(그룹, 앱 접근 binding, 앱, source, flow, 
 |--------|----------------|
 | Nextcloud | OIDC provider/client, group·quota claim mapping |
 | Vaultwarden | OIDC provider/client |
+| RustFS | admins 전용 OIDC provider/client, `rustfs_policy` claim mapping |
 | n8n | admins·researchers Forward Auth |
 | Grafana/logging | admins Forward Auth |
 | Gatus/status | 구성원 Forward Auth |
