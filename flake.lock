@@ -34,11 +34,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1795759412,
-        "narHash": "sha256-36gdc+7S0mTtghwB3GOKs4YBm7gqULVUL87DMpjq6sE=",
+        "lastModified": 1796648038,
+        "narHash": "sha256-0nowgKR6xPxnDBNFne9clXTTaN8lyOb7j0HDU46rDNE=",
         "owner": "nix-community",
         "repo": "authentik-nix",
-        "rev": "e1c27387944d5c6fac1ae292b42ba8fc4dec11cb",
+        "rev": "0038838895d6f40ccfef2a38bc770b43b3ab42df",
         "type": "github"
       },
       "original": {
@@ -67,11 +67,11 @@
     "client-ts-generator-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1795438551,
-        "narHash": "sha256-ErSUTsHDDChfZkZ/WKzqRueE/Zwvnx+caII35f0/SY0=",
+        "lastModified": 1796049971,
+        "narHash": "sha256-elIZvxtfh1Va4mDx4RxyjsGU3hgP/Fye34I2CPmMwG0=",
         "owner": "goauthentik",
         "repo": "client-ts",
-        "rev": "ba7f2f42f438cca186bb42c5a8ea89bf7fcd7a54",
+        "rev": "6105967d4e89bcd4b72bfca4eabdd081e2e83c22",
         "type": "github"
       },
       "original": {
