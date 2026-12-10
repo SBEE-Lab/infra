@@ -140,7 +140,11 @@
 
               # Shell formatters & linter
               shellcheck.enable = true;
-              shfmt.enable = true;
+              shfmt = {
+                enable = true;
+                indent_size = 2;
+                simplify = true;
+              };
 
               # Infrastructure as Code
               terraform.enable = true;
