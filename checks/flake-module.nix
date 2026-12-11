@@ -21,6 +21,9 @@
           lib.mapAttrs (_: config: config.config.system.build.toplevel) self.nixosConfigurations
         )
       );
+      nixosTests = lib.optionalAttrs (system == "x86_64-linux") {
+        stalwart = self.nixosConfigurations.eta.pkgs.testers.runNixOSTest ./stalwart;
+      };
     in
     {
       treefmt = {
@@ -30,6 +33,7 @@
         inherit (self') formatter;
       }
       // nixosMachines
+      // nixosTests
       // packages
       // devShells;
     };
