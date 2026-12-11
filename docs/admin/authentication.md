@@ -32,6 +32,7 @@ sudo ak create_recovery_key 5 akadmin    # 유효 시간은 분 단위
 | Headscale | OIDC | VPN 로그인 시 그룹 기반 접근 제어 |
 | Nextcloud | OIDC (`user_oidc`) | SSO 로그인 |
 | Vaultwarden | OIDC (PKCE) | SSO 로그인 |
+| Bulwark 웹메일 | OIDC | Authentik 토큰으로 Stalwart JMAP 호출. [웹메일](webmail.md) 참조 |
 | n8n | Forward Auth | 관리자/연구원용 워크플로우 UI (Headscale ACL + Forward Auth 이중 보호) |
 | Grafana | Forward Auth | 공개 HTTPS + `sjanglab-admins` 인가; 신규 Grafana 계정은 Viewer |
 | Gatus | Forward Auth | 공개 HTTPS + 구성원(admins·researchers·students) 인가 상태 페이지 |
