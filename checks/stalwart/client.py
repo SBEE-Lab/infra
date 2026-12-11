@@ -59,6 +59,9 @@ def registry(auth: str, singletons: list[str], objects: list[str]) -> dict[str, 
         ids = {"resultOf": "query", "name": f"x:{name}/query", "path": "/ids"}
         get = [f"x:{name}/get", {"#ids": ids}, "get"]
         found = jmap(auth, api_url, [query, get])[1][1]["list"]
+        for item in found:
+            if "dnsZoneFile" in item:
+                item["dnsZoneFile"] = sorted(item["dnsZoneFile"].splitlines())
         snapshot[name] = sorted(found, key=lambda item: item["id"])
     return snapshot
 
