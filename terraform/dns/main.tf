@@ -125,16 +125,6 @@ resource "cloudflare_dns_record" "cache" {
   comment = "Binary cache read endpoint on eta"
 }
 
-resource "cloudflare_dns_record" "niks3" {
-  zone_id = data.sops_file.secrets.data["CLOUDFLARE_ZONE_ID"]
-  name    = "niks3.sjanglab.org"
-  content = "141.164.53.203"
-  type    = "A"
-  ttl     = 300
-  proxied = false
-  comment = "niks3 binary cache push endpoint (eta edge)"
-}
-
 resource "cloudflare_dns_record" "container_registry" {
   zone_id = data.sops_file.secrets.data["CLOUDFLARE_ZONE_ID"]
   name    = "registry.sjanglab.org"

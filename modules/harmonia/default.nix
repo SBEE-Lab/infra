@@ -27,6 +27,15 @@ let
   };
 in
 {
+  sops.secrets.niks3-signing-key.sopsFile = ../niks3/secrets.yaml;
+  gatusCheck.push = [
+    {
+      name = "Harmonia";
+      group = "cache";
+      url = "http://${config.services.harmonia.cache.settings.bind}/nix-cache-info";
+    }
+  ];
+
   services.harmonia.cache = {
     enable = true;
     signKeyPaths = [ config.sops.secrets.niks3-signing-key.path ];

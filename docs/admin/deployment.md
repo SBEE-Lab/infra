@@ -18,17 +18,18 @@ inv deploy --hosts psi,rho,tau,eta
 
 배포는 `origin/main`의 깨끗한 checkout에서 `inv deploy`로 합니다. 그래야 store path가 prefetch한 것과 같아서 빠진 경로만 복사됩니다. 커널 변경은 배포한 관리자가 재부팅할 때 적용됩니다.
 
-## 사전 빌드 (Nixbot/niks3 캐시)
+## 사전 빌드 (Nixbot/Harmonia 캐시)
 
-PR과 메인 브랜치 변경은 Nixbot이 빌드합니다. 성공한 결과는 niks3가 추적하고 Cloudflare R2에 저장합니다. 다른 호스트는 배포 시 `https://cache.sjanglab.org` substituter에서 이미 빌드된 결과를 가져옵니다.
+PR과 메인 브랜치 변경은 Nixbot이 빌드합니다. Nixbot은 성공한 결과를 psi의 Harmonia 전용 store에 복사합니다. 다른 호스트는 배포 시 `https://cache.sjanglab.org` substituter에서 이미 빌드된 결과를 가져옵니다.
 
 ```mermaid
 flowchart LR
   pr["PR/메인 브랜치"] -- "Nixbot" --> psi["psi<br/>nix build"]
-  psi -- "niks3 push" --> r2["Cloudflare R2<br/>cache.sjanglab.org"]
-  r2 -- "substituter" --> rho["rho"]
-  r2 -- "substituter" --> tau["tau"]
-  r2 -- "substituter" --> eta["eta"]
+  psi -- "Harmonia" --> cache["eta<br/>cache.sjanglab.org"]
+  r2["R2 기존 결과"] --> cache
+  cache -- "substituter" --> rho["rho"]
+  cache -- "substituter" --> tau["tau"]
+  cache -- "substituter" --> eta["eta"]
   admin["관리자"] -- "inv deploy" --> rho & tau & eta
 ```
 

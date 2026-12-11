@@ -41,8 +41,7 @@
 ## 7. CI/CD와 Nix 캐시
 
 - [CI/CD와 Nix 캐시](cicd-cache-architecture.html)
-- 목적: GitHub App webhook, eta public edge, psi Nixbot, Nixbot DB, builder, niks3/R2 cache 관계를 설명합니다.
-- 적합한 질문: “PR check는 어떤 경로로 실행되나?”, “niks3 cache는 누가 쓰나?”
+- 이 그림은 Harmonia 도입 전의 niks3/R2 구성을 보여줍니다. 현재 캐시의 게시·읽기 경로와 롤백 순서는 [CI/CD 운영 문서](ci-cd.md)를 참고하세요.
 
 ## 재생성
 

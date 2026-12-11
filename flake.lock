@@ -264,26 +264,6 @@
     "niks3": {
       "inputs": {
         "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796279540,
-        "narHash": "sha256-YEbsjR1g5ooKAdVQQ2dukpUlXiwVpnuOk09iRzJeb1k=",
-        "owner": "Mic92",
-        "repo": "niks3",
-        "rev": "726e36234cbbf11822424c60c26627bf0a3fd2c2",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Mic92",
-        "repo": "niks3",
-        "type": "github"
-      }
-    },
-    "niks3_2": {
-      "inputs": {
-        "nixpkgs": [
           "nix-grpc-store",
           "nixpkgs"
         ],
@@ -305,7 +285,7 @@
     },
     "nix-grpc-store": {
       "inputs": {
-        "niks3": "niks3_2",
+        "niks3": "niks3",
         "nixpkgs": [
           "nixpkgs"
         ]
@@ -461,7 +441,6 @@
         "flake-parts": "flake-parts",
         "flakelet": "flakelet",
         "gitea-mq": "gitea-mq",
-        "niks3": "niks3",
         "nix-grpc-store": "nix-grpc-store",
         "nix-index-database": "nix-index-database",
         "nixbot": "nixbot",

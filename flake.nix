@@ -78,11 +78,6 @@
     };
 
     # Applications.
-    niks3 = {
-      url = "github:Mic92/niks3";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     rhwp = {
       url = "github:mulatta/rhwp.nix";
       inputs.nixpkgs.follows = "nixpkgs";

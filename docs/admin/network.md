@@ -70,7 +70,7 @@ Headscale은 `policy.mode = "database"`로 동작합니다. ACL 변경 후 즉�
 | 호스트 | 외부 개방 포트 | wg-admin 개방 포트 |
 |--------|--------------|-------------------|
 | eta | 80, 443, 10022 (공개키 SSH), 2323 (Upterm relay) | 10022, 8000 (Vaultwarden), 8081 (Gatus) |
-| psi | — | 80/443 (Nixbot upstream), 10022, 5751 (niks3 API), 5432 (Nixbot/niks3 PostgreSQL) |
+| psi | — | 80/443 (Nixbot·캐시 upstream), 10022, 5432 (PostgreSQL) |
 | rho | — | 10022, 443 (인증 nginx; Grafana public edge의 upstream), 5432 (PostgreSQL), 3100/9090 (ingest만) |
 | tau | — | 10022, 5678 (n8n 웹훅) |
 
