@@ -81,7 +81,7 @@ resource "cloudflare_dns_record" "mail" {
   type    = "A"
   ttl     = 300
   proxied = false
-  comment = "Reserved for webmail on eta"
+  comment = "Bulwark webmail on eta"
 }
 
 resource "cloudflare_dns_record" "stalwart" {

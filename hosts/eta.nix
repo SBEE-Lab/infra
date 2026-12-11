@@ -33,6 +33,7 @@ in
     ../modules/disko/ext4-root.nix
     ../modules/authentik
     ../modules/stalwart
+    ../modules/bulwark
     ../modules/vaultwarden
     ./eta/restic
     ../modules/buildbot/edge.nix
