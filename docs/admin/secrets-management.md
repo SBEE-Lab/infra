@@ -8,7 +8,6 @@
 .sops.nix              # Recipient policy source
 .sops.yaml             # Generated SOPS configuration
 pubkeys.json           # Administrator and host public keys
-.secrets.yaml          # Shared encrypted secrets
 hosts/<host>.yaml      # Host-specific encrypted secrets
 modules/*/secrets.yaml # Service-specific encrypted secrets
 terraform/            # Encrypted provider/backend inputs
