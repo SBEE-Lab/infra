@@ -4,6 +4,7 @@ let
   defaultServices = {
     "cloud.sjanglab.org" = "nextcloud";
     "logging.sjanglab.org" = "grafana";
+    "paperless.sjanglab.org" = "paperless";
     "status.sjanglab.org" = "gatus";
     "vault.sjanglab.org" = "vaultwarden";
   };

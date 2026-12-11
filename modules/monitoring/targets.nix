@@ -17,6 +17,13 @@
     response = "immediate";
     failureFor = "5m";
   };
+  paperless = {
+    host = "tau";
+    url = "https://paperless.sjanglab.org/accounts/login/";
+    access = "private";
+    response = "business-hours";
+    failureFor = "15m";
+  };
   gatus = {
     host = "eta";
     url = "https://status.sjanglab.org";
