@@ -2,7 +2,6 @@
 {
   config,
   inputs,
-  pkgs,
   ...
 }:
 let
@@ -11,7 +10,6 @@ in
 {
   imports = [
     inputs.nixbot.nixosModules.nixbot
-    ./niks3-routes.nix
   ];
 
   services.nixbot = {
@@ -45,23 +43,6 @@ in
     admins = [ "github:mulatta" ];
 
     outputsPath = "/var/www/buildbot/nix-outputs/";
-
-    niks3 = {
-      enable = true;
-      package = inputs.niks3.packages.${pkgs.stdenv.hostPlatform.system}.default;
-      routes = {
-        mulatta = {
-          projectPatterns = [ "mulatta/*" ];
-          serverUrl = "https://niks3.mulatta.io";
-          authTokenFile = config.sops.secrets.niks3-mulatta-auth-token.path;
-        };
-        sjanglab = {
-          default = true;
-          serverUrl = "https://niks3.sjanglab.org";
-          authTokenFile = config.sops.secrets.niks3-sjanglab-auth-token.path;
-        };
-      };
-    };
   };
 
   sops.secrets = {
@@ -77,16 +58,6 @@ in
     github-oauth-secret = {
       sopsFile = ./secrets.yaml;
       owner = "nixbot";
-    };
-    niks3-mulatta-auth-token = {
-      sopsFile = ./secrets.yaml;
-      owner = "nixbot";
-    };
-    # PID 1 copies this secret into nixbot's credential directory, while the
-    # sjanglab niks3 service reads the source file directly.
-    niks3-sjanglab-auth-token = {
-      sopsFile = ./secrets.yaml;
-      owner = "niks3";
     };
   };
 }

@@ -38,6 +38,14 @@ in
     };
   };
 
+  gatusCheck.pull = [
+    {
+      name = "Binary cache";
+      group = "cache";
+      url = "https://cache.sjanglab.org/nix-cache-info";
+    }
+  ];
+
   gatusCheck.push = [
     {
       name = "Gatus";
@@ -91,7 +99,7 @@ in
         [
           # psi
           (mkExtEndpoint "Nixbot" "ci")
-          (mkExtEndpoint "niks3" "cache")
+          (mkExtEndpoint "Harmonia" "cache")
           (mkExtEndpoint "vLLM" "ai")
           # tau
           (mkExtEndpoint "Nextcloud" "apps")

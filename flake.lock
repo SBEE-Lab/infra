@@ -138,27 +138,6 @@
         "type": "github"
       }
     },
-    "fast-nix-gc": {
-      "inputs": {
-        "nix-darwin": "nix-darwin",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796147549,
-        "narHash": "sha256-JPUQCgDBC/4mem3VK7+oUmsBAbeVhMaz4vqhW8rED2s=",
-        "owner": "Mic92",
-        "repo": "fast-nix-gc",
-        "rev": "387951197d3a9ad4900bf330fb543248b9f9a0a7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Mic92",
-        "repo": "fast-nix-gc",
-        "type": "github"
-      }
-    },
     "fenix": {
       "inputs": {
         "nixpkgs": [
@@ -285,26 +264,6 @@
     "niks3": {
       "inputs": {
         "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796279540,
-        "narHash": "sha256-YEbsjR1g5ooKAdVQQ2dukpUlXiwVpnuOk09iRzJeb1k=",
-        "owner": "Mic92",
-        "repo": "niks3",
-        "rev": "726e36234cbbf11822424c60c26627bf0a3fd2c2",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Mic92",
-        "repo": "niks3",
-        "type": "github"
-      }
-    },
-    "niks3_2": {
-      "inputs": {
-        "nixpkgs": [
           "nix-grpc-store",
           "nixpkgs"
         ],
@@ -324,30 +283,9 @@
         "type": "github"
       }
     },
-    "nix-darwin": {
-      "inputs": {
-        "nixpkgs": [
-          "fast-nix-gc",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795747999,
-        "narHash": "sha256-VTPsIOYem/zQCO1QF3cpa4pLg2EoexjX5R1u3fs3L4k=",
-        "owner": "nix-darwin",
-        "repo": "nix-darwin",
-        "rev": "594c680c429be020d7130cc2b17d43c4760d17c7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-darwin",
-        "repo": "nix-darwin",
-        "type": "github"
-      }
-    },
     "nix-grpc-store": {
       "inputs": {
-        "niks3": "niks3_2",
+        "niks3": "niks3",
         "nixpkgs": [
           "nixpkgs"
         ]
@@ -500,11 +438,9 @@
         "crane": "crane",
         "disko": "disko",
         "dure": "dure",
-        "fast-nix-gc": "fast-nix-gc",
         "flake-parts": "flake-parts",
         "flakelet": "flakelet",
         "gitea-mq": "gitea-mq",
-        "niks3": "niks3",
         "nix-grpc-store": "nix-grpc-store",
         "nix-index-database": "nix-index-database",
         "nixbot": "nixbot",

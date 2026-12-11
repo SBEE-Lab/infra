@@ -2,12 +2,11 @@
 
 This stack owns R2 buckets for object-heavy services:
 
-- `niks3`, plus its public read domain `cache.sjanglab.org`
+- `niks3`, plus its fallback read domain `cache-r2.sjanglab.org`
 - Stalwart mail blob buckets
 - `eta-restic-backups`, reserved for eta PostgreSQL and Vaultwarden Restic repositories
 
-The niks3 bucket is protected from accidental Terraform destruction because
-niks3 tracks object reachability separately in PostgreSQL.
+Keep the protected niks3 bucket for cache fallback and rollback. New builds are published to Harmonia on psi.
 
 Each service needs its own R2 S3 API token scoped to Object Read & Write on only
 its bucket. Cloudflare reveals that token's secret once, so bootstrap it outside

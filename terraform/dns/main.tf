@@ -115,14 +115,14 @@ resource "cloudflare_dns_record" "documenso" {
   comment = "Documenso public edge (eta -> tau)"
 }
 
-resource "cloudflare_dns_record" "niks3" {
+resource "cloudflare_dns_record" "cache" {
   zone_id = data.sops_file.secrets.data["CLOUDFLARE_ZONE_ID"]
-  name    = "niks3.sjanglab.org"
-  content = "141.164.53.203"
+  name    = "cache.sjanglab.org"
+  content = cloudflare_dns_record.eta.content
   type    = "A"
   ttl     = 300
   proxied = false
-  comment = "niks3 binary cache push endpoint (eta edge)"
+  comment = "Binary cache read endpoint on eta"
 }
 
 resource "cloudflare_dns_record" "container_registry" {
