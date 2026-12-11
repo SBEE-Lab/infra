@@ -122,6 +122,23 @@ locals {
       group_property_mapping_keys = ["nextcloud"]
       property_mappings           = local.oidc_default_property_mappings
     }
+    paperless = {
+      name            = "Paperless"
+      slug            = "paperless"
+      client_id       = "paperless"
+      client_secret   = data.sops_file.paperless_secrets.data["PAPERLESS_OIDC_CLIENT_SECRET"]
+      client_type     = "confidential"
+      sub_mode        = "hashed_user_id"
+      meta_launch_url = "https://paperless.sjanglab.org/"
+      allowed_redirect_uris = [
+        {
+          matching_mode     = "strict"
+          redirect_uri_type = "authorization"
+          url               = "https://paperless.sjanglab.org/accounts/oidc/authentik/login/callback/"
+        },
+      ]
+      property_mappings = local.oidc_default_property_mappings
+    }
     quorum = {
       name            = "Quorum"
       slug            = "quorum"

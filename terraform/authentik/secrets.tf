@@ -9,3 +9,7 @@ data "sops_file" "oidc_secrets" {
 data "sops_file" "rustfs_secrets" {
   source_file = "./rustfs-secrets.yaml"
 }
+
+data "sops_file" "paperless_secrets" {
+  source_file = "./paperless-secrets.yaml"
+}

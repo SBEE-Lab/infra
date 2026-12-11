@@ -20,6 +20,10 @@ locals {
       name         = "sjanglab-staff"
       is_superuser = false
     }
+    sjanglab_office = {
+      name         = "sjanglab-office"
+      is_superuser = false
+    }
     # Accounts created by signing in, awaiting a group; no policy admits it.
     sjanglab_pending = {
       name         = "sjanglab-pending"
