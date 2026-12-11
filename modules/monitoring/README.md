@@ -296,7 +296,7 @@ Check `services.sbee.monitoring.mode` before testing delivery. In `observe`, col
 
 In `active`, Alertmanager routes explicitly eligible alerts through the bridge to Slack `#infra-alerts`, and sends `Watchdog` directly to healthchecks.io. Alertmanager has no `#infra-audit` receiver; that channel only receives the weekly digest from `audit/digest.nix`, which posts to the bridge `/digest` endpoint every Friday 15:30 KST and reports query failures through `ScheduledJobFailed`. Verify routing, Slack updates/resolution, and dead-man delivery independently; collection or a healthy dashboard does not prove notification delivery.
 
-The Slack app source of truth lives in `../../slack/infra-alerts`. The external bridge implementation lives in `../../packages/infra-alert-bridge`, with Cloudflare deployment in `../../terraform/alert-bridge`. Keep legacy incoming webhook secrets only during the rollback window; remove the Slack app `incoming-webhook` scope and SOPS webhook secrets after the bridge path is stable.
+The Slack app source of truth lives in `../../slack/infra-alerts`. The external bridge implementation lives in `../../packages/infra-alert-bridge`, with Cloudflare deployment in `../../terraform/alert-bridge`.
 
 Rule definitions are the source of truth for enabled alert names, severity, thresholds, and conditions:
 
