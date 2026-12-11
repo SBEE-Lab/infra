@@ -9,6 +9,7 @@
     ../modules/postgresql
     ../modules/neko
     ../modules/backup/borg.nix
+    ../modules/backup/restic.nix
     ../modules/monitoring/vector/monitor-systems.nix
     ../modules/monitoring/exporters/systemd-status.nix
     ../modules/monitoring/proxy/reverse.nix
@@ -38,6 +39,23 @@
   systemd.services."serial-getty@ttyS0".enable = false;
 
   networking.hostName = "rho";
+
+  services.sbee.backups.restic.state = {
+    paths = [
+      "/var/lib/grafana/data"
+      "/var/lib/private/alertmanager"
+      "/var/lib/neko/chrome-profile/Default"
+      "/var/lib/neko/chrome-profile/Local State"
+    ];
+    exclude = [
+      "Cache"
+      "Code Cache"
+      "DawnGraphiteCache"
+      "DawnWebGPUCache"
+      "GPUCache"
+    ];
+    postgresqlDump = false;
+  };
 
   services.sbee.systemdStatusExporter = {
     enable = true;

@@ -12,6 +12,8 @@ psi·rho·tau는 각 호스트의 HDD RAID1에 암호화된 로컬 Borg 백업�
 
 RAID1은 디스크 한 개의 장애에 대비할 뿐 백업을 대체하지 않습니다. 저장소도 같은 호스트에 있으므로 호스트 전체 손실, 관리자 권한 탈취, 저장소 삭제, 화재에 대비한 오프사이트 백업은 아닙니다.
 
+호스트 밖의 사본은 [R2 Restic 백업](#r2-restic)에만 둡니다. 각 호스트는 자기 서비스 데이터만 가지며, 다른 호스트의 DB, replica, 덤프, 백업 저장소를 두지 않습니다. eta·rho·tau가 각자의 R2 버킷으로 Restic 백업을 보냅니다. psi는 아직 호스트 밖 사본이 없습니다.
+
 ## 범위
 
 - 시스템 SSD의 `/`와 별도 파일시스템 `/boot`를 포함합니다. `/root`와 `/nix/store`도 대상입니다.
@@ -107,20 +109,52 @@ borg-job-local check --verify-data
 
 복구에는 저장소 데이터, Borg 키와 passphrase, SOPS 복호화 identity가 필요합니다. Git 저장소와 같은 위치에만 복구 자료를 보관하지 않습니다. 키·passphrase·SQL을 터미널 출력이나 Nix store에 노출하지 않습니다.
 
-## eta Restic 백업
+## R2 Restic 백업 { #r2-restic }
 
-eta의 PostgreSQL·Vaultwarden은 `hosts/eta/restic/`의 호스트 전용 모듈을 사용합니다. 공통 `modules/backup/`에는 Borg만 둡니다. 목적지는 비공개 R2 버킷 `eta-restic-backups`이며, 저장소 prefix는 각각 `eta/postgresql`, `eta/vaultwarden`입니다. 백업 일정·대상 DB·보관 정책은 이 모듈에서 관리하며, 저장소 암호는 호스트 SOPS의 repository password 항목을 사용합니다.
+각 호스트는 자기 서비스 데이터를 자기 전용 비공개 R2 버킷 `<host>-restic-backups`로 보냅니다. `modules/backup/restic.nix`가 저장소 위치, 저장소 암호, R2 자격증명 환경 파일을 만듭니다. 저장소 prefix는 `<host>/<이름>`이고, Restic 작업 이름과 wrapper 이름은 `<host>-<이름>`에서 나옵니다.
 
-R2 전용 토큰은 이 버킷에만 Object Read & Write 권한을 부여합니다. `hosts/eta.yaml`의 `restic-r2-access-key-id`, `restic-r2-secret-access-key`를 root 전용 환경 파일로 렌더링합니다. 메일·Terraform용 토큰을 재사용하지 않습니다. 같은 토큰을 백업·점검·prune에 사용하므로 역할별 접근 격리나 append-only 보호는 제공하지 않습니다.
+| 호스트 | 저장소 | 대상 | 일간 백업 |
+|--------|--------|------|-----------|
+| eta | `eta/postgresql` | `authentik`, `gitea-mq`, `stalwart-mail` DB의 custom dump와 `globals.sql` | 03:30 |
+| eta | `eta/vaultwarden` | `/var/lib/vaultwarden`, `/var/backup/vaultwarden` | 02:45 |
+| rho | `rho/state` | `/var/lib/grafana/data`, Alertmanager 상태(`/var/lib/private/alertmanager`), neko Chromium 프로필의 `Default`(캐시 제외)와 `Local State` | 06:00 |
+| tau | `tau/state` | `/var/lib/nextcloud`, n8n 설정(`/var/lib/private/n8n/.n8n`), `postgresqlBackup`이 만든 `/var/backup/postgresql/all.sql` | 06:00 |
+
+eta의 대상 DB와 Vaultwarden 작업은 `hosts/eta/restic/`에 있습니다. rho와 tau의 대상 경로는 각 호스트 파일의 `services.sbee.backups.restic.state`에 있습니다.
+
+`state` 저장소와 eta PostgreSQL 저장소는 같은 작업 구성을 씁니다. 일간 백업은 최대 30분 무작위 지연 뒤 시작하고, 앞선 덤프가 실패하면 시작하지 않습니다. 매월 `restic check --no-lock`을, 매주 일간 7개·주간 4개·월간 6개 보관 정책의 prune을 실행합니다. Vaultwarden 저장소는 매 백업 뒤 prune과 `--read-data-subset=10%` 점검을 같은 서비스에서 실행합니다.
+
+tau의 `state`는 로컬 PostgreSQL이 켜져 있으면 `postgresqlBackup.service`를 먼저 실행하고 그 `all.sql`을 포함합니다. Borg가 쓰는 덤프와 같은 파일이며, 백업마다 새로 덤프합니다. rho는 `postgresqlDump = false`로 덤프를 제외합니다. rho의 PostgreSQL에는 다른 호스트의 DB와 쓰지 않는 DB만 있기 때문입니다.
+
+다음은 `state`에 넣지 않습니다. 2026-12-11 측정 크기입니다.
+
+| 호스트 | 경로 | 크기 | 제외 이유 |
+|--------|------|------|-----------|
+| rho | `/var/lib/prometheus2` | 5.8 GB | 메트릭 이력. 잃어도 서비스 복구에 지장이 없고 compaction마다 블록이 다시 올라감 |
+| rho | `/var/lib/loki` | 200 MB | 로그 이력. 감사 기록 보존이 필요해지면 추가 |
+| rho | `/var/lib/grafana/plugins` | 612 MB | Grafana가 시작할 때 다시 내려받음. 대시보드는 Nix에서 provision |
+| rho | neko 프로필의 나머지 | 약 370 MB | Chromium이 다시 받는 구성요소와 캐시 |
+| rho | `/var/lib/postgresql`, `/var/backup/postgresql` | 1.5 GB, 1 GB | tau DB의 원본과 쓰지 않는 DB. tau가 자기 DB를 가지면 rho에서 지움 |
+| tau | `/var/lib/private/n8n/.cache` | 546 MB | npm 캐시 |
+| tau | `/var/lib/cool` | 236 MB | Collabora가 다시 만드는 상태 |
+
+R2 전용 토큰은 해당 호스트 버킷에만 Object Read & Write 권한을 부여합니다. 토큰 권한은 버킷 단위라서, 호스트마다 버킷을 따로 둬야 한 호스트의 토큰으로 다른 호스트의 저장소를 읽거나 지울 수 없습니다. `hosts/<host>.yaml`의 `restic-r2-access-key-id`, `restic-r2-secret-access-key`를 root 전용 환경 파일로 렌더링하고, 저장소 암호는 `<host>-<이름>-repository-password` 항목을 씁니다. 메일·Terraform용 토큰을 재사용하지 않습니다. 같은 토큰을 백업·점검·prune에 사용하므로 역할별 접근 격리나 append-only 보호는 제공하지 않습니다.
+
+rho와 tau의 `state` 백업·점검·prune 서비스는 Borg처럼 `infra_job_last_result`를 보내므로 실패하면 `ScheduledJobFailed`가 울립니다. `BackupCompletionOverdue`는 Borg만 봅니다. eta Restic 작업은 Loki의 systemd status snapshot에만 남습니다.
 
 ### 실행과 검증
 
-eta에서 승인된 수동 백업은 덤프 의존성을 포함하는 systemd 서비스를 사용합니다.
+승인된 수동 백업은 덤프 의존성을 포함하는 systemd 서비스를 사용합니다.
 
 ```bash
+# eta
 systemctl start restic-backups-eta-postgresql.service
 systemctl start restic-backups-eta-vaultwarden.service
 systemctl show restic-backups-eta-postgresql.service restic-backups-eta-vaultwarden.service \
+  -p Result -p ExecMainStatus -p ExecMainStartTimestamp -p ExecMainExitTimestamp
+# rho, tau
+systemctl start restic-backups-$(hostname)-state.service
+systemctl show restic-backups-$(hostname)-state.service \
   -p Result -p ExecMainStatus -p ExecMainStartTimestamp -p ExecMainExitTimestamp
 ```
 
@@ -133,6 +167,8 @@ restic-eta-postgresql snapshots
 restic-eta-vaultwarden snapshots
 restic-eta-postgresql check --read-data
 restic-eta-vaultwarden check --read-data
+restic-rho-state snapshots
+restic-tau-state snapshots
 ```
 
 복원 점검 절차:
@@ -140,6 +176,8 @@ restic-eta-vaultwarden check --read-data
 1. 저장소별 snapshot ID를 선택하고 권한 0700의 별도 임시 디렉터리를 만듭니다.
 1. 해당 wrapper의 `restore <snapshot-id> --target <directory> --verify`로 추출합니다. 운영 경로에 덮어쓰지 않습니다.
 1. PostgreSQL은 `globals.sql`과 대상 DB의 custom dump가 있는지 확인합니다. 별도 PGDATA·Unix socket·포트를 쓰고 TCP를 비활성화한 임시 서버에서 역할과 DB를 복원합니다. `psql`의 `ON_ERROR_STOP`, `pg_restore`의 `--exit-on-error`를 사용하고 복원한 DB에 실제로 연결해 조회합니다. 운영 socket·PGDATA를 사용하지 않습니다.
+1. tau의 `all.sql`은 `pg_dumpall` 출력입니다. 같은 격리 조건의 임시 서버에 `psql`의 `ON_ERROR_STOP`을 켜고 복원한 뒤, `nextcloud`와 `n8n` DB에 연결해 조회합니다.
+1. Nextcloud는 복원한 `config/config.php`와 `data` 아래 사용자·그룹 폴더 파일이 있는지 확인합니다. n8n은 `.n8n/config`의 암호화 키가 있어야 DB의 credential을 읽을 수 있습니다.
 1. Vaultwarden은 복원한 `/var/lib/vaultwarden`과 `/var/backup/vaultwarden`의 SQLite에 `PRAGMA integrity_check`를 실행해 `ok`인지 확인합니다. 필요한 첨부파일·키·권한도 확인합니다.
 1. 임시 서버를 종료하고 민감한 복원 데이터와 로그를 정리합니다. 이 점검을 정기 작업으로 추가하지 않습니다.
 

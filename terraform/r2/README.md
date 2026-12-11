@@ -17,5 +17,5 @@ Terraform and store the pairs in the matching module secrets file. The eta Resti
 bucket needs a dedicated token scoped to that bucket; PostgreSQL and Vaultwarden
 use separate repository prefixes. rho and tau each get their own bucket and token
 rather than prefixes in a shared bucket, because a token is scoped to buckets, not
-prefixes, so a shared bucket would let one host read and delete the other's backups. Bucket declarations do not copy existing archives or configure backup client destinations. Configure `hosts/eta/restic/` separately and validate backup and isolated recovery before retiring any old repository. Do not reuse
+prefixes, so a shared bucket would let one host read and delete the other's backups. Bucket declarations do not copy existing archives or configure backup client destinations. Configure `modules/backup/restic.nix` and the host files separately and validate backup and isolated recovery before retiring any old repository. Do not reuse
 the Terraform state or Cloudflare provider credentials.

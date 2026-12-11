@@ -18,12 +18,13 @@ graph LR
   psi["<b>psi</b><br/>GPU · CI/CD<br/>Nixbot · niks3 · BioDB · 로컬 Borg"]
   rho["<b>rho</b><br/>DB · 모니터링<br/>PostgreSQL primary · Grafana · Loki · 로컬 Borg"]
   tau["<b>tau</b><br/>앱 · DB replica<br/>Nextcloud · n8n · 로컬 Borg"]
-  r2["Cloudflare R2<br/>eta Restic 저장소"]
+  r2["Cloudflare R2<br/>호스트별 Restic 저장소"]
   cache["Cloudflare R2<br/>Nix 캐시"]
 
   eta -- "인증서 동기화" --> psi & rho & tau
   rho -- "WAL 스트리밍" --> tau
   eta -- "PostgreSQL·Vaultwarden Restic" --> r2
+  rho & tau -- "서비스 상태 Restic" --> r2
   cache -- "캐시 읽기" --> psi & rho & tau & eta
 ```
 
@@ -34,7 +35,7 @@ graph LR
 | **rho** | 랩 내부 베어메탈 | PostgreSQL primary, Grafana, Prometheus, Loki, Vector, 로컬 Borg; `/srv` 2TB usable RAID1 |
 | **tau** | 랩 내부 베어메탈 | Nextcloud, Collabora, n8n, Vaultwarden tailnet proxy, PostgreSQL replica, 로컬 Borg; `/srv` 2TB usable RAID1 |
 
-각 bare-metal 호스트의 Borg는 해당 시스템 SSD와 SQL 덤프를 같은 호스트의 HDD에 저장합니다. 홈·workspace·HDD data·live PGDATA는 제외되며 RAID1이나 DB replica가 독립적인 백업을 대신하지 않습니다. eta는 R2 Restic으로 DB·Vaultwarden을 보호합니다. 상세 범위는 [백업](backup.md)을 따릅니다.
+각 bare-metal 호스트의 Borg는 해당 시스템 SSD와 SQL 덤프를 같은 호스트의 HDD에 저장합니다. 홈·workspace·HDD data·live PGDATA는 제외되며 RAID1이나 DB replica가 독립적인 백업을 대신하지 않습니다. 호스트 밖 사본은 각 호스트 전용 R2 버킷의 Restic 저장소에만 둡니다. eta는 DB·Vaultwarden을, rho와 tau는 자기 서비스 상태와 tau의 DB 덤프를 보냅니다. 상세 범위는 [백업](backup.md)을 따릅니다.
 
 호스트별 IP, 네트워크 위치, 방화벽 정책은 [네트워크](network.md)를 참조하세요.
 
