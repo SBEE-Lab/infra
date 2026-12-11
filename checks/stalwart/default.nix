@@ -1,6 +1,11 @@
 { lib, pkgs, ... }:
 let
   python = lib.getExe pkgs.python3;
+  idpPython = pkgs.python3.withPackages (ps: [
+    ps.cryptography
+    ps.pyjwt
+  ]);
+  idpPort = 9100;
   hostname = "stalwart.sjanglab.org";
   adminPassword = pkgs.writeText "stalwart-admin-password" "test-admin-password";
   s3AccessKey = "BKIKJAA5BMMU2RHO6IBB";
@@ -22,7 +27,10 @@ in
   name = "stalwart";
 
   nodes.machine = {
-    imports = [ ../../modules/stalwart/server.nix ];
+    imports = [
+      ../../modules/stalwart/server.nix
+      ../../modules/stalwart/authentik.nix
+    ];
 
     virtualisation.memorySize = 2048;
 
@@ -35,7 +43,31 @@ in
         r2-secret-access-key = "${pkgs.writeText "s3-secret-access-key" s3SecretKey}";
         resend-api-key = "${pkgs.writeText "resend-api-key" "unused"}";
       };
-      provision.singletons.BlobStore.region.url = lib.mkForce "http://127.0.0.1:9000";
+      provision = {
+        singletons.BlobStore.region.url = lib.mkForce "http://127.0.0.1:9000";
+        objects.Directory.objects.authentik.issuerUrl =
+          lib.mkForce "http://127.0.0.1:${toString idpPort}/application/o/bulwark/";
+      };
+    };
+
+    systemd.services.fake-idp = {
+      wantedBy = [ "multi-user.target" ];
+      before = [ "stalwart.service" ];
+      serviceConfig.ExecStart = lib.escapeShellArgs [
+        "${idpPython}/bin/python3"
+        "${./idp.py}"
+        "--port"
+        (toString idpPort)
+        "--slug"
+        "bulwark"
+        "--client-id"
+        "bulwark"
+      ];
+    };
+
+    systemd.services.stalwart = {
+      wants = [ "fake-idp.service" ];
+      after = [ "fake-idp.service" ];
     };
 
     services.rustfs = {
@@ -51,17 +83,43 @@ in
 
   testScript = ''
     import json
+    import shlex
 
     PROVISIONED = (
-        "--singletons SystemSettings Http BlobStore MtaOutboundStrategy "
-        "--objects Domain Certificate NetworkListener MtaRoute Tracer"
+        "--singletons SystemSettings Http BlobStore MtaOutboundStrategy Authentication "
+        "--objects Domain Certificate NetworkListener MtaRoute Tracer Directory"
+    )
+    MAIL = "urn:ietf:params:oauth:scope:mail"
+    WEBMAIL = " ".join(
+        [
+            "openid email profile",
+            MAIL,
+            "urn:ietf:params:oauth:scope:contacts",
+            "urn:ietf:params:oauth:scope:calendars",
+            "urn:ietf:params:oauth:scope:files",
+            "urn:stalwart:oauth:scope:security",
+        ]
     )
 
 
+    def cli(arguments: str) -> dict:
+        return json.loads(machine.succeed(f"${python} ${./client.py} {arguments}"))
+
+
     def client(arguments: str) -> dict:
-        return json.loads(
-            machine.succeed(f"${python} ${./client.py} --password-file ${adminPassword} {arguments}")
-        )
+        return cli(f"--password-file ${adminPassword} {arguments}")
+
+
+    def bearer(token: str, arguments: str) -> dict:
+        return cli(f"--token {token} {arguments}")
+
+
+    def mint(expires_in: int = 300, **claims: object) -> str:
+        return cli(f"mint --expires-in={expires_in} {shlex.quote(json.dumps(claims))}")["token"]
+
+
+    def idp_calls(endpoint: str) -> int:
+        return cli("idp-stats").get(endpoint, 0)
 
 
     def bucket_objects() -> int:
@@ -76,6 +134,8 @@ in
     machine.wait_for_open_port(9000)
     machine.succeed("rc alias set s3 http://127.0.0.1:9000 ${s3AccessKey} ${s3SecretKey}")
     machine.succeed("rc bucket create s3/stalwart-mail-blobs")
+    machine.wait_for_unit("fake-idp.service")
+    machine.wait_for_open_port(${toString idpPort}, "127.0.0.1")
     machine.wait_for_unit("stalwart.service")
 
     with subtest("T0: an empty database is provisioned in recovery mode"):
@@ -108,7 +168,7 @@ in
         assert "${hostname}" in reply["banner"], reply
         assert reply["rcpt"][0] == 550, reply
 
-    with subtest("T3: the admin opens a JMAP session"):
+    with subtest("T3: the fallback admin opens a JMAP session with the OIDC directory active"):
         assert client("session")["status"] == 200
 
     with subtest("T4: a blob written over JMAP lands in the S3 bucket"):
@@ -116,5 +176,79 @@ in
         written = client("blob")
         assert written["roundtrip"], written
         assert bucket_objects() > stored, stored
+
+    with subtest("T5: an authentik token opens the account <username>@sjanglab.org"):
+        token = mint(
+            preferred_username="alice",
+            email="alice@example.com",
+            groups=["sjanglab-admins"],
+            scope=f"openid email profile {MAIL}",
+        )
+        reply = bearer(token, "session")
+        assert reply["status"] == 200, reply
+        accounts = client("registry --objects Account")["Account"]
+        assert [a["emailAddress"] for a in accounts] == ["alice@sjanglab.org"], accounts
+        jwks_after_first_login = idp_calls("jwks")
+
+    with subtest("T6: a token issued to another client is rejected"):
+        token = mint(
+            preferred_username="alice", scope=f"openid {MAIL}", aud="other-app", azp="other-app"
+        )
+        assert bearer(token, "session")["status"] == 401
+
+    with subtest("T7: an expired token is rejected"):
+        token = mint(expires_in=-3600, preferred_username="alice", scope=f"openid {MAIL}")
+        assert bearer(token, "session")["status"] == 401
+
+    with subtest("T8: a token without a mail scope is rejected"):
+        token = mint(preferred_username="alice", scope="openid email profile")
+        assert bearer(token, "session")["status"] == 401
+
+    with subtest("T9: token logins create no domain"):
+        domains = client("registry --objects Domain")["Domain"]
+        assert [domain["name"] for domain in domains] == ["sjanglab.org"], domains
+
+    with subtest("perf: 50 bearer requests reach the IdP for neither userinfo nor keys"):
+        claims = shlex.quote(json.dumps({"preferred_username": "alice", "scope": WEBMAIL}))
+        userinfo_before = idp_calls("userinfo")
+        statuses = cli(f"bench --count 50 {claims}")["statuses"]
+        userinfo = idp_calls("userinfo") - userinfo_before
+        jwks = idp_calls("jwks") - jwks_after_first_login
+        print(f"MEASURE userinfo_calls_per_50_jmap_requests={userinfo} jwks_fetches={jwks}")
+        assert statuses == [200] * 50, statuses
+        assert userinfo == 0, userinfo
+        assert jwks <= 1, jwks
+
+    with subtest("perf: a token without preferred_username is counted at userinfo"):
+        userinfo_before = idp_calls("userinfo")
+        token = mint(sub="bob", scope=f"openid {MAIL}")
+        assert bearer(token, "session")["status"] == 200
+        assert idp_calls("userinfo") - userinfo_before == 1
+
+    with subtest("T10: an app password made with a webmail token logs in to IMAP and SMTP"):
+        mail_only = mint(preferred_username="alice", scope=f"openid {MAIL}")
+        refused = bearer(mail_only, "app-password-create")
+        assert "secret" not in refused, refused
+        webmail = mint(preferred_username="alice", scope=WEBMAIL)
+        created = bearer(webmail, "app-password-create")
+        assert created.get("secret", "").startswith("app_"), created
+        secret = shlex.quote(created["secret"])
+        assert cli(f"imap-login alice@sjanglab.org {secret}")["ok"]
+        assert cli(f"smtp-login alice@sjanglab.org {secret}")["ok"]
+
+    with subtest("T11: a deleted app password no longer logs in"):
+        assert bearer(webmail, f"app-password-destroy {created['id']}")["destroyed"]
+        assert not cli(f"imap-login alice@sjanglab.org {secret}")["ok"]
+
+    with subtest("T13: a password that is not an app password does not log in"):
+        assert not cli("imap-login alice@sjanglab.org not-an-app-password")["ok"]
+
+    with subtest("T12: disabling the account stops its app passwords"):
+        webmail = mint(preferred_username="alice", scope=WEBMAIL)
+        secret = shlex.quote(bearer(webmail, "app-password-create")["secret"])
+        assert cli(f"imap-login alice@sjanglab.org {secret}")["ok"]
+        disabled = client("disable alice@sjanglab.org")
+        assert disabled["updated"], disabled
+        assert not cli(f"imap-login alice@sjanglab.org {secret}")["ok"]
   '';
 }
