@@ -105,16 +105,6 @@ resource "cloudflare_dns_record" "mail_dmarc" {
   comment = "Observe mail authentication before enforcing DMARC"
 }
 
-resource "cloudflare_dns_record" "documenso" {
-  zone_id = data.sops_file.secrets.data["CLOUDFLARE_ZONE_ID"]
-  name    = "documenso.sjanglab.org"
-  content = "141.164.53.203"
-  type    = "A"
-  ttl     = 300
-  proxied = false
-  comment = "Documenso public edge (eta -> tau)"
-}
-
 resource "cloudflare_dns_record" "cache" {
   zone_id = data.sops_file.secrets.data["CLOUDFLARE_ZONE_ID"]
   name    = "cache.sjanglab.org"
