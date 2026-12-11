@@ -95,7 +95,9 @@ class Provider:
             )
         except jwt.InvalidTokenError:
             return None
-        return {"sub": claims["sub"], "preferred_username": claims["sub"]}
+        if claims.get("shared_local_part"):
+            return {"sub": claims["sub"], "email": claims.get("email")}
+        return {"sub": claims["sub"], "mail_name": claims["sub"]}
 
 
 def handler(provider: Provider) -> type[BaseHTTPRequestHandler]:

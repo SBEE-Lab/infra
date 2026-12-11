@@ -37,15 +37,17 @@ Stalwart의 인증 디렉터리는 Authentik `bulwark` provider를 issuer로 두
 | `aud` | `bulwark` |
 | `exp` | 지나지 않았을 것. Authentik은 5분짜리 토큰을 발급합니다 |
 | scope | `urn:ietf:params:oauth:scope:`의 `mail`, `contacts`, `calendars`, `files`와 `urn:stalwart:oauth:scope:security` 중 하나 이상 |
-| `preferred_username` | 토큰에 있으면 userinfo를 부르지 않습니다. 없으면 새 토큰마다 Authentik userinfo를 부릅니다 |
+| `mail_name` | 토큰에 있으면 userinfo를 부르지 않습니다. 없으면 새 토큰마다 Authentik userinfo를 부릅니다 |
 
-메일 주소는 `<Authentik username>@sjanglab.org`이고, Stalwart는 첫 요청에서 이 계정을 만듭니다. username에 `@`가 있으면 Stalwart는 그 값을 그대로 주소로 씁니다. 그 도메인이 `sjanglab.org`가 아니면 로그인을 거부하고 계정도 만들지 않습니다. Slack으로 가입한 계정의 username은 Slack 이메일입니다([사용자 관리](user-management.md)).
+메일 주소는 `<Slack 이메일의 @ 앞부분>@sjanglab.org`이고, Stalwart는 첫 요청에서 이 계정을 만듭니다. Slack으로 가입한 계정은 username과 email이 모두 Slack 이메일입니다([사용자 관리](user-management.md)). 관리자가 Authentik에서 따로 설정할 것은 없습니다.
+
+다른 Authentik 사용자의 이메일 앞부분이 같으면 mapping은 `mail_name`을 주지 않습니다. 두 사람이 같은 메일함을 열지 않게 하려는 것입니다. 그 사람은 메일에 로그인할 수 없고, 계정도 만들어지지 않습니다. 이 경우는 관리자가 따로 처리합니다.
 
 Stalwart는 `groups` 클레임을 읽지 않습니다. 이 클레임을 읽으면 Stalwart가 그룹 이름마다 그룹 계정을 만들기 때문입니다.
 
 `terraform/authentik/oidc.tf`의 `bulwark` provider에는 위 scope 다섯 개의 mapping이 붙어 있습니다.
 
-- mail scope mapping이 `preferred_username`을 돌려주고, `include_claims_in_id_token`이 그 값을 access token에 넣습니다.
+- mail scope mapping이 `mail_name`을 돌려주고, `include_claims_in_id_token`이 그 값을 access token에 넣습니다.
 - 웹메일이 app password를 만들려면 토큰에 `urn:stalwart:oauth:scope:security`가 있어야 합니다.
 - 새 app password는 계정의 모든 권한을 요청합니다. Stalwart는 토큰 scope 밖의 권한을 거부하고, Bulwark는 거부된 권한을 빼고 최대 10번 다시 요청합니다. mail과 security scope만 있으면 빼야 할 권한이 100개를 넘어 10번 안에 끝나지 않습니다. mail, contacts, calendars, files scope가 모두 있으면 settings 권한 14개만 빠집니다.
 

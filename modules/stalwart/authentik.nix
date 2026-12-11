@@ -8,7 +8,7 @@
         "@type" = "Oidc";
         description = "Authentik";
         issuerUrl = "https://auth.sjanglab.org/application/o/bulwark/";
-        claimUsername = "preferred_username";
+        claimUsername = "mail_name";
         usernameDomain = "sjanglab.org";
         acceptedAudiences = [ "bulwark" ];
         opaqueTokenValidation = "none";
