@@ -8,6 +8,10 @@ let
   pushBot = "docker-push-bot";
   admin = "registry-admin";
   credential = name: "/run/credentials/zot.service/${name}";
+  dockerHubMirrors = [
+    "pytorch/*"
+    "nvidia/*"
+  ];
   # CI overwrites its cache/<project>/<image>:buildkit tag on every build.
   pushActions = [
     "read"
@@ -120,7 +124,8 @@ in
               }
             ];
             # Upstream images kept with their digests for build base layers.
-            # Only CI reads them; admins manage what gets mirrored.
+            # Only CI reads them, and its pull of an allowlisted Docker Hub
+            # path syncs the image on demand.
             "mirror/**".policies = [
               {
                 users = [ pushBot ];
@@ -158,6 +163,23 @@ in
           cve.updateInterval = "24h";
         };
         ui.enable = true;
+        sync = {
+          enable = true;
+          registries = [
+            {
+              urls = [ "https://registry-1.docker.io" ];
+              onDemand = true;
+              # A tag pull waits for these retries before zot falls back to
+              # its local copy, so keep the wait under a minute.
+              maxRetries = 3;
+              retryDelay = "10s";
+              content = map (prefix: {
+                inherit prefix;
+                destination = "/mirror/docker.io";
+              }) dockerHubMirrors;
+            }
+          ];
+        };
       };
       log.level = "info";
     };

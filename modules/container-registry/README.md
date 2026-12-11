@@ -11,7 +11,7 @@ docker and skopeo pull from local disk without leaving the host.
 - `research/base/<image>:<version>` for shared runtimes the lab builds.
 - `mirror/<registry>/<path>:<tag>` for upstream base images kept unchanged,
   such as `mirror/docker.io/pytorch/pytorch`. The upstream digest is
-  preserved, so Dockerfiles pin it.
+  preserved, so Dockerfiles pin it. See [Docker Hub mirror](#docker-hub-mirror).
 - `cache/<project>/<image>:buildkit` for CI BuildKit caches.
 - `infra/<image>:<version>` for service and CI images.
 
@@ -36,6 +36,32 @@ Researchers cannot overwrite a published tag, so a version always names the
 same image. `registry-admin` is a break-glass account for recovery when
 authentik is unavailable.
 
+## Docker Hub mirror
+
+zot mirrors Docker Hub on demand under `mirror/docker.io/`. When CI pulls an
+image that is not stored yet, zot fetches it anonymously from Docker Hub,
+stores it unchanged, and then serves it:
+
+```bash
+docker pull registry.sjanglab.org/mirror/docker.io/pytorch/pytorch@sha256:<digest>
+```
+
+The part after `mirror/docker.io/` is the Docker Hub repository. zot syncs it
+only when it matches a pattern in `dockerHubMirrors` in `default.nix`, which
+holds `pytorch/*` and `nvidia/*`. zot answers a pull of any other path with
+not found and does not contact Docker Hub. To mirror another namespace, add its
+pattern to that list. Docker Hub keeps official images under `library/`, so
+`ubuntu` needs a `library/ubuntu` pattern and the path
+`mirror/docker.io/library/ubuntu`.
+
+A digest pull of a stored image is served locally without contacting Docker
+Hub. A tag pull checks Docker Hub for the current digest every time. If Docker
+Hub fails, zot retries 3 times, 10 seconds apart, then serves the stored copy,
+and retries the sync once more in the background.
+
+Only `docker-push-bot` and administrators can read `mirror/**`, so only they
+can start a sync.
+
 ## Retention
 
 zot applies these policies during hourly garbage collection:
@@ -46,8 +72,8 @@ zot applies these policies during hourly garbage collection:
 | `cache/**` | The most recently pushed tag in each repository |
 | `research/**`, `infra/**` | Every tag |
 
-An administrator copies a deleted mirror image again when a build needs it.
-Outside `mirror/**`, zot also deletes an untagged manifest pushed more than an hour ago
+A deleted mirror image syncs again from Docker Hub on the next pull. Outside
+`mirror/**`, zot also deletes an untagged manifest pushed more than an hour ago
 unless a tagged image index lists it. BuildKit stores SBOM and provenance
 attestations in the image index next to the platform images, so they stay as
 long as their tag does.
