@@ -196,6 +196,10 @@ flowchart LR
 
 ## Nix 바이너리 캐시
 
+### Harmonia 병행 게시
+
+psi의 Nixbot은 성공한 결과의 closure를 `/var/lib/harmonia-store`에도 복사한다. `127.0.0.1:5752`의 Harmonia는 이 store만 읽고 기존 캐시 키로 서명한다. 마지막 게시 후 30일이 지나면 전용 GC가 해당 root를 해제한다. 다른 root에서 참조하는 경로는 남는다. 게시 실패는 Nixbot 단계 로그에서 확인한다.
+
 ### niks3와 Cloudflare R2
 
 Nixbot은 성공한 closure를 niks3에 등록한 뒤 presigned URL로 R2에 직접 업로드합니다. 모든 호스트는 공개 read endpoint `https://cache.sjanglab.org`를 Nix substituter로 사용하므로 psi나 eta를 거치지 않고 결과를 받습니다.

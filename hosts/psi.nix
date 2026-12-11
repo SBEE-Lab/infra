@@ -38,6 +38,7 @@ in
     ../modules/monitoring/vector
     ../modules/monitoring/exporters/systemd-status.nix
     ../modules/backup/borg.nix
+    ../modules/harmonia
     ../modules/niks3
     ../modules/container-registry
     ../modules/rustfs
