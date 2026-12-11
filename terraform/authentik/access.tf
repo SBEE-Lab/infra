@@ -17,8 +17,9 @@ locals {
     vaultwarden = local.lab
     quorum      = local.lab
     # zot maps the groups claim to repository permissions; staff get none.
-    registry = local.members
-    rustfs   = ["sjanglab_admins"]
+    registry  = local.members
+    rustfs    = ["sjanglab_admins"]
+    paperless = ["sjanglab_admins", "sjanglab_office"]
   }
 
   app_uuids = merge(

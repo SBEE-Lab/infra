@@ -9,7 +9,7 @@
 
 사람 계정은 Terraform에 두지 않습니다. Terraform은 그룹·앱 접근 binding 같은 구조만 관리합니다.
 
-역할 그룹의 멤버는 Slack user group이 정하고, `sjanglab-admins`는 Authentik UI에서 관리합니다.
+역할 그룹의 멤버는 Slack user group이 정하고, `sjanglab-admins`와 `sjanglab-office`는 Authentik UI에서 관리합니다.
 
 Headscale ACL은 사용자별 membership 없이 관리자 목록과 `autogroup:member`로 구성합니다.
 
@@ -149,6 +149,8 @@ Authentik은 웹 서비스(Nextcloud, Vaultwarden, n8n)의 SSO 인증과 Headsca
 
 Slack user group에 넣기 전에 로그인한 사람은 `sjanglab-pending`에 머물며 어떤 앱도 쓸 수 없습니다. 승인 대기자는 Authentik UI의 `sjanglab-pending` 그룹에서 볼 수 있습니다. 가입은 SBEE Lab workspace의 Slack 계정만 가능합니다.
 
+Paperless 업무 담당자는 Authentik UI에서 `sjanglab-office`에 넣습니다. 이 그룹은 Paperless 접근만 더하므로 담당자는 Slack 역할 그룹에도 그대로 남습니다. 동기화는 이 그룹을 건드리지 않습니다.
+
 ### 역할 변경
 
 Slack user group을 옮기면 됩니다. 동기화는 새 그룹을 먼저 넣고 이전 그룹을 빼므로, 옮기는 동안 접근이 끊기지 않습니다.
@@ -215,3 +217,4 @@ flowchart LR
 | `sjanglab-admins` | — | O | 전체 서비스 + ACL |
 | `sjanglab-researchers` | — | O | 앱 ACL (member) |
 | `sjanglab-students` | — | O | 앱 ACL (member) |
+| `sjanglab-office` | — | O | Paperless |

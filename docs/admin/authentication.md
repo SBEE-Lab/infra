@@ -82,11 +82,12 @@ Authentik outpost는 `wg-admin` 인터페이스(포트 9000)에서만 접근 가
 | `sjanglab-researchers` | 앱 + n8n·Neko | `tag:apps` (member) |
 | `sjanglab-students` | 앱 | `tag:apps` (member) |
 | `sjanglab-staff` | 행정 업무 | VPN 없음 |
+| `sjanglab-office` | Paperless 문서 업무. 역할 그룹에 더해 넣음 | 없음. 역할 그룹을 따름 |
 | `sjanglab-pending` | 승인 대기. 어떤 앱에도 접근하지 않음 | VPN 없음 |
 
 앱 접근은 앱마다 붙은 그룹 binding으로 정하며, 목록은 `terraform/authentik/access.tf`의 `app_groups`에 있습니다. UI의 앱 화면에서 허용 그룹을 볼 수 있지만, binding 자체는 UI에서 바꾸지 않습니다. 그룹이 없거나 `sjanglab-pending`뿐인 계정은 로그인해도 쓸 수 있는 앱이 없습니다.
 
-researchers, students, staff의 멤버는 같은 이름의 Slack user group을 eta의 `slack-group-sync`가 반영한 것입니다. admins는 동기화하지 않습니다. 절차는 [사용자 관리](user-management.md)를 참조하세요.
+researchers, students, staff의 멤버는 같은 이름의 Slack user group을 eta의 `slack-group-sync`가 반영한 것입니다. admins와 office는 동기화하지 않습니다. 절차는 [사용자 관리](user-management.md)를 참조하세요.
 
 그룹, 앱 접근 binding, 앱, source, flow와 서비스 계정(`akadmin`, `terraform`)은 `terraform/authentik`에서 관리합니다. 사람 계정은 Terraform에 두지 않습니다.
 
