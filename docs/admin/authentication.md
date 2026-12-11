@@ -32,10 +32,29 @@ sudo ak create_recovery_key 5 akadmin    # 유효 시간은 분 단위
 | Headscale | OIDC | VPN 로그인 시 그룹 기반 접근 제어 |
 | Nextcloud | OIDC (`user_oidc`) | SSO 로그인 |
 | Vaultwarden | OIDC (PKCE) | SSO 로그인 |
+| Paperless | OIDC (allauth, PKCE) | SSO 로그인만 허용. 아래 [Paperless 권한](#paperless) 참조 |
 | n8n | Forward Auth | 관리자/연구원용 워크플로우 UI (Headscale ACL + Forward Auth 이중 보호) |
 | Grafana | Forward Auth | 공개 HTTPS + `sjanglab-admins` 인가; 신규 Grafana 계정은 Viewer |
 | Gatus | Forward Auth | 공개 HTTPS + 구성원(admins·researchers·students) 인가 상태 페이지 |
 | Nixbot | GitHub OAuth | CI/CD 대시보드 접근 |
+
+### Paperless 권한 { #paperless }
+
+Paperless는 tau에서 돌고 `https://paperless.sjanglab.org`로 공개됩니다. Paperless가 Authentik OIDC 로그인을 직접 처리합니다. allauth provider id는 `authentik`입니다. 아이디와 비밀번호를 받는 로그인 폼은 꺼져 있습니다. nginx에 Forward Auth를 두지 않으므로 Paperless API 토큰은 Authentik을 거치지 않습니다.
+
+- Paperless를 열 수 있는 Authentik 그룹은 `sjanglab-admins`와 `sjanglab-office`입니다. 목록은 `terraform/authentik/access.tf`에 있습니다. 행정 담당자는 Authentik UI에서 `sjanglab-office`에 넣습니다.
+- `sjanglab-admins` 멤버는 로그인할 때마다 Paperless superuser가 됩니다. 이 그룹에 없는 사용자는 로그인할 때 superuser 권한을 잃습니다. 설정은 `PAPERLESS_SOCIAL_ACCOUNT_SYNC_SUPERUSER_GROUP`입니다.
+- Paperless 그룹 멤버십은 로그인할 때 Authentik `groups` claim으로 다시 정해집니다. Paperless에 같은 이름의 그룹이 있어야 반영됩니다.
+
+처음 배포한 뒤 관리자가 한 번 다음 순서로 행정 담당자의 권한을 엽니다.
+
+1. `sjanglab-admins` 멤버가 Paperless에 로그인합니다. 계정이 만들어지고 superuser가 됩니다.
+1. **Users & Groups**에서 이름이 `sjanglab-office`인 그룹을 만들고 문서, 태그, 거래처, 문서 유형, 저장 경로, 사용자 정의 필드 권한을 줍니다.
+1. 행정 담당자가 로그인하면 `sjanglab-office` 그룹에 들어갑니다. 그룹을 만들기 전에 로그인했다면 로그아웃했다가 다시 로그인합니다.
+
+`paperless-manage`로 사용자에게 superuser를 주어도 그 사용자가 다음에 로그인하면 Authentik 그룹 기준으로 되돌아갑니다. 행정 담당자의 권한은 Paperless 그룹으로 줍니다.
+
+비상 접근용 superuser `admin`이 있습니다. 암호는 `modules/paperless/secrets.yaml`의 `paperless-admin-password`이고, 웹 로그인 폼이 꺼져 있으므로 API basic auth에서만 쓸 수 있습니다. Paperless는 사용자가 하나도 없으면 `/accounts/signup/` 가입 폼을 열고 첫 가입자를 superuser로 만듭니다. `admin`은 첫 요청 전에 만들어지므로 공개된 새 설치에서도 이 가입 폼이 열리지 않습니다. Authentik 장애로 웹 UI에 들어갈 수 없으면 tau에서 `sudo paperless-manage`로 작업합니다.
 
 ### 폐기 서비스의 SSO 객체 정리
 
