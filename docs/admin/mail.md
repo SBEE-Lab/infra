@@ -11,17 +11,77 @@ eta의 Stalwart 1.x가 `sjanglab.org` 메일을 받습니다. 바깥으로 나�
 | PTR | `terraform/vultr`의 `vultr_reverse_ipv4.eta`가 eta IP의 PTR을 `stalwart.sjanglab.org`로 둡니다 |
 | 데이터 | eta 로컬 PostgreSQL DB `stalwart-mail` |
 | 메일 blob | R2 `stalwart-mail-blobs`. 백업은 [백업](backup.md)을 따릅니다 |
-| NixOS 모듈 | `modules/stalwart/` (`server.nix`가 서버 선언, `default.nix`가 eta의 비밀 연결) |
+| NixOS 모듈 | `modules/stalwart/` (`server.nix`가 서버 선언, `authentik.nix`가 OIDC 디렉터리, `default.nix`가 eta의 비밀 연결) |
 | VM check | `checks/stalwart/` |
 
 ## 설정 구조
 
 Stalwart 1.x의 설정 파일에는 데이터 저장소만 들어갑니다. 나머지 설정은 DB 안의 registry에 있고, `stalwart-provision.service`가 `stalwart-cli apply`로 registry를 `server.nix`의 `services.stalwart.provision` 선언에 맞춥니다.
 
-- listener, 도메인, 인증서, 외부 발송 route, tracer는 reconcile합니다. 선언에 없는 객체는 지워지므로 관리 화면에서 고친 내용은 다음 provision에서 되돌아갑니다. 바꿀 내용은 `server.nix`에 씁니다.
+- listener, 도메인, 인증서, 외부 발송 route, tracer, OIDC 디렉터리는 reconcile합니다. 선언에 없는 객체는 지워지므로 관리 화면에서 고친 내용은 다음 provision에서 되돌아갑니다. 바꿀 내용은 `server.nix`나 `authentik.nix`에 씁니다.
 - 관리자 비밀번호, R2 키, Resend 키와 ACME 인증서는 systemd credential로 전달하고, registry에는 `/run/credentials/stalwart.service/` 아래 경로만 남습니다.
 - 관리자 계정 `admin`은 `STALWART_RECOVERY_ADMIN`으로 만드는 fallback 관리자입니다.
 - 설정 reload는 listener 소켓과 blob 저장소를 다시 열지 않습니다. 이 둘을 바꾼 뒤에는 provision이 끝나고 `systemctl restart stalwart.service`를 실행해야 적용됩니다.
+
+## 로그인
+
+Stalwart의 인증 디렉터리는 Authentik `bulwark` provider를 issuer로 두는 OIDC 디렉터리입니다. 사람 계정에는 비밀번호가 없습니다. 웹메일은 Authentik access token으로, 메일 클라이언트는 app password로 로그인합니다. 비밀번호로 로그인하는 계정은 fallback 관리자 `admin`뿐입니다.
+
+### 웹메일
+
+웹메일(Bulwark)은 Authentik에서 받은 access token을 Stalwart에 그대로 보냅니다. Stalwart는 디렉터리를 열 때 받아 둔 provider의 JWKS로 토큰 서명을 eta 안에서 확인합니다. 그래서 요청마다 Authentik을 부르지 않습니다. 토큰은 다음 조건을 모두 만족해야 합니다.
+
+| 항목 | 조건 |
+|------|------|
+| 형식 | JWT. opaque token은 거부합니다 |
+| `aud` | `bulwark` |
+| `exp` | 지나지 않았을 것. Authentik은 5분짜리 토큰을 발급합니다 |
+| scope | `urn:ietf:params:oauth:scope:`의 `mail`, `contacts`, `calendars`, `files`와 `urn:stalwart:oauth:scope:security` 중 하나 이상 |
+| `preferred_username` | 토큰에 있으면 userinfo를 부르지 않습니다. 없으면 새 토큰마다 Authentik userinfo를 부릅니다 |
+
+메일 주소는 `<Authentik username>@sjanglab.org`이고, Stalwart는 첫 요청에서 이 계정을 만듭니다. username에 `@`가 있으면 Stalwart는 그 값을 그대로 주소로 씁니다. 그 도메인이 `sjanglab.org`가 아니면 로그인을 거부하고 계정도 만들지 않습니다. Slack으로 가입한 계정의 username은 Slack 이메일입니다([사용자 관리](user-management.md)).
+
+Stalwart는 `groups` 클레임을 읽지 않습니다. 이 클레임을 읽으면 Stalwart가 그룹 이름마다 그룹 계정을 만들기 때문입니다.
+
+`terraform/authentik/oidc.tf`의 `bulwark` provider에는 위 scope 다섯 개의 mapping이 붙어 있습니다.
+
+- mail scope mapping이 `preferred_username`을 돌려주고, `include_claims_in_id_token`이 그 값을 access token에 넣습니다.
+- 웹메일이 app password를 만들려면 토큰에 `urn:stalwart:oauth:scope:security`가 있어야 합니다.
+- 새 app password는 계정의 모든 권한을 요청합니다. Stalwart는 토큰 scope 밖의 권한을 거부하고, Bulwark는 거부된 권한을 빼고 최대 10번 다시 요청합니다. mail과 security scope만 있으면 빼야 할 권한이 100개를 넘어 10번 안에 끝나지 않습니다. mail, contacts, calendars, files scope가 모두 있으면 settings 권한 14개만 빠집니다.
+
+### 메일 클라이언트
+
+IMAP과 SMTP는 app password로 로그인합니다. 사용자는 웹메일 설정의 계정 보안 화면에서 app password를 만듭니다. 값은 `app_`로 시작합니다.
+
+| 항목 | 값 |
+|------|----|
+| 서버 | `stalwart.sjanglab.org` |
+| IMAP | `993`, TLS |
+| SMTP | `465`(TLS) 또는 `587`(STARTTLS) |
+| 사용자 이름 | 전체 주소 `<username>@sjanglab.org` |
+| 비밀번호 | app password |
+
+app password가 아닌 비밀번호는 OIDC 디렉터리로 갑니다. OIDC 디렉터리는 비밀번호를 받지 않으므로 로그인이 거부됩니다.
+
+### 계정 끄기
+
+Authentik에서 계정을 비활성화하면 Authentik이 그 사람의 refresh token을 지웁니다. 웹메일은 이미 받은 access token이 끝나는 5분 안에 끊깁니다. app password 로그인은 Authentik을 거치지 않으므로, 이미 만든 app password로는 IMAP과 SMTP를 계속 쓸 수 있습니다. Authentik 비활성화를 Stalwart에 자동으로 옮기는 작업은 아직 없습니다.
+
+그때까지 관리자가 eta에서 Stalwart 계정의 `authenticate` 권한을 끕니다. Stalwart의 SCIM 비활성화와 같은 방식이고, app password와 웹메일 로그인이 함께 막힙니다. `checks/stalwart`의 T12가 같은 변경으로 app password가 막히는지 확인합니다.
+
+```bash
+export STALWART_URL=http://127.0.0.1:8082 STALWART_USER=admin
+export STALWART_PASSWORD="$(cat /run/secrets/stalwart-admin-password)"
+nix run nixpkgs#stalwart-cli -- query Account --where name=<username> --fields id,emailAddress
+nix run nixpkgs#stalwart-cli -- update Account <id> --json \
+  '{"permissions": {"@type": "Merge", "enabledPermissions": {}, "disabledPermissions": {"authenticate": true}}}'
+```
+
+다시 켤 때는 `permissions`를 `{"@type": "Inherit"}`로 돌립니다.
+
+### Authentik이 늦게 뜬 경우
+
+Stalwart는 시작할 때와 설정을 reload할 때만 OIDC 디렉터리를 열고, Authentik discovery를 30초 동안 다시 시도합니다. eta가 재부팅되어 Authentik이 그보다 늦게 준비되면 웹메일 로그인이 실패합니다. 메일 수신과 app password 로그인은 영향을 받지 않습니다. `systemctl restart stalwart-provision.service`를 실행하면 provision 끝의 설정 reload가 디렉터리를 다시 엽니다.
 
 ## 빈 DB로 처음 시작하기
 
