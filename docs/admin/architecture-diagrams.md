@@ -41,7 +41,7 @@
 ## 7. CI/CD와 Nix 캐시
 
 - [CI/CD와 Nix 캐시](cicd-cache-architecture.html)
-- 이 그림은 Harmonia 도입 전의 niks3/R2 구성을 보여줍니다. 현재 캐시의 게시·읽기 경로와 롤백 순서는 [CI/CD 운영 문서](ci-cd.md)를 참고하세요.
+- 이 그림은 Harmonia 도입 전의 niks3/R2 구성을 보여줍니다. 현재 캐시의 게시·읽기 경로는 [CI/CD 운영 문서](ci-cd.md)를 참고하세요.
 
 ## 재생성
 

@@ -199,20 +199,8 @@ flowchart LR
 
 psi의 Nixbot은 성공한 결과의 closure를 `/var/lib/harmonia-store`에 복사한다. `127.0.0.1:5752`의 Harmonia는 이 store만 읽고 기존 캐시 키로 서명한다. 마지막 게시 후 30일이 지나면 전용 GC가 해당 root를 해제한다. 다른 root에서 참조하는 경로는 남는다. 게시 실패는 Nixbot 단계 로그에서 확인한다.
 
-### 공개 주소 이전 준비
+### 읽기 경로
 
-1. R2에 `cache-r2.sjanglab.org`를 먼저 연결하고 기존 closure를 이 주소에서 복원한다. DNS가 해석되기 전에 eta의 nginx를 재시작하지 않는다.
+`cache.sjanglab.org`의 A 레코드는 eta를 가리킨다. eta nginx는 `nix-cache-info`, narinfo, `nar/` 경로의 GET 요청만 WireGuard로 psi Harmonia에 넘기고, 나머지 경로에는 404를 돌려준다. psi store에 없는 경로도 404가 된다. 이때 클라이언트는 다음 substituter에서 받거나 직접 빌드한다.
 
-1. psi와 eta에 프록시를 배포한다. eta는 DNS 챌린지로 `cache.sjanglab.org`의 인증서를 미리 받는다. 공개 주소는 아직 R2에 연결된 상태다.
-
-1. 시험 클라이언트의 hosts 파일에서만 `cache.sjanglab.org`를 eta로 지정한다. 빈 store에서 Harmonia 전용 closure와 R2 전용 closure를 각각 복원한다. 캐시 키를 바꾸지 않는다. `/metrics`, `/serve/`, 쓰기 요청은 공개하지 않는다.
-
-1. 앞 단계의 실측 결과와 롤백 승인을 받은 뒤 `terraform/r2`에서 기존 `cache.sjanglab.org` custom domain만 분리한다. 곧바로 `terraform/dns`에서 eta의 A 레코드를 적용한다. 두 상태는 원자적으로 바뀌지 않으므로 전환 중 짧은 중단이 가능하다. 버킷과 `cache-r2` 도메인은 두 plan에서 모두 유지해야 한다.
-
-1. 외부 소비자에서 두 closure를 다시 복원한다. 실패하면 A 레코드를 제거한 뒤 이전 R2 custom domain을 복구한다. 관찰 중에는 R2 쓰기를 끄지 않는다.
-
-### R2 쓰기 종료와 복구
-
-운영자가 psi 장애 시 신규 결과를 받지 못하는 조건을 수락한 뒤에만 niks3를 종료한다. 읽기 도메인은 유지한다. psi에 없는 기존 결과는 eta가 `cache-r2.sjanglab.org`에서 읽는다. 전환 후 빌드는 R2에 복제되지 않는다. 이전 R2 객체, PostgreSQL DB와 암호화된 키는 삭제하지 않는다.
-
-롤백할 때는 먼저 이전 psi 및 eta 설정과 niks3 쓰기 DNS를 복구한다. 보존 중인 새 closure를 R2에 다시 게시하고 빈 store에서 복원을 확인한다. 그 뒤에만 읽기 주소를 R2로 되돌린다.
+psi가 내려가면 캐시도 응답하지 않는다. Harmonia store를 잃으면 Nixbot이 다음에 성공한 빌드부터 다시 게시한다. 캐시 서명 키는 `modules/niks3/secrets.yaml`의 `niks3-signing-key`다.
