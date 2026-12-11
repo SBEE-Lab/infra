@@ -55,7 +55,6 @@ let
     ./modules/nix-index.nix
     ./modules/packages.nix
     ./modules/register-flake.nix
-    ./modules/remote-builder.nix
     ./modules/sctp.nix
     ./modules/sshd
     ./modules/update-prefetch.nix
