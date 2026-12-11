@@ -20,6 +20,7 @@ locals {
     registry  = local.members
     rustfs    = ["sjanglab_admins"]
     paperless = ["sjanglab_admins", "sjanglab_office"]
+    bulwark   = ["sjanglab_admins", "sjanglab_office"]
   }
 
   app_uuids = merge(

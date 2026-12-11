@@ -85,6 +85,30 @@ locals {
         [authentik_property_mapping_provider_scope.neko_role.id],
       )
     }
+    bulwark = {
+      name            = "Webmail"
+      slug            = "bulwark"
+      client_id       = "bulwark"
+      client_secret   = data.sops_file.bulwark_secrets.data["BULWARK_OIDC_CLIENT_SECRET"]
+      client_type     = "confidential"
+      sub_mode        = "hashed_user_id"
+      meta_launch_url = "https://webmail.sjanglab.org"
+      # Bulwark puts the UI locale in the callback path, one per shipped language.
+      allowed_redirect_uris = [
+        {
+          matching_mode     = "regex"
+          redirect_uri_type = "authorization"
+          url               = "^https://webmail\\.sjanglab\\.org/[a-zA-Z-]+/auth/callback$"
+        },
+      ]
+      property_mappings = concat(
+        local.oidc_default_property_mappings,
+        [
+          data.authentik_property_mapping_provider_scope.offline_access.id,
+          authentik_property_mapping_provider_scope.stalwart_account.id,
+        ],
+      )
+    }
     headscale = {
       name            = "Headscale"
       slug            = "headscale"
@@ -250,6 +274,18 @@ resource "authentik_property_mapping_provider_scope" "rustfs_policy" {
     if ak_is_group_member(request.user, name="sjanglab-admins"):
         return {"rustfs_policy": ["consoleAdmin"]}
     return {}
+  EOF
+}
+
+# Stalwart names the mail account after these claims and creates the email's
+# domain as a local one, so neither may come from the Slack-derived username or
+# email. The pk never changes; id.sjanglab.org has no MX and is ours.
+resource "authentik_property_mapping_provider_scope" "stalwart_account" {
+  name       = "stalwart-account"
+  scope_name = "stalwart"
+  expression = <<-EOF
+    account = f"ak-{request.user.pk}"
+    return {"stalwart_name": account, "stalwart_email": f"{account}@id.sjanglab.org"}
   EOF
 }
 

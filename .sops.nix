@@ -67,6 +67,7 @@ let
       "terraform/authentik/neko-secrets.yaml" = [ "rho" ];
       "terraform/authentik/rustfs-secrets.yaml" = [ "psi" ];
       "terraform/authentik/paperless-secrets.yaml" = [ "tau" ];
+      "terraform/authentik/bulwark-secrets.yaml" = [ "eta" ];
       "modules/nextcloud/secrets.yaml" = [ "tau" ];
       "modules/nfs/secrets.yaml" = [ "psi" ];
       "modules/niks3/secrets.yaml" = [ "psi" ];
