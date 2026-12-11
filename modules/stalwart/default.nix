@@ -5,6 +5,7 @@ in
 {
   imports = [
     ./server.nix
+    ./authentik.nix
     ./reverse-proxy.nix
     ./backup.nix
   ];
