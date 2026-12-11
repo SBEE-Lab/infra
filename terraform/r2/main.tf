@@ -1,14 +1,3 @@
-resource "cloudflare_r2_bucket" "niks3" {
-  account_id    = data.sops_file.secrets.data["CLOUDFLARE_ACCOUNT_ID"]
-  name          = "niks3"
-  location      = "apac"
-  storage_class = "Standard"
-
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-
 resource "cloudflare_r2_bucket" "stalwart_mail_blobs" {
   account_id    = data.sops_file.secrets.data["CLOUDFLARE_ACCOUNT_ID"]
   name          = "stalwart-mail-blobs"
@@ -40,13 +29,4 @@ resource "cloudflare_r2_bucket" "eta_restic_backups" {
   lifecycle {
     prevent_destroy = true
   }
-}
-
-resource "cloudflare_r2_custom_domain" "cache_origin" {
-  account_id  = data.sops_file.secrets.data["CLOUDFLARE_ACCOUNT_ID"]
-  bucket_name = cloudflare_r2_bucket.niks3.name
-  domain      = "cache-r2.sjanglab.org"
-  enabled     = true
-  zone_id     = data.sops_file.secrets.data["CLOUDFLARE_ZONE_ID"]
-  min_tls     = "1.2"
 }
