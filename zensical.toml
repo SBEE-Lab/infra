@@ -44,6 +44,7 @@ nav = [
     { "모니터링" = "admin/monitoring.md" },
     { "백업" = "admin/backup.md" },
     { "객체 스토리지" = "admin/object-storage.md" },
+    { "메일" = "admin/mail.md" },
     { "CI/CD" = "admin/ci-cd.md" },
     { "아키텍처" = "admin/architecture.md" },
     { "아키텍처 도식" = [
