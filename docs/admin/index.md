@@ -67,7 +67,7 @@ Terraform이 Authentik 그룹과 Headscale ACL policy를 같은 사용자 invent
 - [사용자 관리](user-management.md) — 계정 추가/삭제, 만료 관리
 - [배포](deployment.md) — NixOS 설정 배포 및 업데이트 prefetch
 - [모니터링](monitoring.md) — Grafana, Prometheus, Loki, Gatus
-- [백업](backup.md) — 로컬 Borg·eta R2 Restic의 범위, 점검과 복구
+- [백업](backup.md) — 로컬 Borg·호스트별 R2 Restic의 범위, 점검과 복구
 - [CI/CD](ci-cd.md) — Nixbot, Nix 바이너리 캐시
 - [아키텍처](architecture.md) — 전체 구조, 호스트 역할, 기술 스택
 - [아키텍처 도식](architecture-diagrams.md) — 전체/인증/네트워크/백업/관측/운영/CI 도식 묶음

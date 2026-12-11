@@ -13,7 +13,7 @@ NixOS-based infrastructure for bioinformatics research with four servers optimiz
 | **TAU** | Apps/DB Replica | Nextcloud, n8n, Vaultwarden reverse proxy, PostgreSQL replica, local Borg | Ryzen 9600X (6 Core), 32GB RAM, 2TB NVMe + 2TB usable HDD RAID1 |
 | **ETA** | VPS/Gateway                  | Public edge, Authentik, Headscale, Vaultwarden, Stalwart, Gatus, Upterm relay, R2 Restic | EPYC-Rome (2 Core), 4GB RAM, 100GB virtual disk, 5TB Bandwidth                       |
 
-Borg protects each bare-metal host's system SSD and SQL dumps on that host's HDD RAID1; it is not an off-host copy. Homes, workspace, HDD data, and live PGDATA are excluded. Eta stores PostgreSQL and Vaultwarden Restic backups in a dedicated private R2 bucket. RAID1 is not a backup. See [backup and recovery](docs/admin/backup.md) for scope and checks.
+Borg protects each bare-metal host's system SSD and SQL dumps on that host's HDD RAID1; it is not an off-host copy. Homes, workspace, HDD data, and live PGDATA are excluded. Off-host copies live only in per-host private R2 buckets written by Restic: eta sends its databases and Vaultwarden, rho and tau send their own service state, including tau's database dump. RAID1 is not a backup. See [backup and recovery](docs/admin/backup.md) for scope and checks.
 
 Monitoring defaults to `active`: explicitly routed operational alerts reach the Slack bridge, and Watchdog pings healthchecks.io independently. `observe` retains collection and evaluation while discarding external Alertmanager delivery.
 

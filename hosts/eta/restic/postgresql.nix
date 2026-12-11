@@ -6,9 +6,8 @@
 }:
 let
   cfg = config.services.sbee.backups.postgresql;
-  contract = (import ./contracts.nix).postgresql;
-  resticRepository = "s3:${contract.endpoint}/${contract.bucket}/${contract.prefix}";
-  dumpService = "postgresql-dump-${contract.repository}.service";
+  repo = config.services.sbee.backups.restic.repositories.postgresql;
+  dumpService = "postgresql-dump-${repo.job}.service";
   restoreIncludes = [
     "${cfg.location}/globals.sql"
   ]
@@ -49,15 +48,13 @@ in
       }
     ];
 
-    sops.secrets.${contract.secretNames.repositoryPassword} = { };
-
     systemd.tmpfiles.rules = [
       "d ${cfg.location} 0750 postgres postgres -"
       "d /var/lib/restic-restore 0755 root root - -"
     ];
 
-    systemd.services."postgresql-dump-${contract.repository}" = {
-      description = "Dump PostgreSQL databases for restic backup: ${contract.repository}";
+    systemd.services."postgresql-dump-${repo.job}" = {
+      description = "Dump PostgreSQL databases for restic backup: ${repo.job}";
       after = [ "postgresql.service" ];
       requires = [ "postgresql.service" ];
       path = [
@@ -93,74 +90,31 @@ in
       '';
     };
 
-    services.restic.backups = {
-      ${contract.repository} = {
-        repository = resticRepository;
-        passwordFile = config.sops.secrets.${contract.secretNames.repositoryPassword}.path;
-        environmentFile = config.sops.templates.eta-restic-r2-env.path;
-        paths = [ cfg.location ];
-        initialize = true;
-        timerConfig = {
-          OnCalendar = cfg.startAt;
-          Persistent = true;
-          RandomizedDelaySec = "30m";
-        };
-      };
-
-      "${contract.repository}-check" = {
-        repository = resticRepository;
-        passwordFile = config.sops.secrets.${contract.secretNames.repositoryPassword}.path;
-        environmentFile = config.sops.templates.eta-restic-r2-env.path;
-        timerConfig = {
-          OnCalendar = "monthly";
-          Persistent = true;
-        };
-        runCheck = true;
-        checkOpts = [ "--no-lock" ];
-        createWrapper = false;
-      };
-
-      "${contract.repository}-prune" = {
-        repository = resticRepository;
-        passwordFile = config.sops.secrets.${contract.secretNames.repositoryPassword}.path;
-        environmentFile = config.sops.templates.eta-restic-r2-env.path;
-        timerConfig = {
-          OnCalendar = "weekly";
-          Persistent = true;
-        };
-        pruneOpts = [
-          "--keep-daily 7"
-          "--keep-weekly 4"
-          "--keep-monthly 6"
-        ];
-        createWrapper = false;
-      };
+    services.sbee.backups.restic.repositories.postgresql = {
+      paths = [ cfg.location ];
+      inherit dumpService;
+      inherit (cfg) startAt;
     };
 
-    systemd.services."restic-backups-${contract.repository}" = {
-      after = [ dumpService ];
-      requires = [ dumpService ];
-    };
-
-    systemd.services."restic-restore-drill-${contract.repository}" = {
-      description = "Restore drill for PostgreSQL restic repository: ${contract.repository}";
+    systemd.services."restic-restore-drill-${repo.job}" = {
+      description = "Restore drill for PostgreSQL restic repository: ${repo.job}";
       wants = [ "network-online.target" ];
       after = [ "network-online.target" ];
       environment = {
-        RESTIC_REPOSITORY = resticRepository;
-        RESTIC_PASSWORD_FILE = config.sops.secrets.${contract.secretNames.repositoryPassword}.path;
-        RESTIC_CACHE_DIR = "/var/cache/restic-restore-drill-${contract.repository}";
+        RESTIC_REPOSITORY = repo.url;
+        RESTIC_PASSWORD_FILE = repo.passwordFile;
+        RESTIC_CACHE_DIR = "/var/cache/restic-restore-drill-${repo.job}";
       };
       path = [ config.services.postgresql.package ];
       serviceConfig = {
         Type = "oneshot";
         EnvironmentFile = config.sops.templates.eta-restic-r2-env.path;
-        CacheDirectory = "restic-restore-drill-${contract.repository}";
+        CacheDirectory = "restic-restore-drill-${repo.job}";
         CacheDirectoryMode = "0700";
       };
       script = ''
         set -euo pipefail
-        target=/var/lib/restic-restore/${contract.repository}
+        target=/var/lib/restic-restore/${repo.job}
         restore_dir="$target${cfg.location}"
 
         ${pkgs.coreutils}/bin/rm -rf "$target"
@@ -177,42 +131,18 @@ in
       '';
     };
 
-    systemd.timers."restic-restore-drill-${contract.repository}" = {
+    systemd.timers."restic-restore-drill-${repo.job}" = {
       wantedBy = [ "timers.target" ];
       timerConfig = {
         OnCalendar = "weekly";
         Persistent = true;
-        Unit = "restic-restore-drill-${contract.repository}.service";
+        Unit = "restic-restore-drill-${repo.job}.service";
       };
     };
 
     services.sbee.systemdStatusExporter.units = [
       (mkSystemdJobSpec {
-        unit = dumpService;
-        jobClass = "backup";
-        triggerKind = "dependency";
-        maxSuccessAgeSeconds = 36 * 3600;
-      })
-      (mkSystemdJobSpec {
-        unit = "restic-backups-${contract.repository}.service";
-        jobClass = "backup";
-        triggerKind = "timer";
-        maxSuccessAgeSeconds = 36 * 3600;
-      })
-      (mkSystemdJobSpec {
-        unit = "restic-backups-${contract.repository}-check.service";
-        jobClass = "backup";
-        triggerKind = "timer";
-        maxSuccessAgeSeconds = 45 * 24 * 3600;
-      })
-      (mkSystemdJobSpec {
-        unit = "restic-backups-${contract.repository}-prune.service";
-        jobClass = "backup";
-        triggerKind = "timer";
-        maxSuccessAgeSeconds = 9 * 24 * 3600;
-      })
-      (mkSystemdJobSpec {
-        unit = "restic-restore-drill-${contract.repository}.service";
+        unit = "restic-restore-drill-${repo.job}.service";
         jobClass = "backup";
         triggerKind = "timer";
         maxSuccessAgeSeconds = 9 * 24 * 3600;

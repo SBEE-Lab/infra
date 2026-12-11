@@ -50,7 +50,7 @@ Headscale split DNS는 내부 rho 경로를 유지합니다. `/prometheus/`와 `
 | `scheduled=true` | 선언에 일정 있음 | 실제 timer 활성화·다음 시각·마지막 trigger는 systemd 확인 |
 | 결과 시계열의 연속 0 | 마지막 성공 값이 반복 수집됨 | 성공 실행 횟수나 매분 백업을 뜻하지 않음 |
 
-Jobs는 psi·rho·tau의 Borg와 PostgreSQL 덤프만 표시합니다. eta Restic·Stalwart 작업은 이 패널에 없으므로 전체 백업 상태판으로 사용하지 않습니다. eta는 systemd timer/service와 Loki의 backup snapshot을 별도로 확인합니다. Explore 권한이 있는 사용자는 Loki에서 다음 쿼리로 작업별 `unit`, `health`, `health_reason`을 확인할 수 있습니다. Explore가 보이지 않으면 권한을 요청하며 익명 접근을 열지 않습니다.
+Jobs는 psi·rho·tau의 Borg와 PostgreSQL 덤프, rho·tau의 Restic `state` 백업·점검·prune을 표시합니다. eta Restic·Stalwart 작업은 이 패널에 없으므로 전체 백업 상태판으로 사용하지 않습니다. eta는 systemd timer/service와 Loki의 backup snapshot을 별도로 확인합니다. Explore 권한이 있는 사용자는 Loki에서 다음 쿼리로 작업별 `unit`, `health`, `health_reason`을 확인할 수 있습니다. Explore가 보이지 않으면 권한을 요청하며 익명 접근을 열지 않습니다.
 
 ```logql
 {host="eta", log_type="systemd_status", event="job_snapshot"} | json | job_class="backup"

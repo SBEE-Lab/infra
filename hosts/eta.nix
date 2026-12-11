@@ -72,6 +72,7 @@ in
     ../modules/authentik
     ../modules/stalwart
     ../modules/vaultwarden
+    ../modules/backup/restic.nix
     ./eta/restic
     ../modules/buildbot/edge-proxy.nix
     ../modules/gitea-mq

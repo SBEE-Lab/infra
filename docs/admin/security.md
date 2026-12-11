@@ -88,7 +88,7 @@ root의 `authorized_keys`에는 관리자 키만 등록됩니다 (`modules/users
 |------|--------|------|----------|
 | `nixbot` | Nixbot CI | isSystemUser | psi의 `nix.settings.extra-allowed-users`에 명시 |
 | `niks3` | Nix 캐시 control plane | system user | R2 credential과 signing key만 읽기 가능 |
-| `root` (백업 unit) | 로컬 Borg·eta Restic | privileged systemd job | 시스템 파일·SQL 덤프 접근; 저장소 키와 환경 파일은 root 전용 |
+| `root` (백업 unit) | 로컬 Borg·R2 Restic | privileged systemd job | 시스템 파일·SQL 덤프 접근; 저장소 키와 환경 파일은 root 전용 |
 | `acme-sync-*` | TLS 인증서 동기화 | — | rsync 전용, 제한된 경로 |
 | `postgres` | PostgreSQL | isSystemUser | DB 전용 |
 | `nextcloud` | Nextcloud | isSystemUser | — |
@@ -144,7 +144,7 @@ root의 `authorized_keys`에는 관리자 키만 등록됩니다 (`modules/users
 | 비밀 파일 | 접근 가능 키 | 내용 |
 |----------|------------|------|
 | `hosts/<host>.yaml` | 해당 호스트 + admin | root 비밀번호 해시, WireGuard 키, 호스트별 백업 암호·DB credential |
-| `hosts/eta.yaml` | eta + admin | eta Restic repository password와 전용 R2 토큰 |
+| `hosts/eta.yaml`, `hosts/rho.yaml`, `hosts/tau.yaml` | 해당 호스트 + admin | 호스트 Restic repository password와 그 호스트 버킷 전용 R2 토큰 |
 | `hosts/psi.yaml`, `hosts/rho.yaml`, `hosts/tau.yaml` | 해당 호스트 + admin | Borg passphrase·암호화된 recovery key; recovery key는 runtime secret으로 배포하지 않음 |
 | `modules/acme/secrets.yaml` | eta·psi·tau + admin (recipient 정책) | 비공개 인증서용 Cloudflare API 인증, 인증서 동기화 SSH 키 |
 | `modules/buildbot/secrets.yaml` | psi + admin | Nixbot GitHub App/OAuth 시크릿 |
@@ -210,8 +210,8 @@ Nixbot 동기화 전환 시에는 기존 인증서가 있는 psi에 수신 계�
 |------|-------------|
 | psi·rho·tau Borg | 시스템 SSD·SQL 덤프를 같은 호스트의 HDD RAID1에 암호화 저장. 홈·workspace·HDD data·live PGDATA 제외 |
 | Borg 키 | 호스트별 SOPS passphrase, repokey-blake2. Git과 별도 위치의 키·identity·저장소 사본이 있어야 호스트 전체 장애에 대비 가능 |
-| eta Restic | 전용 비공개 R2 `eta-restic-backups`, PostgreSQL·Vaultwarden별 prefix와 repository password |
-| eta R2 토큰 | 해당 버킷만 Object Read & Write. root0400 환경 파일로 전달하며 backup/check/prune가 공유하므로 append-only·역할별 격리 없음 |
+| R2 Restic | 호스트별 비공개 R2 `<host>-restic-backups`. eta는 PostgreSQL·Vaultwarden별, rho·tau는 `state` prefix와 repository password |
+| Restic R2 토큰 | 호스트별로 해당 버킷만 Object Read & Write. root0400 환경 파일로 전달하며 backup/check/prune가 공유하므로 append-only·역할별 격리 없음 |
 | Stalwart blob | runtime은 primary 버킷 전용 토큰, 복사는 source/destination 전용 토큰. DB 메타데이터와 blob의 복구 시점·범위를 함께 확인 |
 
 RAID1과 PostgreSQL replica는 삭제·오염·관리자 실수로부터 독립적인 백업이 아닙니다. 복사 토큰이 source에도 쓰기를 허용하면 source 변경 권한이 없는 것으로 오인하지 않습니다. 과거 저장소와 키의 삭제는 보존·복구 검토 후 별도 승인받습니다. 범위와 검증 절차는 [백업](backup.md)을 따릅니다.

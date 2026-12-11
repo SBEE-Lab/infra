@@ -8,6 +8,7 @@
     ../modules/tailscale
     ../modules/postgresql/replica.nix
     ../modules/backup/borg.nix
+    ../modules/backup/restic.nix
     ../modules/monitoring/vector/monitor-services.nix
     ../modules/nextcloud
     ../modules/n8n
@@ -38,6 +39,11 @@
   systemd.services."serial-getty@ttyS0".enable = false;
 
   networking.hostName = "tau";
+
+  services.sbee.backups.restic.state.paths = [
+    "/var/lib/nextcloud"
+    "/var/lib/private/n8n/.n8n"
+  ];
 
   system.stateVersion = "25.05";
 }
