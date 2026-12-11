@@ -203,12 +203,18 @@ psi의 Nixbot은 성공한 결과의 closure를 `/var/lib/harmonia-store`에도 
 ### 공개 주소 이전 준비
 
 1. R2에 `cache-r2.sjanglab.org`를 먼저 연결하고 기존 closure를 이 주소에서 복원한다. DNS가 해석되기 전에 eta의 nginx를 재시작하지 않는다.
+
 1. psi와 eta에 프록시를 배포한다. eta는 DNS 챌린지로 `cache.sjanglab.org`의 인증서를 미리 받는다. 공개 주소는 아직 R2에 연결된 상태다.
+
 1. 시험 클라이언트의 hosts 파일에서만 `cache.sjanglab.org`를 eta로 지정한다. 빈 store에서 Harmonia 전용 closure와 R2 전용 closure를 각각 복원한다. 캐시 키를 바꾸지 않는다. `/metrics`, `/serve/`, 쓰기 요청은 공개하지 않는다.
+
+1. 앞 단계의 실측 결과와 롤백 승인을 받은 뒤 `terraform/r2`에서 기존 `cache.sjanglab.org` custom domain만 분리한다. 곧바로 `terraform/dns`에서 eta의 A 레코드를 적용한다. 두 상태는 원자적으로 바뀌지 않으므로 전환 중 짧은 중단이 가능하다. 버킷과 `cache-r2` 도메인은 두 plan에서 모두 유지해야 한다.
+
+1. 외부 소비자에서 두 closure를 다시 복원한다. 실패하면 A 레코드를 제거한 뒤 이전 R2 custom domain을 복구한다. 관찰 중에는 R2 쓰기를 끄지 않는다.
 
 ### niks3와 Cloudflare R2
 
-Nixbot은 성공한 closure를 niks3에 등록한 뒤 presigned URL로 R2에 직접 업로드합니다. 모든 호스트는 공개 read endpoint `https://cache.sjanglab.org`를 Nix substituter로 사용하므로 psi나 eta를 거치지 않고 결과를 받습니다.
+Nixbot은 성공한 closure를 niks3에 등록한 뒤 presigned URL로 R2에 직접 업로드합니다. 모든 호스트는 공개 read endpoint `https://cache.sjanglab.org`를 Nix substituter로 사용하므로 eta를 거쳐 psi에서 읽습니다. psi가 응답하지 않거나 경로가 없으면 eta가 R2를 조회합니다.
 
 | 항목 | 값 |
 |------|-----|

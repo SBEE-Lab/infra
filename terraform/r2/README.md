@@ -2,7 +2,7 @@
 
 This stack owns R2 buckets for object-heavy services:
 
-- `niks3`, plus its public read domain `cache.sjanglab.org`
+- `niks3`, plus its fallback read domain `cache-r2.sjanglab.org`
 - Stalwart mail blob buckets
 - `eta-restic-backups`, reserved for eta PostgreSQL and Vaultwarden Restic repositories
 
