@@ -12,7 +12,6 @@ let
 in
 {
   imports = [
-    ./principals
     ./reverse-proxy.nix
     ./backup.nix
   ];
