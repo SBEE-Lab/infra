@@ -37,6 +37,15 @@ in
     };
   };
 
+  services.nginx.virtualHosts."cache.sjanglab.org".locations."/" = {
+    proxyPass = "http://${config.services.harmonia.cache.settings.bind}";
+    extraConfig = ''
+      allow ${config.networking.sbee.hosts.eta.wg-admin};
+      deny all;
+      proxy_buffering off;
+    '';
+  };
+
   systemd.tmpfiles.rules = [ "d ${root} 0755 nixbot nixbot -" ];
   systemd.services.nixbot.serviceConfig.ReadWritePaths = [ root ];
   services.nixbot.postBuildSteps = lib.mkAfter [

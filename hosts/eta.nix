@@ -78,6 +78,7 @@ in
     ../modules/container-registry/edge-proxy.nix
     ../modules/rustfs/edge-proxy.nix
     ../modules/nginx/edge.nix
+    ../modules/harmonia/edge-proxy.nix
     ../modules/niks3/edge-proxy.nix
     ../modules/uptermd
     ../modules/gatus

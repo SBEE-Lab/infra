@@ -200,6 +200,12 @@ flowchart LR
 
 psi의 Nixbot은 성공한 결과의 closure를 `/var/lib/harmonia-store`에도 복사한다. `127.0.0.1:5752`의 Harmonia는 이 store만 읽고 기존 캐시 키로 서명한다. 마지막 게시 후 30일이 지나면 전용 GC가 해당 root를 해제한다. 다른 root에서 참조하는 경로는 남는다. 게시 실패는 Nixbot 단계 로그에서 확인한다.
 
+### 공개 주소 이전 준비
+
+1. R2에 `cache-r2.sjanglab.org`를 먼저 연결하고 기존 closure를 이 주소에서 복원한다. DNS가 해석되기 전에 eta의 nginx를 재시작하지 않는다.
+1. psi와 eta에 프록시를 배포한다. eta는 DNS 챌린지로 `cache.sjanglab.org`의 인증서를 미리 받는다. 공개 주소는 아직 R2에 연결된 상태다.
+1. 시험 클라이언트의 hosts 파일에서만 `cache.sjanglab.org`를 eta로 지정한다. 빈 store에서 Harmonia 전용 closure와 R2 전용 closure를 각각 복원한다. 캐시 키를 바꾸지 않는다. `/metrics`, `/serve/`, 쓰기 요청은 공개하지 않는다.
+
 ### niks3와 Cloudflare R2
 
 Nixbot은 성공한 closure를 niks3에 등록한 뒤 presigned URL로 R2에 직접 업로드합니다. 모든 호스트는 공개 read endpoint `https://cache.sjanglab.org`를 Nix substituter로 사용하므로 psi나 eta를 거치지 않고 결과를 받습니다.
