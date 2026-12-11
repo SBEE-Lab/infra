@@ -1,9 +1,7 @@
 # Slack alert app
 
 This directory contains the Slack app manifest used by alert delivery.
-The app uses `chat:write` for the external alert bridge. The legacy
-`incoming-webhook` scope stays during migration and should be removed after
-Alertmanager no longer posts directly to Slack.
+The app uses `chat:write` for the external alert bridge.
 
 ## Enter the tool shell
 
@@ -70,12 +68,10 @@ slack app install --team <TEAM_ID> --environment deployed
 ```
 
 When prompted, create a new deployed app from the local manifest and approve the
-`chat:write` and migration-only `incoming-webhook` scopes for the target
-workspace.
+`chat:write` scope for the target workspace.
 
 The install command may still open an authorization prompt or require admin
-approval. App creation/update and installation are Slack CLI assisted, while
-channel-bound webhook URLs stay manual.
+approval. App creation/update and installation are Slack CLI assisted.
 
 Open app settings after install:
 
@@ -126,8 +122,7 @@ Invite the bot once to each channel before using `chat.postMessage`:
 ```
 
 Store the bot token and channel IDs in the external bridge secret store. Do not
-commit bot tokens or incoming webhook URLs. During migration, existing incoming
-webhook URLs may remain in SOPS until Alertmanager is switched to the bridge.
+commit bot tokens or incoming webhook URLs.
 
 ## Why not Terraform for Slack
 

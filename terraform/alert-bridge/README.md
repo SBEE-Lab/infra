@@ -73,5 +73,3 @@ Before enabling or changing delivery:
 1. Verify `GET /healthz` on the Worker URL.
 2. Confirm Alertmanager bridge posts and updates Slack messages successfully.
 3. Point healthchecks.io webhooks to `POST /healthchecks` and send `Authorization: Bearer $HEALTHCHECKS_WEBHOOK_TOKEN`.
-4. Keep legacy Slack incoming webhooks configured until the rollback window closes.
-5. Remove legacy webhook secrets and Slack `incoming-webhook` scope after the rollback window.

@@ -217,7 +217,6 @@ direnv allow
 - Slack app install: Slack CLI로 app을 install하고, 필요하면 admin OAuth 승인을 완료합니다.
 - Slack channel: workspace resource라 수동으로 준비합니다 (`#infra-alerts`, `#infra-audit`).
 - Slack bot token: external alert bridge가 `chat:write`로 메시지를 생성/수정할 때 사용합니다. CI에 넣지 않습니다.
-- Slack webhook URL: bridge migration 동안만 유지되는 channel-bound secret입니다.
 - healthchecks.io checks: `terraform/healthchecksio`에서 `rho-alertmanager-watchdog`와 `infra-alert-bridge-heartbeat`를 관리하고, sensitive `ping_url` output을 SOPS에 수동 저장합니다. healthchecks.io Slack integration은 bridge migration 동안 유지합니다.
 - Alert bridge: `terraform/alert-bridge`가 Cloudflare Worker/D1/secret binding/cron을 관리합니다. D1 migration은 Worker 배포 후 수동으로 실행합니다.
 - CI: manifest JSON syntax 검증만 합니다. Slack token이나 webhook URL을 CI에 넣지 않습니다.
@@ -227,13 +226,6 @@ direnv allow
 ```yaml
 alertmanager-bridge-token: ENC[...]
 alertmanager-healthchecks-ping-url: ENC[...]
-```
-
-Rollback window 동안만 legacy Slack incoming webhook secrets를 유지합니다:
-
-```yaml
-alertmanager-slack-infra-alerts-webhook: ENC[...]
-alertmanager-slack-infra-audit-webhook: ENC[...]
 ```
 
 자세한 Slack bootstrap/drift check 절차는 `slack/infra-alerts/README.md`를 봅니다.
@@ -247,8 +239,6 @@ alertmanager-slack-infra-audit-webhook: ENC[...]
 1. Worker `GET /healthz`와 cron heartbeat 확인
 1. Alertmanager receiver가 bridge `POST /alertmanager`와 bearer token을 사용하는지 확인
 1. 실제 선언된 receiver의 대상인 `#infra-alerts`에서 firing/resolved/update 메시지가 같은 thread로 정상 생성되는지 확인. bridge의 `#infra-audit` 지원만으로 감사 채널 전송을 가정하지 않으며, 전용 receiver 추가 시 별도 검증
-1. rollback window 동안 legacy Slack webhook secret 유지
-1. 안정화 후 `incoming-webhook` Slack scope와 webhook SOPS key 제거
 
 healthchecks.io webhook integration은 아직 legacy Slack integration을 유지합니다. 이후 bridge `POST /healthchecks`와 bearer token으로 전환합니다. Worker 장애가 Watchdog ping 자체를 막지 않도록 `rho-alertmanager-watchdog`은 healthchecks.io로 직접 ping합니다.
 
