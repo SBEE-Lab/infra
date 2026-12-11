@@ -59,7 +59,6 @@ let
         "rho"
         "tau"
       ];
-      "modules/borgbackup/psi/secrets.yaml" = [ "psi" ];
       "hosts/shared/psi-backup.yaml" = [
         "eta"
         "psi"
