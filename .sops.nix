@@ -60,12 +60,6 @@ let
         "tau"
       ];
       "modules/borgbackup/psi/secrets.yaml" = [ "psi" ];
-      "hosts/shared/psi-backup.yaml" = [
-        "eta"
-        "psi"
-        "rho"
-        "tau"
-      ];
       "modules/buildbot/secrets.yaml" = [ "psi" ];
       "modules/container-registry/secrets.yaml" = [ "psi" ];
       "modules/rustfs/secrets.yaml" = [ "psi" ];
@@ -75,7 +69,6 @@ let
       "modules/nextcloud/secrets.yaml" = [ "tau" ];
       "modules/nfs/secrets.yaml" = [ "psi" ];
       "modules/niks3/secrets.yaml" = [ "psi" ];
-      "modules/users/xrdp-passwords.yaml" = [ "psi" ];
       "terraform/authentik/secrets.yaml" = [ ];
       "terraform/authentik/oidc-secrets.yaml" = [
         "eta"
@@ -92,7 +85,6 @@ let
     // {
       "modules/sshd/[^/]+\\.yaml$" = [ ];
       "terraform/secrets.yaml" = [ ];
-      "^\\.secrets\\.yaml$" = [ ];
     };
 in
 {
