@@ -179,7 +179,7 @@ in
 
     with subtest("T5: an authentik token opens the account <username>@sjanglab.org"):
         token = mint(
-            preferred_username="alice",
+            mail_name="alice",
             email="alice@example.com",
             groups=["sjanglab-admins"],
             scope=f"openid email profile {MAIL}",
@@ -192,16 +192,16 @@ in
 
     with subtest("T6: a token issued to another client is rejected"):
         token = mint(
-            preferred_username="alice", scope=f"openid {MAIL}", aud="other-app", azp="other-app"
+            mail_name="alice", scope=f"openid {MAIL}", aud="other-app", azp="other-app"
         )
         assert bearer(token, "session")["status"] == 401
 
     with subtest("T7: an expired token is rejected"):
-        token = mint(expires_in=-3600, preferred_username="alice", scope=f"openid {MAIL}")
+        token = mint(expires_in=-3600, mail_name="alice", scope=f"openid {MAIL}")
         assert bearer(token, "session")["status"] == 401
 
     with subtest("T8: a token without a mail scope is rejected"):
-        token = mint(preferred_username="alice", scope="openid email profile")
+        token = mint(mail_name="alice", scope="openid email profile")
         assert bearer(token, "session")["status"] == 401
 
     with subtest("T9: token logins create no domain"):
@@ -209,7 +209,7 @@ in
         assert [domain["name"] for domain in domains] == ["sjanglab.org"], domains
 
     with subtest("perf: 50 bearer requests reach the IdP for neither userinfo nor keys"):
-        claims = shlex.quote(json.dumps({"preferred_username": "alice", "scope": WEBMAIL}))
+        claims = shlex.quote(json.dumps({"mail_name": "alice", "scope": WEBMAIL}))
         userinfo_before = idp_calls("userinfo")
         statuses = cli(f"bench --count 50 {claims}")["statuses"]
         userinfo = idp_calls("userinfo") - userinfo_before
@@ -219,17 +219,25 @@ in
         assert userinfo == 0, userinfo
         assert jwks <= 1, jwks
 
-    with subtest("perf: a token without preferred_username is counted at userinfo"):
+    with subtest("perf: a token without mail_name is counted at userinfo"):
         userinfo_before = idp_calls("userinfo")
         token = mint(sub="bob", scope=f"openid {MAIL}")
         assert bearer(token, "session")["status"] == 200
         assert idp_calls("userinfo") - userinfo_before == 1
 
+    with subtest("T14: a user whose email local part another user shares gets no mailbox"):
+        token = mint(sub="kim", email="kim@gmail.com", shared_local_part=True, scope=f"openid email {MAIL}")
+        assert bearer(token, "session")["status"] == 401
+        accounts = client("registry --objects Account")["Account"]
+        assert not any(a["emailAddress"].startswith("kim@") for a in accounts), accounts
+        domains = client("registry --objects Domain")["Domain"]
+        assert [domain["name"] for domain in domains] == ["sjanglab.org"], domains
+
     with subtest("T10: an app password made with a webmail token logs in to IMAP and SMTP"):
-        mail_only = mint(preferred_username="alice", scope=f"openid {MAIL}")
+        mail_only = mint(mail_name="alice", scope=f"openid {MAIL}")
         refused = bearer(mail_only, "app-password-create")
         assert "secret" not in refused, refused
-        webmail = mint(preferred_username="alice", scope=WEBMAIL)
+        webmail = mint(mail_name="alice", scope=WEBMAIL)
         created = bearer(webmail, "app-password-create")
         assert created.get("secret", "").startswith("app_"), created
         secret = shlex.quote(created["secret"])
@@ -244,7 +252,7 @@ in
         assert not cli("imap-login alice@sjanglab.org not-an-app-password")["ok"]
 
     with subtest("T12: disabling the account stops its app passwords"):
-        webmail = mint(preferred_username="alice", scope=WEBMAIL)
+        webmail = mint(mail_name="alice", scope=WEBMAIL)
         secret = shlex.quote(bearer(webmail, "app-password-create")["secret"])
         assert cli(f"imap-login alice@sjanglab.org {secret}")["ok"]
         disabled = client("disable alice@sjanglab.org")
