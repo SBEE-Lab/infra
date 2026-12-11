@@ -103,10 +103,8 @@ locals {
       ]
       property_mappings = concat(
         local.oidc_default_property_mappings,
-        [
-          data.authentik_property_mapping_provider_scope.offline_access.id,
-          authentik_property_mapping_provider_scope.stalwart_account.id,
-        ],
+        [data.authentik_property_mapping_provider_scope.offline_access.id],
+        values(authentik_property_mapping_provider_scope.stalwart)[*].id,
       )
     }
     headscale = {
@@ -277,16 +275,20 @@ resource "authentik_property_mapping_provider_scope" "rustfs_policy" {
   EOF
 }
 
-# Stalwart names the mail account after these claims and creates the email's
-# domain as a local one, so neither may come from the Slack-derived username or
-# email. The pk never changes; id.sjanglab.org has no MX and is ours.
-resource "authentik_property_mapping_provider_scope" "stalwart_account" {
-  name       = "stalwart-account"
-  scope_name = "stalwart"
-  expression = <<-EOF
-    account = f"ak-{request.user.pk}"
-    return {"stalwart_name": account, "stalwart_email": f"{account}@id.sjanglab.org"}
-  EOF
+# Stalwart accepts a Bulwark token only with one of these scopes and names the
+# mailbox after its preferred_username; Bulwark makes app passwords only with all of them.
+resource "authentik_property_mapping_provider_scope" "stalwart" {
+  for_each = {
+    mail      = "urn:ietf:params:oauth:scope:mail"
+    contacts  = "urn:ietf:params:oauth:scope:contacts"
+    calendars = "urn:ietf:params:oauth:scope:calendars"
+    files     = "urn:ietf:params:oauth:scope:files"
+    security  = "urn:stalwart:oauth:scope:security"
+  }
+
+  name       = "stalwart-${each.key}"
+  scope_name = each.value
+  expression = each.key == "mail" ? "return {\"preferred_username\": request.user.username}" : "return {}"
 }
 
 resource "authentik_provider_oauth2" "oidc" {
