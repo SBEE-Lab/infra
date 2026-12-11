@@ -26,7 +26,6 @@ PR과 메인 브랜치 변경은 Nixbot이 빌드합니다. Nixbot은 성공한 
 flowchart LR
   pr["PR/메인 브랜치"] -- "Nixbot" --> psi["psi<br/>nix build"]
   psi -- "Harmonia" --> cache["eta<br/>cache.sjanglab.org"]
-  r2["R2 기존 결과"] --> cache
   cache -- "substituter" --> rho["rho"]
   cache -- "substituter" --> tau["tau"]
   cache -- "substituter" --> eta["eta"]

@@ -19,11 +19,10 @@ graph LR
   rho["<b>rho</b><br/>DB · 모니터링<br/>PostgreSQL primary · Grafana · Loki · 로컬 Borg"]
   tau["<b>tau</b><br/>앱 · 로컬 DB<br/>Nextcloud · n8n · 로컬 Borg"]
   r2["Cloudflare R2<br/>eta Restic 저장소"]
-  cache["Cloudflare R2<br/>Nix 캐시"]
 
   eta -- "인증서 동기화" --> psi & rho & tau
   eta -- "PostgreSQL·Vaultwarden Restic" --> r2
-  cache -- "캐시 읽기" --> psi & rho & tau & eta
+  psi -- "Harmonia 캐시 · eta 경유" --> rho & tau & eta
 ```
 
 | 호스트 | 위치 | 주요 서비스 |
