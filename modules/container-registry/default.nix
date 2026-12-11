@@ -36,6 +36,26 @@ in
         rootDirectory = "/data/zot";
         dedupe = true;
         gc = true;
+        # A repository that matches no policy, such as research/ and infra/,
+        # keeps every tag.
+        retention = {
+          policies = [
+            {
+              repositories = [ "mirror/**" ];
+              deleteReferrers = true;
+              # A digest pull stores an untagged manifest, which garbage
+              # collection would otherwise delete an hour after the sync.
+              # 2160h is 90 days.
+              keepTags = [ { pulledWithin = "2160h"; } ];
+              keepUntagged.pulledWithin = "2160h";
+            }
+            {
+              repositories = [ "cache/**" ];
+              deleteReferrers = true;
+              keepTags = [ { mostRecentlyPushedCount = 1; } ];
+            }
+          ];
+        };
       };
       http = {
         address = "127.0.0.1";
