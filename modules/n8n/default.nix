@@ -98,20 +98,28 @@ in
       N8N_FORWARD_AUTH_HEADER = "X-authentik-email";
       N8N_SSO_HOSTNAME = n8nDomain;
 
-      # PostgreSQL (rho primary)
+      # Peer auth over the socket maps the unit's DynamicUser name to the PostgreSQL role.
       DB_TYPE = "postgresdb";
-      DB_POSTGRESDB_HOST = hosts.rho.wg-admin;
-      DB_POSTGRESDB_PORT = "5432";
+      DB_POSTGRESDB_HOST = "/run/postgresql";
       DB_POSTGRESDB_DATABASE = "n8n";
       DB_POSTGRESDB_USER = "n8n";
-
-      # NixOS 26.05 maps *_FILE values to systemd credentials for DynamicUser.
-      DB_POSTGRESDB_PASSWORD_FILE = config.sops.secrets.n8n-db-password.path;
     };
   };
 
-  sops.secrets.n8n-db-password = {
-    sopsFile = ./secrets.yaml;
+  services.postgresql = {
+    enable = true;
+    ensureDatabases = [ "n8n" ];
+    ensureUsers = [
+      {
+        name = "n8n";
+        ensureDBOwnership = true;
+      }
+    ];
+  };
+
+  systemd.services.n8n = {
+    requires = [ "postgresql.target" ];
+    after = [ "postgresql.target" ];
   };
 
   # Firewall: wg-admin (for eta reverse proxy)

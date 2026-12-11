@@ -21,7 +21,6 @@ let
     tau = [
       "loki"
       "prometheus-postgres-exporter"
-      "postgresql-replication-audit"
     ];
   };
   hostTimers = {
@@ -30,7 +29,6 @@ let
       "ssh-access-audit"
       "tailnet-app-access-audit"
     ];
-    tau = [ "postgresql-replication-audit" ];
   };
   disableUnits =
     names:

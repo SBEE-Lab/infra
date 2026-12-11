@@ -114,7 +114,7 @@ flowchart LR
 | Borg·PostgreSQL 작업 완료 결과 | Prometheus (rho:9090) | 60초 |
 | RAID·SMART exporter metrics (psi/rho/tau) | Prometheus (rho:9090) | 60초 |
 | PostgreSQL exporter metrics (rho/tau) | Prometheus (rho:9090) | 30초 |
-| PostgreSQL replication audit snapshot (rho/tau) | Loki (rho:3100) | 60초 |
+| PostgreSQL replication audit snapshot (rho) | Loki (rho:3100) | 60초 |
 
 eta는 SSH 인증 로그와 같은 PID의 outbound socket을 관찰해 `ssh_bastion` 로그를 생성하고 Loki로 직접 전송합니다. ProxyJump 때문에 대상 호스트가 eta의 내부 IP만 보더라도 실제 접속원 IP, bastion 사용자, 대상 호스트를 함께 조회할 수 있습니다.
 
@@ -185,8 +185,8 @@ alert별 1차 확인:
 | `ServiceUnavailable` / `ServiceObservationMissing` | 대상 probe, 접근 경로, DNS, nginx 인증서 | 실제 접근 실패와 관측 누락을 구분해 조사 |
 | `TlsCertificateExpiringSoon` | eta ACME timer와 대상 `acme-sync-*` unit | 인증서 갱신 후 대상 호스트 동기화 확인 |
 | `PostgresqlDown` / `PostgresqlExporterMissing` | rho/tau `postgresql.service`, `prometheus-postgres-exporter.service`, Vector | DB 또는 exporter 복구 후 `pg_up` 확인 |
-| `PostgresqlReplicaNotStreaming` / `PostgresqlReplicationLagHigh` | rho `pg_stat_replication`, tau `pg_stat_wal_receiver` | 연결·WAL 상태 확인, WAL 유실이면 tau 재-bootstrap |
-| `PostgresqlReplicationSlotInactive` / `PostgresqlReplicationSlotWalRisk` | rho `pg_replication_slots` | tau 상태 복구. `wal_status=lost`면 새 basebackup 수행 |
+| `PostgresqlRoleInvalid` (`host="tau"`) / `PostgresqlReplicaNotStreaming` | tau `pg_replication_is_replica`, `pg_stat_wal_receiver` | tau는 Nextcloud·n8n용 로컬 primary이고 replica가 아닙니다. 이 규칙에서 tau를 지울 때까지 발화하므로 `host="tau"`로 silence합니다 |
+| `PostgresqlReplicationLagHigh` / `PostgresqlReplicationSlotInactive` / `PostgresqlReplicationSlotWalRisk` | rho `pg_replication_slots`의 `tau` slot | tau는 이 slot을 쓰지 않습니다. rho에서 slot과 생성 스크립트를 지울 때까지 발화하므로 silence합니다. 보존 WAL은 `max_slot_wal_keep_size` 8GB까지만 늘어납니다 |
 | `PublicHttpServerErrorBurst` | eta `nginx_public_server_errors_total`, Loki `{log_type="nginx_access"} \| json \| status >= 500` | upstream 서비스 상태 확인. 공격 시도도 여기서 먼저 보이므로 `request_length`·`client_ip`와 함께 판독 |
 | `ProcessCrashed` / `ProcessCrashLoop` | 해당 호스트 `coredumpctl list`·`coredumpctl info`, systemd-coredump journal | 제품과 무관하게 core dump로 죽은 프로세스. 버그와 메모리 손상 exploit 시도 모두 이렇게 끝나므로, 공개 서비스면 같은 시각 접근 로그를 먼저 확인. 15분 안에 반복되면(`ProcessCrashLoop`, 즉시) 진행 중인 공격으로 보고 대응 |
 | `ScheduledJobFailed` / `BackupDumpFailed` | 백업·덤프 journal, 종료 결과 | 원인 수정 후 systemd 백업 서비스로 재실행 |
@@ -202,19 +202,6 @@ alert별 1차 확인:
 알림 판정은 Prometheus만 합니다. Loki는 원인 조사와 감사 조회용이며, 로그에서 나온 신호는 Vector `log_to_metric`으로 숫자로 바꾼 뒤 Prometheus 규칙이 판정합니다. 보안 알림(`SshLoginUnclassified`, `SensitivePathServed`, `HeadscaleNodeAdded`)도 `#infra-alerts`로 갑니다. 사용자명, source IP, app/node 정보를 기록하고 계정 탈취 가능성이 있으면 Authentik 계정 비활성화와 Headscale ACL apply를 우선합니다. 공격 압력(스캔, 차단, forward-auth 거부)은 알림 없이 Security & audit 대시보드에서 추세로 봅니다.
 
 `#infra-audit`에는 rho의 `infra-audit-digest.timer`가 매주 금요일 15:30 KST에 주간 감사 요약을 게시합니다. 침해 징후 4개(평소 0), 새 tailnet 노드, SSH 로그인 출처, 공격 압력(fail2ban, 인증 전 거부, forward-auth 거부, 스캐너 출처와 404 범주)을 담고, 0건이어도 게시합니다. 요약이 오지 않으면 파이프라인 고장입니다. 쿼리가 실패하면 요약에 실패 항목을 표시하고 서비스가 실패로 끝나 `ScheduledJobFailed`가 `#infra-alerts`로 갑니다. 수동 실행은 `systemctl start infra-audit-digest`, 게시 없이 확인은 rho에서 `digest.py --dry-run`입니다.
-
-### PostgreSQL replica recovery
-
-일시적인 네트워크 장애는 slot이 보존한 WAL로 자동 복구됩니다. `requested WAL segment ... has already been removed` 또는 `wal_status=lost`이면 기존 PGDATA를 다시 시작하지 않습니다.
-
-1. tau의 `postgresql.target`을 중지합니다.
-1. `/var/lib/postgresql/17`을 timestamp가 붙은 `17.stale-*` 경로로 이동해 보존합니다.
-1. rho의 inactive/lost `tau` slot을 삭제하고 physical slot을 다시 만듭니다.
-1. `inv deploy --hosts tau`를 실행하면 `postgresql-replica-init`이 `pg_basebackup --slot=tau`로 새 replica를 구성합니다.
-1. rho `pg_stat_replication`의 `application_name=tau`, `state=streaming`과 tau `pg_is_in_recovery()=true`를 확인합니다.
-1. Grafana와 Loki에서 byte lag 0, healthy audit snapshot, `replica_basebackup_completed`를 확인합니다.
-
-stale PGDATA는 새 replica와 backup 검증 완료 전 삭제하지 않습니다.
 
 ### Alert delivery bootstrap
 

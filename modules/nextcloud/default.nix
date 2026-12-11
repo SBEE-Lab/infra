@@ -53,14 +53,8 @@ in
     hostName = domain;
     https = true;
 
-    database.createLocally = false;
-    config = {
-      dbtype = "pgsql";
-      dbhost = "${hosts.rho.wg-admin}:5432";
-      dbname = "nextcloud";
-      dbuser = "nextcloud";
-      dbpassFile = config.sops.secrets.nextcloud-db-password.path;
-    };
+    database.createLocally = true;
+    config.dbtype = "pgsql";
 
     settings = {
       trusted_proxies = [
@@ -177,11 +171,6 @@ in
     };
   };
 
-  sops.secrets.nextcloud-db-password = {
-    sopsFile = ./secrets.yaml;
-    owner = "nextcloud";
-    group = "nextcloud";
-  };
   sops.secrets.whiteboard-jwt = {
     sopsFile = ./secrets.yaml;
   };

@@ -199,9 +199,8 @@ Nixbot 동기화 전환 시에는 기존 인증서가 있는 psi에 수신 계�
 
 | 설정 | 값 |
 |------|-----|
-| 바인드 주소 | rho primary는 wg-admin IP, tau replica는 localhost; 호스트별 서비스 모듈로 제한 |
+| 바인드 주소 | rho는 wg-admin IP, tau는 localhost와 Unix socket; 호스트별 서비스 모듈로 제한 |
 | 인증 방식 | SCRAM-SHA-256 (원격), Peer (로컬) |
-| 복제 | WAL 스트리밍 (rho → tau) |
 | 암호 관리 | sops 암호화 |
 
 ### 백업 저장소의 보안 경계
@@ -214,7 +213,7 @@ Nixbot 동기화 전환 시에는 기존 인증서가 있는 psi에 수신 계�
 | eta R2 토큰 | 해당 버킷만 Object Read & Write. root0400 환경 파일로 전달하며 backup/check/prune가 공유하므로 append-only·역할별 격리 없음 |
 | Stalwart blob | runtime은 primary 버킷 전용 토큰, 복사는 source/destination 전용 토큰. DB 메타데이터와 blob의 복구 시점·범위를 함께 확인 |
 
-RAID1과 PostgreSQL replica는 삭제·오염·관리자 실수로부터 독립적인 백업이 아닙니다. 복사 토큰이 source에도 쓰기를 허용하면 source 변경 권한이 없는 것으로 오인하지 않습니다. 과거 저장소와 키의 삭제는 보존·복구 검토 후 별도 승인받습니다. 범위와 검증 절차는 [백업](backup.md)을 따릅니다.
+RAID1은 삭제·오염·관리자 실수로부터 독립적인 백업이 아닙니다. 복사 토큰이 source에도 쓰기를 허용하면 source 변경 권한이 없는 것으로 오인하지 않습니다. 과거 저장소와 키의 삭제는 보존·복구 검토 후 별도 승인받습니다. 범위와 검증 절차는 [백업](backup.md)을 따릅니다.
 
 ## 감사 및 모니터링
 

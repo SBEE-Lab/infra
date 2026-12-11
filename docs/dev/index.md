@@ -8,7 +8,7 @@ SSH 기반 연구 컴퓨팅과 개인 머신의 재현 가능한 개발 환경�
 |--------|------|----------|
 | **psi** | GPU 연산/CI | RTX A6000 48GB, workspace 16TB NVMe RAID0, data 30TB usable HDD RAID1 |
 | **rho** | DB/모니터링 | PostgreSQL primary, Grafana/Prometheus/Loki, 2TB usable HDD RAID1 |
-| **tau** | 앱/DB replica | Nextcloud, n8n, PostgreSQL replica, 2TB usable HDD RAID1 |
+| **tau** | 앱 | Nextcloud, n8n, 로컬 PostgreSQL, 2TB usable HDD RAID1 |
 
 ## 스토리지 구조 (psi 기준)
 
