@@ -5,24 +5,22 @@ let
   inherit (lib) mkDefault mkForce;
 in
 {
-  services.fast-nix-gc = {
+  services.harmonia.gc = {
     enable = mkDefault true;
     automatic = mkDefault true;
     dates = mkDefault "03:15";
     deleteOlderThan = mkDefault "14d";
   };
 
-  services.fast-nix-optimise = {
-    enable = mkDefault true;
-    automatic = mkDefault true;
-    dates = mkDefault "04:15";
-  };
+  systemd.services.nix-optimise.after = [ "harmonia-gc.service" ];
 
   nix = {
-    # fast-nix-gc and fast-nix-optimise take the same gc.lock; keep stock
-    # timers off so srvos/nixpkgs do not run slower duplicate jobs.
     gc.automatic = mkForce false;
-    optimise.automatic = mkForce false;
+    optimise = {
+      automatic = true;
+      dates = "04:15";
+      randomizedDelaySec = "0";
+    };
 
     settings = {
       # Local accounts need the daemon for nix shell/develop; trusted-users

@@ -155,16 +155,10 @@ def cleanup_gcroots(_: Any, hosts: str) -> None:
 
 
 @task
-def fast_nix_gc(_: Any, hosts: str) -> None:
-    """
-    Trigger fast-nix-gc systemd service on remote hosts without waiting for GC completion.
-    """
+def harmonia_gc(_: Any, hosts: str) -> None:
+    """Start Harmonia GC on remote hosts without waiting for completion."""
     g = DeployGroup(get_hosts(hosts))
-    g.run(
-        "sudo systemctl start --no-block fast-nix-gc.service "
-        "&& echo 'Triggered fast-nix-gc.service' "
-        "|| { echo 'Failed to trigger fast-nix-gc.service' >&2; exit 1; }"
-    )
+    g.run("sudo systemctl start --no-block harmonia-gc.service")
 
 
 @task
