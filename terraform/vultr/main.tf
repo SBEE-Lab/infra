@@ -33,3 +33,8 @@ resource "vultr_instance" "eta" {
   firewall_group_id = vultr_firewall_group.eta.id
 }
 
+resource "vultr_reverse_ipv4" "eta" {
+  instance_id = vultr_instance.eta.id
+  ip          = vultr_instance.eta.main_ip
+  reverse     = "stalwart.sjanglab.org"
+}
