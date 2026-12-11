@@ -205,6 +205,16 @@ resource "cloudflare_dns_record" "nextcloud" {
   comment = "Nextcloud public edge (eta -> tau; Headscale split DNS bypasses eta)"
 }
 
+resource "cloudflare_dns_record" "paperless" {
+  zone_id = data.sops_file.secrets.data["CLOUDFLARE_ZONE_ID"]
+  name    = "paperless.sjanglab.org"
+  content = "141.164.53.203"
+  type    = "A"
+  ttl     = 300
+  proxied = false
+  comment = "Paperless public edge (eta -> tau; Headscale split DNS bypasses eta)"
+}
+
 resource "cloudflare_dns_record" "grafana" {
   zone_id = data.sops_file.secrets.data["CLOUDFLARE_ZONE_ID"]
   name    = "logging.sjanglab.org"
