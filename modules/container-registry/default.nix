@@ -8,7 +8,11 @@ let
   pushBot = "docker-push-bot";
   admin = "registry-admin";
   credential = name: "/run/credentials/zot.service/${name}";
-  # CI overwrites the <image>-cache:buildkit tag on every build.
+  dockerHubMirrors = [
+    "pytorch/*"
+    "nvidia/*"
+  ];
+  # CI overwrites its cache/<project>/<image>:buildkit tag on every build.
   pushActions = [
     "read"
     "create"
@@ -36,6 +40,26 @@ in
         rootDirectory = "/data/zot";
         dedupe = true;
         gc = true;
+        # A repository that matches no policy, such as research/ and infra/,
+        # keeps every tag.
+        retention = {
+          policies = [
+            {
+              repositories = [ "mirror/**" ];
+              deleteReferrers = true;
+              # A digest pull stores an untagged manifest, which garbage
+              # collection would otherwise delete an hour after the sync.
+              # 2160h is 90 days.
+              keepTags = [ { pulledWithin = "2160h"; } ];
+              keepUntagged.pulledWithin = "2160h";
+            }
+            {
+              repositories = [ "cache/**" ];
+              deleteReferrers = true;
+              keepTags = [ { mostRecentlyPushedCount = 1; } ];
+            }
+          ];
+        };
       };
       http = {
         address = "127.0.0.1";
@@ -75,7 +99,7 @@ in
           # Fixed keys keep UI sessions valid across zot restarts.
           sessionKeysFile = credential "session-keys.json";
         };
-        # Only research/ and infra/ exist for non-admins; any other repository
+        # Only these top-level paths exist for non-admins; any other repository
         # matches no pattern and is denied. zot applies the single longest
         # matching pattern, so a more specific pattern must restate every
         # policy it should keep.
@@ -97,6 +121,23 @@ in
               {
                 groups = [ "sjanglab-students" ];
                 actions = [ "read" ];
+              }
+            ];
+            # Upstream images kept with their digests for build base layers.
+            # Only CI reads them, and its pull of an allowlisted Docker Hub
+            # path syncs the image on demand.
+            "mirror/**".policies = [
+              {
+                users = [ pushBot ];
+                actions = [ "read" ];
+              }
+            ];
+            # BuildKit caches are overwritten on every build and disposable,
+            # so only CI reads them.
+            "cache/**".policies = [
+              {
+                users = [ pushBot ];
+                actions = pushActions;
               }
             ];
             "infra/**".policies = [
@@ -122,6 +163,23 @@ in
           cve.updateInterval = "24h";
         };
         ui.enable = true;
+        sync = {
+          enable = true;
+          registries = [
+            {
+              urls = [ "https://registry-1.docker.io" ];
+              onDemand = true;
+              # A tag pull waits for these retries before zot falls back to
+              # its local copy, so keep the wait under a minute.
+              maxRetries = 3;
+              retryDelay = "10s";
+              content = map (prefix: {
+                inherit prefix;
+                destination = "/mirror/docker.io";
+              }) dockerHubMirrors;
+            }
+          ];
+        };
       };
       log.level = "info";
     };
