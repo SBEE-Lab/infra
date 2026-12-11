@@ -21,12 +21,7 @@ let
     }
   );
 
-  pkgs = import nixpkgs {
-    inherit system;
-    overlays = [
-      (import ./overlays/stalwart)
-    ];
-  };
+  pkgs = import nixpkgs { inherit system; };
 
   # CUDA-enabled pkgs for GPU hosts (psi)
   pkgsCuda = import nixpkgs {
