@@ -7,7 +7,7 @@ eta의 Stalwart 1.x가 `sjanglab.org` 메일을 받습니다. 바깥으로 나�
 | 서버 이름 | `stalwart.sjanglab.org`. MX, SMTP 배너와 EHLO, 관리 화면과 JMAP이 모두 이 이름을 씁니다 |
 | 포트 | SMTP `25`, submission `465`(implicit TLS)와 `587`(STARTTLS), IMAP `993`, ManageSieve `4190` |
 | HTTP | `127.0.0.1:8082`. eta nginx가 `https://stalwart.sjanglab.org`로 공개합니다 |
-| `mail.sjanglab.org` | 웹메일용으로 남겨 둔 이름입니다. 지금은 아무것도 제공하지 않습니다 |
+| `mail.sjanglab.org` | Bulwark 웹메일. [웹메일](webmail.md) 참조 |
 | PTR | `terraform/vultr`의 `vultr_reverse_ipv4.eta`가 eta IP의 PTR을 `stalwart.sjanglab.org`로 둡니다 |
 | 데이터 | eta 로컬 PostgreSQL DB `stalwart-mail` |
 | 메일 blob | R2 `stalwart-mail-blobs`. 백업은 [백업](backup.md)을 따릅니다 |

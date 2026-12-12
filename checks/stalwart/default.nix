@@ -16,6 +16,13 @@ let
       -subj /CN=${hostname} -addext subjectAltName=DNS:${hostname} \
       -keyout $out/key.pem -out $out/cert.pem
   '';
+  bulwarkSecrets = pkgs.runCommand "bulwark-test-secrets" { nativeBuildInputs = [ pkgs.openssl ]; } ''
+    mkdir $out
+    openssl genpkey -algorithm ed25519 -out $out/bulwark-plugin-signing-key
+    openssl pkey -in $out/bulwark-plugin-signing-key -pubout -out $out/plugin-signing-key.pub
+    openssl rand -hex 32 > $out/bulwark-session-secret
+    echo test-client-secret > $out/bulwark-oidc-client-secret
+  '';
   bootstrap = pkgs.writeText "bootstrap.conf" ''
     [Service]
     Environment=STALWART_RECOVERY_MODE=true
@@ -30,9 +37,41 @@ in
     imports = [
       ../../modules/stalwart/server.nix
       ../../modules/stalwart/authentik.nix
+      ../../modules/bulwark
+      ../../modules/nginx/options.nix
+      {
+        options.sops.secrets = lib.mkOption {
+          type = lib.types.attrsOf (
+            lib.types.submodule (
+              { name, ... }:
+              {
+                freeformType = lib.types.attrsOf lib.types.anything;
+                options.path = lib.mkOption {
+                  type = lib.types.str;
+                  default = "${bulwarkSecrets}/${name}";
+                };
+              }
+            )
+          );
+        };
+      }
     ];
 
-    virtualisation.memorySize = 2048;
+    virtualisation.memorySize = 3072;
+
+    services.bulwark.settings.oauth = {
+      issuerUrl = lib.mkForce "http://127.0.0.1:${toString idpPort}/application/o/bulwark/";
+      allowPrivateEndpoints = true;
+    };
+
+    services.nginx = {
+      enable = true;
+      virtualHosts."mail.sjanglab.org" = {
+        addSSL = true;
+        sslCertificate = "${tls}/cert.pem";
+        sslCertificateKey = "${tls}/key.pem";
+      };
+    };
 
     services.stalwart = {
       credentials = {
@@ -301,5 +340,39 @@ in
     with subtest("T18: a token without the group takes the mailbox away"):
         former = mint(mail_name="dave", mail_groups=[], scope=WEBMAIL)
         assert not bearer(former, "count infra@sjanglab.org")["visible"]
+
+    with subtest("B1: Bulwark starts with its plugins signed and turned on"):
+        machine.wait_for_unit("bulwark.service")
+        machine.wait_for_open_port(3000, "::1")
+        plugins = machine.succeed("ls /var/lib/bulwark/admin/plugins/*.js").split()
+        assert len(plugins) == 2, plugins
+        for plugin in plugins:
+            machine.succeed(
+                f"base64 -d {plugin[:-3]}.sig > /tmp/plugin.sig && "
+                f"${lib.getExe pkgs.openssl} pkeyutl -verify -pubin "
+                f"-inkey ${bulwarkSecrets}/plugin-signing-key.pub -rawin -in {plugin} -sigfile /tmp/plugin.sig"
+            )
+        policy = json.loads(machine.succeed("cat /var/lib/bulwark/admin/policy.json"))
+        assert policy["features"]["pluginsEnabled"], policy
+
+    with subtest("B2: the webmail asks Authentik for the scopes Stalwart needs"):
+        config = json.loads(
+            machine.succeed(
+                "curl -sfk --resolve mail.sjanglab.org:443:127.0.0.1 https://mail.sjanglab.org/api/config"
+            )
+        )
+        wanted = set(WEBMAIL.split()) | {"offline_access"}
+        assert wanted <= set(config["oauthScopes"].split()), config
+
+    with subtest("B3: the JMAP session reaches Stalwart on the webmail origin"):
+        token = mint(mail_name="carol", scope=WEBMAIL)
+        # Stalwart refuses a loopback client address in X-Forwarded-For.
+        address = machine.succeed("ip -4 -o addr show eth1 | awk '{print $4}' | cut -d/ -f1").strip()
+        session = machine.succeed(
+            f"curl -sfk --resolve mail.sjanglab.org:443:{address} "
+            f"-H 'Authorization: Bearer {token}' https://mail.sjanglab.org/.well-known/jmap"
+        )
+        assert "https://mail.sjanglab.org/" in session, session
+        assert "stalwart.sjanglab.org" not in session, session
   '';
 }

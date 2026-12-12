@@ -61,6 +61,7 @@ nav = [
     { "Terraform" = "admin/terraform.md" },
     { "네트워크" = "admin/network.md" },
     { "인증" = "admin/authentication.md" },
+    { "웹메일" = "admin/webmail.md" },
     { "비밀 관리" = "admin/secrets-management.md" },
     { "보안" = "admin/security.md" },
     { "코드 기여" = "admin/contributing.md" },

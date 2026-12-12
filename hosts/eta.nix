@@ -71,6 +71,7 @@ in
     ../modules/headscale
     ../modules/authentik
     ../modules/stalwart
+    ../modules/bulwark
     ../modules/vaultwarden
     ./eta/restic
     ../modules/buildbot/edge-proxy.nix
