@@ -120,6 +120,19 @@ describe("plan", () => {
     );
   });
 
+  it("keeps an account whose only group is a task group in pending", () => {
+    const state = slack(full({}), { U1: {} });
+    const result = plan(
+      { ...state, groups: [...state.groups, { handle: "orders", members: ["U1"], updatedBy: ADMIN }] },
+      authentik({ pk: 1, name: "a", slack: "U1", groups: ["sjanglab-pending"] }),
+      { ...mapping, tasks: { orders: "sjanglab-orders" } },
+    );
+    assert.deepEqual(
+      result.actions.map((a) => `${a.kind} ${a.group ?? ""}`),
+      ["add sjanglab-orders"],
+    );
+  });
+
   it("leaves groups it does not manage and accounts without Slack alone", () => {
     const result = plan(
       slack(full({})),

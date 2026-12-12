@@ -8,9 +8,11 @@
 export const DEACTIVATED_MARK = "slack-group-sync/deactivated";
 
 export interface Mapping {
-  /** Slack user group handle to the authentik group it grants. */
+  /** Slack user group handle to the authentik role group it grants. */
   readonly groups: Readonly<Record<string, string>>;
-  /** Group an account sits in until a mapped group is granted. */
+  /** Slack user group handle to a task group, granted on top of a role. */
+  readonly tasks?: Readonly<Record<string, string>>;
+  /** Group an account sits in until a role group is granted. */
   readonly pending: string;
   /** Accounts in these groups are never deactivated. */
   readonly protected: readonly string[];
@@ -79,10 +81,12 @@ export function plan(
 ): Plan {
   const warnings: string[] = [];
   const byHandle = new Map(slack.groups.map((group) => [group.handle, group]));
+  const synced = { ...mapping.groups, ...mapping.tasks };
+  const roles = new Set(Object.values(mapping.groups));
 
   // An absent group would read as "nobody", so its members would all lose
   // access; refuse rather than guess.
-  const missing = Object.keys(mapping.groups).filter((h) => !byHandle.has(h));
+  const missing = Object.keys(synced).filter((h) => !byHandle.has(h));
   if (missing.length > 0) {
     return {
       actions: [],
@@ -95,7 +99,7 @@ export function plan(
   // changed by anyone else keeps its current authentik members until an admin
   // touches it again.
   const trusted = new Set<string>();
-  for (const handle of Object.keys(mapping.groups)) {
+  for (const handle of Object.keys(synced)) {
     const group = byHandle.get(handle);
     if (group && slack.users.get(group.updatedBy)?.admin) {
       trusted.add(handle);
@@ -109,7 +113,7 @@ export function plan(
   const adds: Action[] = [];
   const removes: Action[] = [];
   const states: Action[] = [];
-  const managed = Object.values(mapping.groups);
+  const managed = Object.values(synced);
 
   for (const user of authentik.users) {
     if (user.slackId === undefined) {
@@ -117,7 +121,7 @@ export function plan(
     }
     const slackId = user.slackId;
     const desired = new Set<string>();
-    for (const [handle, group] of Object.entries(mapping.groups)) {
+    for (const [handle, group] of Object.entries(synced)) {
       const keep = trusted.has(handle)
         ? (byHandle.get(handle)?.members.includes(slackId) ?? false)
         : user.groups.has(group);
@@ -133,7 +137,7 @@ export function plan(
         removes.push({ kind: "remove", user, group });
       }
     }
-    if (desired.size > 0 && user.groups.has(mapping.pending)) {
+    if ([...desired].some((group) => roles.has(group)) && user.groups.has(mapping.pending)) {
       removes.push({ kind: "remove", user, group: mapping.pending });
     }
 
@@ -151,8 +155,8 @@ export function plan(
     }
   }
 
-  const synced = authentik.users.filter((user) => user.slackId !== undefined).length;
-  const limit = Math.max(minLossLimit, Math.ceil(synced * maxLossShare));
+  const accounts = authentik.users.filter((user) => user.slackId !== undefined).length;
+  const limit = Math.max(minLossLimit, Math.ceil(accounts * maxLossShare));
   const losses =
     removes.filter((action) => action.group !== mapping.pending).length +
     states.filter((action) => action.kind === "deactivate").length;
