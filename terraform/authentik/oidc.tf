@@ -92,13 +92,13 @@ locals {
       client_secret   = data.sops_file.bulwark_secrets.data["BULWARK_OIDC_CLIENT_SECRET"]
       client_type     = "confidential"
       sub_mode        = "hashed_user_id"
-      meta_launch_url = "https://webmail.sjanglab.org"
+      meta_launch_url = "https://mail.sjanglab.org"
       # Bulwark puts the UI locale in the callback path, one per shipped language.
       allowed_redirect_uris = [
         {
           matching_mode     = "regex"
           redirect_uri_type = "authorization"
-          url               = "^https://webmail\\.sjanglab\\.org/[a-zA-Z-]+/auth/callback$"
+          url               = "^https://mail\\.sjanglab\\.org/[a-zA-Z-]+/auth/callback$"
         },
       ]
       property_mappings = concat(
