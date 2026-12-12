@@ -20,8 +20,12 @@ locals {
       name         = "sjanglab-staff"
       is_superuser = false
     }
-    sjanglab_office = {
-      name         = "sjanglab-office"
+    sjanglab_orders = {
+      name         = "sjanglab-orders"
+      is_superuser = false
+    }
+    sjanglab_receipts = {
+      name         = "sjanglab-receipts"
       is_superuser = false
     }
     # Accounts created by signing in, awaiting a group; no policy admits it.
@@ -37,4 +41,9 @@ resource "authentik_group" "group" {
 
   name         = each.value.name
   is_superuser = each.value.is_superuser
+}
+
+moved {
+  from = authentik_group.group["sjanglab_office"]
+  to   = authentik_group.group["sjanglab_receipts"]
 }

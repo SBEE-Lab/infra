@@ -139,6 +139,12 @@ creation_rules:
     path_regex: terraform/alert-bridge/secrets.yaml
   - key_groups:
       - age:
+          - age1zdhqm6ptcnuu3tf2lzcngqmf6eud7jfah7v8falfy5mdksmnfuzq35sq54
+          - age1t6m6gwqnz06d64jucu8x0az3wjeq403f6aknm6uk0wtcjvhs7vtst3w5p2
+          - age15h90xndr3kn5d8et69y5hf54lclmvafhk5a0d3hgc0a9fvjexcaq0t9hvr
+    path_regex: terraform/authentik/bulwark-secrets.yaml
+  - key_groups:
+      - age:
           - age1u2ymsehnq872lzj086yf87f6k0zq52x66qz84kp3s6crtcxsts3s9fsneq
           - age1t6m6gwqnz06d64jucu8x0az3wjeq403f6aknm6uk0wtcjvhs7vtst3w5p2
           - age15h90xndr3kn5d8et69y5hf54lclmvafhk5a0d3hgc0a9fvjexcaq0t9hvr

@@ -85,6 +85,28 @@ locals {
         [authentik_property_mapping_provider_scope.neko_role.id],
       )
     }
+    bulwark = {
+      name            = "Webmail"
+      slug            = "bulwark"
+      client_id       = "bulwark"
+      client_secret   = data.sops_file.bulwark_secrets.data["BULWARK_OIDC_CLIENT_SECRET"]
+      client_type     = "confidential"
+      sub_mode        = "hashed_user_id"
+      meta_launch_url = "https://mail.sjanglab.org"
+      # Bulwark puts the UI locale in the callback path, one per shipped language.
+      allowed_redirect_uris = [
+        {
+          matching_mode     = "regex"
+          redirect_uri_type = "authorization"
+          url               = "^https://mail\\.sjanglab\\.org/[a-zA-Z-]+/auth/callback$"
+        },
+      ]
+      property_mappings = concat(
+        local.oidc_default_property_mappings,
+        [data.authentik_property_mapping_provider_scope.offline_access.id],
+        values(authentik_property_mapping_provider_scope.stalwart)[*].id,
+      )
+    }
     headscale = {
       name            = "Headscale"
       slug            = "headscale"
@@ -250,6 +272,46 @@ resource "authentik_property_mapping_provider_scope" "rustfs_policy" {
     if ak_is_group_member(request.user, name="sjanglab-admins"):
         return {"rustfs_policy": ["consoleAdmin"]}
     return {}
+  EOF
+}
+
+# Stalwart accepts a Bulwark token only with one of these scopes and names the
+# mailbox after its mail_name; Bulwark makes app passwords only with all of them.
+# mail_name is the Slack email's local part, withheld when another user shares it
+# so that two people never open the same mailbox, or when it names a shared mailbox.
+# mail_groups is always present, so Stalwart drops memberships the user lost.
+resource "authentik_property_mapping_provider_scope" "stalwart" {
+  for_each = {
+    mail      = "urn:ietf:params:oauth:scope:mail"
+    contacts  = "urn:ietf:params:oauth:scope:contacts"
+    calendars = "urn:ietf:params:oauth:scope:calendars"
+    files     = "urn:ietf:params:oauth:scope:files"
+    security  = "urn:stalwart:oauth:scope:security"
+  }
+
+  name       = "stalwart-${each.key}"
+  scope_name = each.value
+  expression = each.key == "mail" ? local.stalwart_mail_name : "return {}"
+}
+
+locals {
+  stalwart_mail_name = <<-EOF
+    from authentik.core.models import User
+
+    MAILBOXES = {
+        "sjanglab-admins": "infra",
+        "sjanglab-orders": "orders",
+        "sjanglab-receipts": "receipts",
+    }
+    RESERVED = {"infra", "orders", "receipts", "postmaster", "abuse"}
+
+    local, at, _ = (request.user.email or "").strip().lower().partition("@")
+    if not local or not at or local in RESERVED:
+        return {}
+    if User.objects.filter(email__istartswith=f"{local}@").exclude(pk=request.user.pk).exists():
+        return {}
+    groups = {MAILBOXES[g.name] for g in request.user.ak_groups.all() if g.name in MAILBOXES}
+    return {"mail_name": local, "mail_groups": sorted(groups)}
   EOF
 }
 

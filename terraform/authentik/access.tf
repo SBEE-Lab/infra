@@ -19,7 +19,8 @@ locals {
     # zot maps the groups claim to repository permissions; staff get none.
     registry  = local.members
     rustfs    = ["sjanglab_admins"]
-    paperless = ["sjanglab_admins", "sjanglab_office"]
+    paperless = ["sjanglab_admins", "sjanglab_receipts"]
+    bulwark   = local.lab
   }
 
   app_uuids = merge(
