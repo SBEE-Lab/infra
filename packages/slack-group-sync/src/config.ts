@@ -32,6 +32,11 @@ const env = z.object({
   AUTHENTIK_URL: z.url().default("https://auth.sjanglab.org"),
   SOURCE_SLUG: z.string().min(1).default("slack"),
   SYNC_GROUPS: z.string().regex(/^[a-z0-9_-]+=[a-z0-9_-]+(,[a-z0-9_-]+=[a-z0-9_-]+)*$/),
+  // orders=sjanglab-orders
+  TASK_GROUPS: z
+    .string()
+    .regex(/^[a-z0-9_-]+=[a-z0-9_-]+(,[a-z0-9_-]+=[a-z0-9_-]+)*$/)
+    .optional(),
   PENDING_GROUP: z.string().min(1),
   PROTECTED_GROUPS: z.string().min(1),
   SOCKET_CONNECTIONS: z.coerce.number().int().min(1).max(10).default(2),
@@ -69,6 +74,10 @@ function secret(spec: (typeof secrets)[keyof typeof secrets], source: NodeJS.Pro
   // Name the secret, never its value.
 }
 
+function pairs(value: string): Record<string, string> {
+  return Object.fromEntries(value.split(",").map((pair) => pair.split("=") as [string, string]));
+}
+
 export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
   const parsed = env.safeParse(source);
   if (!parsed.success) {
@@ -83,7 +92,8 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
     authentikUrl: e.AUTHENTIK_URL.replace(/\/$/, ""),
     sourceSlug: e.SOURCE_SLUG,
     mapping: {
-      groups: Object.fromEntries(e.SYNC_GROUPS.split(",").map((pair) => pair.split("=") as [string, string])),
+      groups: pairs(e.SYNC_GROUPS),
+      ...(e.TASK_GROUPS === undefined ? {} : { tasks: pairs(e.TASK_GROUPS) }),
       pending: e.PENDING_GROUP,
       protected: e.PROTECTED_GROUPS.split(","),
     },
