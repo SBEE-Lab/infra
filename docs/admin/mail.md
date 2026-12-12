@@ -43,13 +43,31 @@ Stalwart의 인증 디렉터리는 Authentik `bulwark` provider를 issuer로 두
 
 다른 Authentik 사용자의 이메일 앞부분이 같으면 mapping은 `mail_name`을 주지 않습니다. 두 사람이 같은 메일함을 열지 않게 하려는 것입니다. 그 사람은 메일에 로그인할 수 없고, 계정도 만들어지지 않습니다. 이 경우는 관리자가 따로 처리합니다.
 
-Stalwart는 `groups` 클레임을 읽지 않습니다. 이 클레임을 읽으면 Stalwart가 그룹 이름마다 그룹 계정을 만들기 때문입니다.
+이메일 앞부분이 공용 메일함 이름(`infra`, `orders`, `receipts`, `postmaster`, `abuse`)과 같아도 mapping은 `mail_name`을 주지 않습니다. Stalwart는 같은 이름의 그룹 계정이 있으면 그 사람의 로그인을 거부합니다.
+
+Stalwart는 Authentik 기본 `groups` 클레임을 읽지 않고 `mail_groups`만 읽습니다. Stalwart는 읽은 그룹 이름마다 그룹 계정을 만드는데, `groups`에는 모든 Authentik 그룹이 들어 있기 때문입니다.
 
 `terraform/authentik/oidc.tf`의 `bulwark` provider에는 위 scope 다섯 개의 mapping이 붙어 있습니다.
 
 - mail scope mapping이 `mail_name`을 돌려주고, `include_claims_in_id_token`이 그 값을 access token에 넣습니다.
 - 웹메일이 app password를 만들려면 토큰에 `urn:stalwart:oauth:scope:security`가 있어야 합니다.
 - 새 app password는 계정의 모든 권한을 요청합니다. Stalwart는 토큰 scope 밖의 권한을 거부하고, Bulwark는 거부된 권한을 빼고 최대 10번 다시 요청합니다. mail과 security scope만 있으면 빼야 할 권한이 100개를 넘어 10번 안에 끝나지 않습니다. mail, contacts, calendars, files scope가 모두 있으면 settings 권한 14개만 빠집니다.
+
+### 공용 메일함
+
+공용 메일함은 하는 일마다 하나씩 둡니다. 직책은 Slack이 동기화하는 역할 그룹이 정하고, 그 위에 하는 일 그룹을 더합니다.
+
+| 메일함 | 받는 메일 | Authentik 그룹 |
+|--------|-----------|----------------|
+| `infra@` | 서버 알림, DMARC 보고서. `postmaster@`와 `abuse@`도 여기로 옵니다 | `sjanglab-admins` |
+| `orders@` | 업체의 견적, 주문 확인, 배송 안내 | `sjanglab-orders` |
+| `receipts@` | 영수증과 청구서. Paperless가 가져갑니다 | `sjanglab-receipts` |
+
+- 세 메일함은 `modules/stalwart/server.nix`가 그룹 계정으로 미리 만듭니다. 멤버가 없어도 메일을 받습니다. 메일은 멤버에게 나눠 보내지 않고 메일함 하나에 쌓입니다.
+- 그룹과 메일함의 대응은 `terraform/authentik/oidc.tf`의 mail mapping이 `mail_groups` 클레임으로 넘깁니다. 대응표에 없는 그룹은 넘기지 않습니다.
+- Stalwart는 웹메일 로그인마다 `mail_groups`로 멤버십을 다시 맞춥니다. 그룹에서 빠진 사람은 다음 웹메일 로그인부터 메일함을 볼 수 없습니다. app password 로그인은 멤버십을 다시 맞추지 않으므로, 메일 클라이언트만 쓰는 사람은 웹메일에 다시 로그인할 때까지 메일함이 남습니다.
+- 멤버는 웹메일에서 메일함을 추가 계정으로 보고, IMAP에서는 `Shared Folders/<메일함>@sjanglab.org` 아래에서 봅니다.
+- `sjanglab-orders`와 `sjanglab-receipts`는 지금 Authentik에서 관리합니다. Slack user group `@orders`, `@receipts`로 옮기려면 Slack 그룹에 사람을 먼저 넣은 뒤 `slack-group-sync`의 `TASK_GROUPS`와 `terraform/authentik/slack-group-sync.tf`의 `slack_synced_groups`에 더합니다. 순서가 바뀌면 동기화가 빈 Slack 그룹에 맞춰 지금 멤버를 뺍니다.
 
 ### 메일 클라이언트
 

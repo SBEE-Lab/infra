@@ -9,6 +9,7 @@
         description = "Authentik";
         issuerUrl = "https://auth.sjanglab.org/application/o/bulwark/";
         claimUsername = "mail_name";
+        claimGroups = "mail_groups";
         usernameDomain = "sjanglab.org";
         acceptedAudiences = [ "bulwark" ];
         opaqueTokenValidation = "none";

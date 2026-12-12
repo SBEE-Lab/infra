@@ -79,6 +79,14 @@ in
     };
 
     environment.systemPackages = [ pkgs.rustfs-cli ];
+
+    # The VM has no DNS; without a resolver that answers at once, every SPF, DMARC and
+    # spam filter lookup in a delivery waits out its timeout.
+    services.dnsmasq = {
+      enable = true;
+      resolveLocalQueries = true;
+      settings.no-resolv = true;
+    };
   };
 
   testScript = ''
@@ -87,7 +95,7 @@ in
 
     PROVISIONED = (
         "--singletons SystemSettings Http BlobStore MtaOutboundStrategy Authentication "
-        "--objects Domain Certificate NetworkListener MtaRoute Tracer Directory"
+        "--objects Domain Certificate NetworkListener MtaRoute Tracer Directory Account"
     )
     MAIL = "urn:ietf:params:oauth:scope:mail"
     WEBMAIL = " ".join(
@@ -115,6 +123,8 @@ in
 
 
     def mint(expires_in: int = 300, **claims: object) -> str:
+        if "mail_name" in claims:
+            claims.setdefault("mail_groups", [])
         return cli(f"mint --expires-in={expires_in} {shlex.quote(json.dumps(claims))}")["token"]
 
 
@@ -187,7 +197,8 @@ in
         reply = bearer(token, "session")
         assert reply["status"] == 200, reply
         accounts = client("registry --objects Account")["Account"]
-        assert [a["emailAddress"] for a in accounts] == ["alice@sjanglab.org"], accounts
+        users = [a["emailAddress"] for a in accounts if a["@type"] == "User"]
+        assert users == ["alice@sjanglab.org"], accounts
         jwks_after_first_login = idp_calls("jwks")
 
     with subtest("T6: a token issued to another client is rejected"):
@@ -209,7 +220,7 @@ in
         assert [domain["name"] for domain in domains] == ["sjanglab.org"], domains
 
     with subtest("perf: 50 bearer requests reach the IdP for neither userinfo nor keys"):
-        claims = shlex.quote(json.dumps({"mail_name": "alice", "scope": WEBMAIL}))
+        claims = shlex.quote(json.dumps({"mail_name": "alice", "mail_groups": [], "scope": WEBMAIL}))
         userinfo_before = idp_calls("userinfo")
         statuses = cli(f"bench --count 50 {claims}")["statuses"]
         userinfo = idp_calls("userinfo") - userinfo_before
@@ -258,5 +269,37 @@ in
         disabled = client("disable alice@sjanglab.org")
         assert disabled["updated"], disabled
         assert not cli(f"imap-login alice@sjanglab.org {secret}")["ok"]
+
+    with subtest("T15: shared mailboxes take mail before they have members"):
+        for address in ["infra", "orders", "receipts", "postmaster", "abuse"]:
+            reply = client(f"rcpt {address}@sjanglab.org")
+            assert reply["rcpt"][0] == 250, (address, reply)
+        for address in ["postmaster", "receipts"]:
+            machine.wait_until_succeeds(
+                f"${python} ${./client.py} deliver {address}@sjanglab.org"
+                " | grep -q '\"refused\": \\[\\]'",
+                timeout=120,
+            )
+
+    with subtest("T16: a member named in mail_groups opens the shared mailbox"):
+        member = mint(mail_name="dave", mail_groups=["infra"], scope=WEBMAIL)
+        machine.wait_until_succeeds(
+            f"${python} ${./client.py} --token {member} count infra@sjanglab.org"
+            " | grep -q '\"total\": 1'",
+            timeout=60,
+        )
+        assert not bearer(member, "count receipts@sjanglab.org")["visible"]
+
+    with subtest("T17: logins do not duplicate the shared mailboxes"):
+        groups = [
+            account["name"]
+            for account in client("registry --objects Account")["Account"]
+            if account["@type"] == "Group"
+        ]
+        assert sorted(groups) == ["infra", "orders", "receipts"], groups
+
+    with subtest("T18: a token without the group takes the mailbox away"):
+        former = mint(mail_name="dave", mail_groups=[], scope=WEBMAIL)
+        assert not bearer(former, "count infra@sjanglab.org")["visible"]
   '';
 }

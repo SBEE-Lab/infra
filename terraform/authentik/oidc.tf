@@ -278,7 +278,8 @@ resource "authentik_property_mapping_provider_scope" "rustfs_policy" {
 # Stalwart accepts a Bulwark token only with one of these scopes and names the
 # mailbox after its mail_name; Bulwark makes app passwords only with all of them.
 # mail_name is the Slack email's local part, withheld when another user shares it
-# so that two people never open the same mailbox.
+# so that two people never open the same mailbox, or when it names a shared mailbox.
+# mail_groups is always present, so Stalwart drops memberships the user lost.
 resource "authentik_property_mapping_provider_scope" "stalwart" {
   for_each = {
     mail      = "urn:ietf:params:oauth:scope:mail"
@@ -297,12 +298,20 @@ locals {
   stalwart_mail_name = <<-EOF
     from authentik.core.models import User
 
+    MAILBOXES = {
+        "sjanglab-admins": "infra",
+        "sjanglab-orders": "orders",
+        "sjanglab-receipts": "receipts",
+    }
+    RESERVED = {"infra", "orders", "receipts", "postmaster", "abuse"}
+
     local, at, _ = (request.user.email or "").strip().lower().partition("@")
-    if not local or not at:
+    if not local or not at or local in RESERVED:
         return {}
     if User.objects.filter(email__istartswith=f"{local}@").exclude(pk=request.user.pk).exists():
         return {}
-    return {"mail_name": local}
+    groups = {MAILBOXES[g.name] for g in request.user.ak_groups.all() if g.name in MAILBOXES}
+    return {"mail_name": local, "mail_groups": sorted(groups)}
   EOF
 }
 
