@@ -113,6 +113,41 @@ in
             };
           };
         };
+        # Stalwart creates accounts at first login, and a reconcile would delete them.
+        Account = {
+          reconcile = false;
+          match = [
+            "name"
+            "domainId"
+          ];
+          objects = {
+            group-infra = variant "Group" {
+              name = "infra";
+              domainId = "#sjanglab";
+              description = "Server notices, DMARC reports, postmaster and abuse";
+              aliases =
+                map
+                  (name: {
+                    inherit name;
+                    domainId = "#sjanglab";
+                  })
+                  [
+                    "postmaster"
+                    "abuse"
+                  ];
+            };
+            group-orders = variant "Group" {
+              name = "orders";
+              domainId = "#sjanglab";
+              description = "Quotes, order confirmations and shipping from vendors";
+            };
+            group-receipts = variant "Group" {
+              name = "receipts";
+              domainId = "#sjanglab";
+              description = "Receipts and invoices for Paperless";
+            };
+          };
+        };
         Tracer = {
           reconcile = true;
           match = [ "@type" ];

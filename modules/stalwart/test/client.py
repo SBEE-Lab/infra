@@ -95,6 +95,26 @@ def rcpt(address: str) -> dict[str, Any]:
     return {"banner": banner.decode(), "rcpt": [code, message.decode()]}
 
 
+def deliver(address: str) -> dict[str, Any]:
+    message = f"From: vendor@example.org\r\nTo: {address}\r\nSubject: test\r\n\r\nhello\r\n"
+    with smtplib.SMTP(local_hostname="client.example.org", timeout=120) as smtp:
+        smtp.connect("127.0.0.1", 25)
+        refused = smtp.sendmail("vendor@example.org", [address], message)
+    return {"refused": list(refused)}
+
+
+def count(auth: str, name: str) -> dict[str, Any]:
+    status, current = session(auth)
+    accounts = {a["name"]: i for i, a in current.get("accounts", {}).items()}
+    if name not in accounts:
+        return {"status": status, "visible": False}
+    query = ["Email/query", {"accountId": accounts[name], "calculateTotal": True}, "query"]
+    using = ["urn:ietf:params:jmap:core", "urn:ietf:params:jmap:mail"]
+    payload = json.dumps({"using": using, "methodCalls": [query]}).encode()
+    _, body = call(auth, "POST", current["apiUrl"], payload)
+    return {"visible": True, "total": json.loads(body)["methodResponses"][0][1]["total"]}
+
+
 def blob(auth: str) -> dict[str, Any]:
     current = session(auth)[1]
     account = personal_account(current)
@@ -206,6 +226,10 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("session")
     commands.add_parser("blob")
+    deliver_parser = commands.add_parser("deliver")
+    deliver_parser.add_argument("address")
+    count_parser = commands.add_parser("count")
+    count_parser.add_argument("name")
     rcpt_parser = commands.add_parser("rcpt")
     rcpt_parser.add_argument("address")
     registry_parser = commands.add_parser("registry")
@@ -247,6 +271,10 @@ def main() -> None:
         result = rcpt(args.address)
     elif args.command == "blob":
         result = blob(auth)
+    elif args.command == "deliver":
+        result = deliver(args.address)
+    elif args.command == "count":
+        result = count(auth, args.name)
     elif args.command == "mint":
         result = {"token": mint(args.claims, args.expires_in)}
     elif args.command == "idp-stats":
