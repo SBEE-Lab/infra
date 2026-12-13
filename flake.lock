@@ -266,15 +266,14 @@
         "nixpkgs": [
           "nix-grpc-store",
           "nixpkgs"
-        ],
-        "treefmt-nix": "treefmt-nix"
+        ]
       },
       "locked": {
-        "lastModified": 1795171452,
-        "narHash": "sha256-shQ1apGK+oPUvQhTaMXkTlSKyFWSy34iyisqTqQPvaQ=",
+        "lastModified": 1796279540,
+        "narHash": "sha256-YEbsjR1g5ooKAdVQQ2dukpUlXiwVpnuOk09iRzJeb1k=",
         "owner": "Mic92",
         "repo": "niks3",
-        "rev": "3a0b84e4f909726de179b9f210e1ed1e56767b2e",
+        "rev": "726e36234cbbf11822424c60c26627bf0a3fd2c2",
         "type": "github"
       },
       "original": {
@@ -291,11 +290,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795873023,
-        "narHash": "sha256-GbxJA+cKCElqb+9MWWM9bw7MRryl0SmndhSf55tXO58=",
+        "lastModified": 1796678253,
+        "narHash": "sha256-+Z3P5OnAMqWGXw64pOArpEm3PiU5ywcOgprcVWNfzVE=",
         "owner": "Mic92",
         "repo": "nix-grpc-store",
-        "rev": "576c2ad06b765c62b5a7650dbc8392ca757f6985",
+        "rev": "266a14c824a677f9e6abd9abcf7ffdb043152792",
         "type": "github"
       },
       "original": {
@@ -449,7 +448,7 @@
         "sops-nix": "sops-nix",
         "srvos": "srvos",
         "tincr": "tincr",
-        "treefmt-nix": "treefmt-nix_2"
+        "treefmt-nix": "treefmt-nix"
       }
     },
     "rust-analyzer-src": {
@@ -570,28 +569,6 @@
       }
     },
     "treefmt-nix": {
-      "inputs": {
-        "nixpkgs": [
-          "nix-grpc-store",
-          "niks3",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1791885023,
-        "narHash": "sha256-C3alQ2MEt0zVrUSho5NUDo3jmhbff72++bfwoqT9Omo=",
-        "owner": "numtide",
-        "repo": "treefmt-nix",
-        "rev": "0d6d739a833ba9a9c93034862e4a7b061a062a1c",
-        "type": "github"
-      },
-      "original": {
-        "owner": "numtide",
-        "repo": "treefmt-nix",
-        "type": "github"
-      }
-    },
-    "treefmt-nix_2": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
