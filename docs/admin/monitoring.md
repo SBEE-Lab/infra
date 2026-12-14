@@ -129,9 +129,9 @@ eta는 SSH 인증 로그와 같은 PID의 outbound socket을 관찰해 `ssh_bast
 
 대상 호스트의 SSH 로그와 맞출 때는 `target_host`, `bastion_user`, 시간대, `bastion_local_port`를 함께 봅니다. 대상 호스트 sshd 로그의 `source_port`가 eta에서 기록한 `bastion_local_port`입니다.
 
-### 백업 완료 결과
+### 예약 작업 완료 결과
 
-psi·rho·tau의 Borg·PostgreSQL 덤프는 종료 시각과 정상 완료 여부만 기록합니다. Vector가 `infra_job_last_completion_timestamp_seconds`와 `infra_job_last_result`를 전송하며, 최초 완료 전에는 값을 생성하지 않습니다. 결과 0은 정상 완료, 1은 비정상 완료입니다. 실행 중 상태나 별도로 보존된 마지막 성공 이력으로 해석하지 않습니다.
+psi·rho·tau의 Borg·PostgreSQL 덤프와 각 호스트의 ACME 인증서 갱신(`acme-order-renew-*`)은 종료 시각과 정상 완료 여부만 기록합니다. Vector가 `infra_job_last_completion_timestamp_seconds`와 `infra_job_last_result`를 전송하며, 최초 완료 전에는 값을 생성하지 않습니다. 결과 0은 정상 완료, 1은 비정상 완료입니다. 실행 중 상태나 별도로 보존된 마지막 성공 이력으로 해석하지 않습니다.
 
 Jobs 대시보드는 마지막 완료 결과와 경과 시간을 표시합니다. 예약 백업·주간 Borg 무결성 검사의 실패, 선행 덤프 실패, 백업 36시간·검사 9일 완료 지연, 완료 관측 누락을 구분합니다. 주간 검사는 파일 추출이나 DB 복원을 하지 않습니다. 누락은 실패나 복구의 증거가 아닙니다. 일정·범위·복원 절차는 [백업 문서](backup.md)를 봅니다.
 
@@ -189,12 +189,12 @@ alert별 1차 확인:
 | RAID·SMART 수집 누락 경보 | node/smartctl exporter, Vector와 원격 전송 | 수집 경로 복구. 관측 누락만으로 디스크 고장 판정 금지 |
 | `BlackboxExporterDown` | eta의 `prometheus-blackbox-exporter.service` | exporter 재시작, listen address와 방화벽 확인 |
 | `ServiceUnavailable` / `ServiceObservationMissing` | 대상 probe, 접근 경로, DNS, nginx 인증서 | 실제 접근 실패와 관측 누락을 구분해 조사 |
-| `TlsCertificateExpiringSoon` | eta ACME timer와 대상 `acme-sync-*` unit | 인증서 갱신 후 대상 호스트 동기화 확인 |
+| `TlsCertificateExpiringSoon` | eta ACME timer와 대상 `acme-sync-*` unit | 인증서 갱신 후 대상 호스트 동기화 확인. 갱신 실패는 먼저 `ScheduledJobFailed`로 옵니다 |
 | `PostgresqlDown` / `PostgresqlExporterMissing` | rho/tau `postgresql.service`, `prometheus-postgres-exporter.service`, Vector | DB 또는 exporter 복구 후 `pg_up` 확인 |
 | `PostgresqlRoleInvalid` | 해당 호스트 `pg_is_in_recovery()` | 모든 호스트가 자기 primary를 씁니다. recovery 상태가 된 원인(`standby.signal` 등)을 찾아 primary로 되돌립니다 |
 | `PublicHttpServerErrorBurst` | eta `nginx_public_server_errors_total`, Loki `{log_type="nginx_access"} \| json \| status >= 500` | upstream 서비스 상태 확인. 공격 시도도 여기서 먼저 보이므로 `request_length`·`client_ip`와 함께 판독 |
 | `ProcessCrashed` / `ProcessCrashLoop` | 해당 호스트 `coredumpctl list`·`coredumpctl info`, systemd-coredump journal | 제품과 무관하게 core dump로 죽은 프로세스. 버그와 메모리 손상 exploit 시도 모두 이렇게 끝나므로, 공개 서비스면 같은 시각 접근 로그를 먼저 확인. 15분 안에 반복되면(`ProcessCrashLoop`, 즉시) 진행 중인 공격으로 보고 대응 |
-| `ScheduledJobFailed` / `BackupDumpFailed` | 백업·덤프 journal, 종료 결과 | 원인 수정 후 systemd 백업 서비스로 재실행 |
+| `ScheduledJobFailed` / `BackupDumpFailed` | 해당 unit(백업·덤프·`acme-order-renew-*`) journal, 종료 결과 | 원인 수정 후 해당 systemd 서비스 재실행 |
 | `BackupCompletionOverdue` | 05:30 타이머, 덤프 의존성, Borg 실행 여부 | 36시간 완료 지연 원인 조사 |
 | `BackupVerificationOverdue` | 일요일 09:00 타이머, Borg 검사 journal | 9일 완료 지연 원인 조사 |
 | `BackupObservationMissing` | 최초 실행 여부, 완료 기록 파일, Vector job source·sink | 초기 검사 또는 관측 경로 복구. 실패·성공 추정 금지 |
@@ -261,6 +261,7 @@ healthchecks.io webhook integration은 아직 legacy Slack integration을 유지
 - 접근: eta 공개 vhost에서 Authentik Forward Auth로 보호. tailnet 장애 중에도 열람 가능. push API(`/api/v1/endpoints/*/external`)는 공개 경로에서 404이고 wg-admin `:8081`로만 받음
 - 저장소: SQLite (`/var/lib/gatus/gatus.sqlite`)로 재시작 후 uptime 유지
 - External endpoint heartbeat: 15분 동안 push가 없으면 실패 처리
+- HTTPS pull 체크는 인증서 만료가 7일 안으로 들어오면 실패합니다. 갱신은 남은 기간이 수명의 1/3일 때 시작되므로, 이 조건은 갱신 실패 알림을 놓친 경우의 마지막 확인입니다
 - 그룹: `apps`, `ai`, `ci`, `monitoring`, `platform`, `storage`
 - 기본 정렬: group 기준
 - 알림: Gatus 직접 전송 없음. `observe`에서는 외부 알림을 보내지 않습니다. 서비스 경보는 등록된 probe와 대응 정책을 기준으로 평가합니다.

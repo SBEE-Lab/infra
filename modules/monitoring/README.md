@@ -175,7 +175,7 @@ Each row includes:
 - `trigger_kind`
 - `alert_enabled`
 
-Each job declaration controls `alert_enabled` and its freshness threshold. Borg and its preceding PostgreSQL dump also report `infra_job_last_result` and `infra_job_last_completion_timestamp_seconds` to Prometheus. Use these completion metrics for Borg failure, overdue, and missing-observation rules; a missing sample is not a successful run. Manual `biodb-*` oneshot services are still logged with `job_class="biodb"` and `alert_enabled=false`, because they are operator-triggered rather than scheduled unattended jobs.
+Each job declaration controls `alert_enabled` and its freshness threshold. Borg, its preceding PostgreSQL dump, and every ACME renewal (`acme-order-renew-<cert>`) also report `infra_job_last_result` and `infra_job_last_completion_timestamp_seconds` to Prometheus. Use these completion metrics for Borg failure, overdue, and missing-observation rules; a missing sample is not a successful run. Manual `biodb-*` oneshot services are still logged with `job_class="biodb"` and `alert_enabled=false`, because they are operator-triggered rather than scheduled unattended jobs.
 
 Loki has no ruler rules; these streams are for dashboards and investigation. Signals that need alerting become Prometheus metrics through Vector `log_to_metric` or the job-result exporter.
 

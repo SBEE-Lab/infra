@@ -26,9 +26,13 @@ let
       (_: {
         scheduled = pg.startAt != [ ] && pg.startAt != "";
       });
+  acmeJobs = lib.mapAttrs' (
+    cert: _: lib.nameValuePair "acme-order-renew-${cert}" { scheduled = true; }
+  ) config.security.acme.certs;
   jobs =
     borgJobs
     // pgJobs
+    // acmeJobs
     # The local backup module owns both the daily and weekly units.
     // lib.optionalAttrs (config.services.borgbackup.jobs ? local) {
       borgbackup-verify-local.scheduled = true;
@@ -58,12 +62,12 @@ in
 
   config.systemd.services = lib.mapAttrs (unit: _: {
     serviceConfig = {
-      StateDirectory = "infra-job-results/${unit}";
-      StateDirectoryMode = "0755";
       # Telemetry failures must not prevent or change the outcome of a backup.
+      # "+" runs outside the unit's user and sandbox, so the record does not depend on its StateDirectory settings.
       ExecStopPost = [
-        "-${pkgs.writeShellScript "job-result-${unit}" ''
+        "-+${pkgs.writeShellScript "job-result-${unit}" ''
           umask 022
+          ${pkgs.coreutils}/bin/mkdir -p ${lib.escapeShellArg (dirOf (statePath unit))}
           result=0; test "$SERVICE_RESULT" = success || result=1
           printf '{"last_completion_timestamp_seconds":%s,"last_result":%s}\n' "$(${pkgs.coreutils}/bin/date +%s)" "$result" > ${lib.escapeShellArg (statePath unit)}
         ''}"
