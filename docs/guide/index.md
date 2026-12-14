@@ -25,7 +25,6 @@ flowchart LR
 |--------|-----|----------|------|
 | [Nextcloud](nextcloud.md) | `cloud.sjanglab.org` | 공개 | OIDC |
 | [Vaultwarden](vaultwarden.md) | `vault.sjanglab.org` | 공개 | OIDC |
-| [Upterm](upterm.md) | `upterm.sjanglab.org` | 공개 relay | GitHub user allow-list |
 
 모든 웹 서비스는 공개 주소로 접속합니다. 별도 클라이언트 설치는 필요 없으며, 로그인은 Authentik SSO가 처리합니다.
 
@@ -35,6 +34,5 @@ flowchart LR
 |--------|--------|--------|------|
 | Nextcloud | O | O | O |
 | Vaultwarden | O | O | O |
-| Upterm | O | O | O |
 
 > **SSH 접속이 필요한 경우**: 서버에 SSH로 직접 접속하여 연구 작업을 수행하려면 [연구·개발 환경](../dev/index.md)을 참조하세요.

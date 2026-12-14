@@ -77,7 +77,7 @@ home.file.".config/mytool/config.toml".text = ''
 '';
 ```
 
-Template은 zsh와 direnv를 활성화하고 Upterm, tmux, Git, GitHub CLI를 비롯한 공통 도구를 설치합니다. `upterm-tmux <github-username>` helper는 기존 `pair-programming` tmux session을 Upterm relay로 공유합니다.
+Template은 zsh와 direnv를 활성화하고 tmux, Git, GitHub CLI를 비롯한 공통 도구를 설치합니다.
 
 이 설정은 zsh dotfile을 관리하지만 서버의 login shell을 zsh로 변경하지 않습니다. login shell 변경은 관리자에게 요청합니다.
 

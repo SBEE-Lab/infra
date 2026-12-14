@@ -338,7 +338,7 @@ in
               {
                 alert = "GatusCheckFailing";
                 # Blackbox or dedicated rules already cover the excluded names.
-                expr = ''gatus_results_endpoint_success{name!~"Nextcloud.*|Vaultwarden.*|Authentik|Upterm|Gatus|Grafana|PostgreSQL.*"} == 0'';
+                expr = ''gatus_results_endpoint_success{name!~"Nextcloud.*|Vaultwarden.*|Authentik|Gatus|Grafana|PostgreSQL.*"} == 0'';
                 for = "30m";
                 labels = opsWarning // {
                   signal = "gatus";

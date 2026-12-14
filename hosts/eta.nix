@@ -16,11 +16,6 @@ let
             fail_if_not_ssl = true;
           };
         };
-        tcp_connect = {
-          prober = "tcp";
-          timeout = "5s";
-          tcp.preferred_ip_protocol = "ip4";
-        };
         icmp = {
           prober = "icmp";
           timeout = "5s";
@@ -47,7 +42,6 @@ in
     ../modules/rustfs/edge-proxy.nix
     ../modules/nginx/edge.nix
     ../modules/harmonia/edge-proxy.nix
-    ../modules/uptermd
     ../modules/gatus
     ../modules/monitoring/vector
     ../modules/monitoring/proxy/edge.nix

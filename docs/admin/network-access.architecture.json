@@ -52,7 +52,7 @@
       "id": "internet",
       "type": "external",
       "label": "인터넷",
-      "sublabel": "80/443/10022/2323",
+      "sublabel": "80/443/10022",
       "pos": [
         40,
         260

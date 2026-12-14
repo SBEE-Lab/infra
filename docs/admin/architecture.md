@@ -27,7 +27,7 @@ graph LR
 
 | 호스트 | 위치 | 주요 서비스 |
 |--------|------|------------|
-| **eta** | Vultr VPS | nginx 리버스 프록시, Authentik SSO, SSH bastion, gitea-mq, Vaultwarden, Gatus, Upterm relay, ACME 인증서 |
+| **eta** | Vultr VPS | nginx 리버스 프록시, Authentik SSO, SSH bastion, gitea-mq, Vaultwarden, Gatus, ACME 인증서 |
 | **psi** | KREN 베어메탈 | Nixbot+PostgreSQL+nginx/TLS, Harmonia 캐시, Apptainer, db-sync, 로컬 Borg; workspace 16TB RAID0, data 30TB usable RAID1 |
 | **rho** | 랩 내부 베어메탈 | PostgreSQL primary, Grafana, Prometheus, Loki, Vector, 로컬 Borg; `/srv` 2TB usable RAID1 |
 | **tau** | 랩 내부 베어메탈 | Nextcloud, Collabora, Nextcloud용 로컬 PostgreSQL, 로컬 Borg; `/srv` 2TB usable RAID1 |

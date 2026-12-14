@@ -45,7 +45,7 @@ SSH 설정은 [SSH 접속](../dev/ssh-access.md)을 따릅니다. 인증이 없�
 
 | 호스트 | 외부 개방 포트 | wg-admin 개방 포트 |
 |--------|--------------|-------------------|
-| eta | 80, 443, 10022 (공개키 SSH), 2323 (Upterm relay), 50051 (Nix gRPC stream proxy) | 10022, 8081 (Gatus) |
+| eta | 80, 443, 10022 (공개키 SSH), 50051 (Nix gRPC stream proxy) | 10022, 8081 (Gatus) |
 | psi | — | 80/443 (Nixbot·캐시 upstream), 10022, 5432 (PostgreSQL), 50051 (nix-grpc-daemon) |
 | rho | — | 10022, 443 (인증 nginx; Grafana public edge의 upstream), 5432 (PostgreSQL), 3100/9090 (ingest만) |
 | tau | — | 10022, 443 (Nextcloud public edge의 upstream) |

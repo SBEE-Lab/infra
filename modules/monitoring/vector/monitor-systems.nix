@@ -19,14 +19,6 @@ let
     target = target.url;
   }) serviceTargets;
 
-  blackboxTcpTargets = [
-    {
-      service = "upterm";
-      scope = "public";
-      target = "upterm.sjanglab.org:2323";
-    }
-  ];
-
   blackboxIcmpTargets = builtins.map (host: {
     service = host;
     scope = "wg-admin";
@@ -146,14 +138,6 @@ in
         params.module = [ "http_2xx" ];
         scrape_interval = "60s";
         static_configs = builtins.map mkBlackboxStaticConfig blackboxHttpTargets;
-        relabel_configs = blackboxRelabelConfigs;
-      }
-      {
-        job_name = "blackbox_tcp";
-        metrics_path = "/probe";
-        params.module = [ "tcp_connect" ];
-        scrape_interval = "60s";
-        static_configs = builtins.map mkBlackboxStaticConfig blackboxTcpTargets;
         relabel_configs = blackboxRelabelConfigs;
       }
       {
