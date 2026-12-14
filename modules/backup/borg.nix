@@ -16,6 +16,7 @@ let
     "/proc"
     "/run"
     "/sys"
+    "/var/log/journal"
   ]
   ++ lib.optional (
     config.disko.xfsMdadm.arrays ? workspace
