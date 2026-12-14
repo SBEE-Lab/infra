@@ -84,7 +84,6 @@ in
     ../modules/monitoring/vector
     ../modules/monitoring/proxy/edge.nix
     ../modules/monitoring/exporters/systemd-status.nix
-    ../modules/n8n/reverse-proxy.nix
     ../modules/nextcloud/reverse-proxy.nix
     ../modules/acme/sync.nix
   ];

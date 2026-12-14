@@ -8,7 +8,6 @@ locals {
 
   app_groups = {
     logging = ["sjanglab_admins"]
-    n8n     = ["sjanglab_admins", "sjanglab_researchers"]
     # Neko shares browser cookies and logged-in sites among everyone admitted.
     neko        = ["sjanglab_admins", "sjanglab_researchers"]
     status      = local.members

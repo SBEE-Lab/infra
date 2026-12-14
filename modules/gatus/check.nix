@@ -7,7 +7,6 @@
 #
 # Push (host checks localhost, pushes result to Gatus external endpoint API):
 #   gatusCheck.push = [
-#     { name = "Ollama"; group = "ai"; url = "http://127.0.0.1:11434"; }
 #     { name = "borgbackup"; group = "backup"; systemdService = "borgbackup-job-main.service"; }
 #   ];
 {

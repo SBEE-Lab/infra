@@ -1,11 +1,5 @@
 locals {
   proxy_apps = {
-    n8n = {
-      name          = "N8N"
-      provider_name = "n8n-forward-auth"
-      slug          = "n8n"
-      external_host = "https://n8n.sjanglab.org"
-    }
     status = {
       name            = "Gatus"
       provider_name   = "Gatus"

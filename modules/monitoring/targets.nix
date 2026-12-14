@@ -29,13 +29,6 @@
     response = "immediate";
     failureFor = "5m";
   };
-  n8n = {
-    host = "tau";
-    url = "https://n8n.sjanglab.org/healthz";
-    access = "private";
-    response = "business-hours";
-    failureFor = "15m";
-  };
   gatus = {
     host = "eta";
     url = "https://status.sjanglab.org";

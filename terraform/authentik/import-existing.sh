@@ -113,7 +113,6 @@ while IFS='|' read -r app external_host; do
     echo "skip outpost attachment for $app: no outpost/provider"
   fi
 done <<'EOF'
-n8n|https://n8n.sjanglab.org
 logging|https://logging.sjanglab.org
 EOF
 
