@@ -4,7 +4,6 @@
 # - Streams to central Loki/Prometheus on rho
 {
   config,
-  pkgs,
   lib,
   ...
 }:
@@ -42,16 +41,6 @@ let
     max_bytes = 1048576;
     timeout_secs = 10;
   };
-
-  netStatsScript = pkgs.writeShellScript "net-stats.sh" ''
-    #!/usr/bin/env bash
-    for iface in /sys/class/net/*; do
-      name=$(basename "$iface")
-      [[ "$name" =~ ^(lo|veth|docker|br-) ]] && continue
-
-      echo "{\"interface\":\"$name\",\"rx_bytes\":$(cat "$iface/statistics/rx_bytes" 2>/dev/null || echo 0),\"tx_bytes\":$(cat "$iface/statistics/tx_bytes" 2>/dev/null || echo 0),\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}"
-    done
-  '';
 in
 {
   imports = [
@@ -111,14 +100,6 @@ in
             "/var/lib/containers/storage/overlay-containers/*/userdata/shm"
             "/var/lib/docker/overlay2/*/merged"
           ];
-        };
-
-        network_stats = {
-          type = "exec";
-          command = [ "${netStatsScript}" ];
-          mode = "scheduled";
-          scheduled.exec_interval_secs = 60;
-          decoding.codec = "json";
         };
 
         nginx_access_logs = {
@@ -287,7 +268,6 @@ in
           type = "remap";
           inputs = [
             "host_metrics"
-            "network_stats"
             "vector_internal"
             "public_server_error_metrics"
             "public_sensitive_path_metrics"
