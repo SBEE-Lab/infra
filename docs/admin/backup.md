@@ -15,7 +15,7 @@ RAID1은 디스크 한 개의 장애에 대비할 뿐 백업을 대체하지 않
 ## 범위
 
 - 시스템 SSD의 `/`와 별도 파일시스템 `/boot`를 포함합니다. `/root`와 `/nix/store`도 대상입니다.
-- `/home`, HDD 데이터 경로, `/workspace`, `/dev`, `/proc`, `/run`, `/sys`는 제외합니다.
+- `/home`, HDD 데이터 경로, `/workspace`, `/dev`, `/proc`, `/run`, `/sys`, `/var/log/journal`은 제외합니다. systemd journal은 백업 중에도 기록되어 borg가 경고로 끝나고, 로그는 Loki에 따로 수집됩니다.
 - 실행 중인 PostgreSQL 데이터 디렉터리는 제외하고, 백업 전에 생성한 SQL 덤프를 포함합니다.
 - `--one-file-system`으로 명시하지 않은 다른 마운트를 따라가지 않습니다.
 
