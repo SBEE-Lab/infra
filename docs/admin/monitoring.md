@@ -65,6 +65,7 @@ Grafana는 관측 화면이며 백업 실행기나 알림 전송 확인서가 �
 ```mermaid
 flowchart LR
   subgraph hosts["각 호스트"]
+    tel["Telegraf"]
     vec["Vector"]
   end
 
@@ -83,6 +84,7 @@ flowchart LR
   slack_alerts["Slack #infra-alerts"]
   healthchecks["healthchecks.io"]
 
+  tel -- "호스트 메트릭 (wg-admin scrape)" --> prom
   vec -- "메트릭" --> prom
   vec -- "로그" --> loki
   prom --> graf
@@ -95,6 +97,10 @@ flowchart LR
   healthchecks --> slack_alerts
   hosts -- "헬스체크 Push" --> gatus
 ```
+
+### Telegraf (호스트 메트릭)
+
+모든 호스트에서 telegraf가 CPU, 메모리, 디스크, 네트워크 같은 호스트 메트릭을 `:9273`에 Prometheus 형식으로 노출합니다. rho Prometheus가 `telegraf` job으로 60초마다 scrape합니다. 메트릭 이름은 telegraf 이름(`mem_total`, `disk_free`, `cpu_usage_idle`, `net_bytes_recv`)을 쓰고, `host` 레이블로 호스트를 구분합니다.
 
 ### Vector (로그/메트릭 수집)
 
@@ -110,7 +116,6 @@ flowchart LR
 | Headscale 노드 인벤토리 스냅샷 (eta) | Loki (rho:3100) | 300초 |
 | nginx 원본 접근 로그 (요청 크기, eta 경유 시 실제 클라이언트 IP 포함) | Loki (rho:3100) | 실시간 |
 | Nextcloud 경고 이상·PHP-FPM 로그 (tau) | Loki (rho:3100) | 실시간 |
-| 호스트 메트릭 | Prometheus (rho:9090) | 60초 |
 | Borg·PostgreSQL 작업 완료 결과 | Prometheus (rho:9090) | 60초 |
 | RAID·SMART exporter metrics (psi/rho/tau) | Prometheus (rho:9090) | 60초 |
 | PostgreSQL exporter metrics (rho/tau) | Prometheus (rho:9090) | 30초 |
@@ -151,6 +156,7 @@ eta의 Vector가 journald에서 수집해 이벤트를 분류합니다 (`modules
 - Remote write receiver 활성화
 - Scrape jobs:
   - `vector`: rho Vector exporter
+  - `telegraf`: 각 호스트 telegraf의 호스트 메트릭 (wg-admin `:9273`)
   - `blackbox_exporter`: eta blackbox exporter 자체 health
   - `alertmanager`: rho Alertmanager health (Alertmanager SOPS keys가 있을 때)
   - `blackbox_http`: eta vantage public HTTPS probes (`auth`, `hs`, `n8n`)
@@ -177,7 +183,7 @@ alert별 1차 확인:
 
 | Alert | 1차 확인 | 다음 조치 |
 |-------|----------|----------|
-| `HostMetricsMissing` | `systemctl status vector`, 네트워크, rho Prometheus target | Vector 재시작 또는 wg-admin 연결 복구 |
+| `HostMetricsMissing` | `systemctl status telegraf`, 네트워크, rho Prometheus `telegraf` target | telegraf 재시작 또는 wg-admin 연결 복구 |
 | `DiskSpaceLow` / `DiskSpaceCritical` | `df -h`, `du -xhd1 <mount>` | GC, 오래된 workspace 정리, root filesystem 증설 |
 | RAID·SMART 하드웨어 경보 | `/proc/mdstat`, `smartctl`, 대상 by-id 디스크 | 실제 장애 여부 확인 후 디스크 교체·배열 복구 계획 |
 | RAID·SMART 수집 누락 경보 | node/smartctl exporter, Vector와 원격 전송 | 수집 경로 복구. 관측 누락만으로 디스크 고장 판정 금지 |

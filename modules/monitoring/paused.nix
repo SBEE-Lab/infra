@@ -54,6 +54,7 @@ in
           "vector"
           "prometheus-node-exporter"
           "prometheus-smartctl-exporter"
+          "telegraf"
         ]
         ++ hostUnits.${config.networking.hostName}
       );

@@ -143,7 +143,7 @@ in
                 target_matchers = [ ''alertname="DiskSpaceLow"'' ];
                 equal = [
                   "host"
-                  "mountpoint"
+                  "path"
                 ];
               }
               {
@@ -153,7 +153,7 @@ in
                   "alertname"
                   "host"
                   "service"
-                  "mountpoint"
+                  "path"
                 ];
               }
               {

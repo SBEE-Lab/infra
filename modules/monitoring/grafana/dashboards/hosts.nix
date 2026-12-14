@@ -6,7 +6,7 @@ let
   p = import ./panels.nix { inherit datasources; };
   inherit (p) grid;
   # Same mounts the disk alerts watch.
-  dataMounts = ''mountpoint=~"/|/srv|/data"'';
+  dataMounts = ''path=~"/|/srv|/data"'';
 
   tablePanel =
     {
@@ -68,7 +68,7 @@ in
         x = 0;
         y = 0;
       };
-      expr = "time() - max by (host) (timestamp(host_memory_total_bytes))";
+      expr = "time() - max by (host) (timestamp(mem_total))";
       transformations = [
         { id = "labelsToFields"; }
         {
@@ -137,7 +137,7 @@ in
         {
           refId = "A";
           datasource = prometheus;
-          expr = ''(1 - avg by (host) (rate(host_cpu_seconds_total{mode="idle"}[5m]))) * 100'';
+          expr = ''100 - cpu_usage_idle{cpu="cpu-total"}'';
           legendFormat = "{{host}}";
         }
       ];
@@ -162,7 +162,7 @@ in
         {
           refId = "A";
           datasource = prometheus;
-          expr = "100 * host_memory_available_bytes / host_memory_total_bytes";
+          expr = "100 * mem_available / mem_total";
           legendFormat = "{{host}}";
         }
       ];
@@ -187,8 +187,8 @@ in
         {
           refId = "A";
           datasource = prometheus;
-          expr = "100 * host_filesystem_free_bytes{${dataMounts}} / host_filesystem_total_bytes{${dataMounts}}";
-          legendFormat = "{{host}} {{mountpoint}}";
+          expr = "100 * disk_free{${dataMounts}} / disk_total{${dataMounts}}";
+          legendFormat = "{{host}} {{path}}";
         }
       ];
     }
@@ -208,13 +208,13 @@ in
         {
           refId = "A";
           datasource = prometheus;
-          expr = "sum by (host) (rate(host_network_receive_bytes_total[5m])) * 8";
+          expr = "sum by (host) (rate(net_bytes_recv[5m])) * 8";
           legendFormat = "{{host}} rx";
         }
         {
           refId = "B";
           datasource = prometheus;
-          expr = "sum by (host) (rate(host_network_transmit_bytes_total[5m])) * 8";
+          expr = "sum by (host) (rate(net_bytes_sent[5m])) * 8";
           legendFormat = "{{host}} tx";
         }
       ];

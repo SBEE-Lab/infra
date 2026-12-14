@@ -75,33 +75,6 @@ in
           include_units = [ "auditd" ];
         };
 
-        host_metrics = {
-          type = "host_metrics";
-          scrape_interval_secs = 60;
-          collectors = [
-            "cpu"
-            "disk"
-            "filesystem"
-            "memory"
-            "network"
-          ];
-          filesystem.mountpoints.excludes = [
-            "/etc/group"
-            "/etc/hostname"
-            "/etc/hosts"
-            "/etc/passwd"
-            "/etc/resolv.conf"
-            "/etc/shadow"
-            "/run/credentials/*"
-            "/run/docker/netns/*"
-            # Container overlays duplicate backing capacity and can be root-only.
-            "/var/lib/containers/storage/overlay"
-            "/var/lib/containers/storage/overlay/*/merged"
-            "/var/lib/containers/storage/overlay-containers/*/userdata/shm"
-            "/var/lib/docker/overlay2/*/merged"
-          ];
-        };
-
         nginx_access_logs = {
           type = "file";
           include = [ "/var/log/nginx/access-audit/*.log" ];
@@ -267,7 +240,6 @@ in
         tag_metrics = {
           type = "remap";
           inputs = [
-            "host_metrics"
             "vector_internal"
             "public_server_error_metrics"
             "public_sensitive_path_metrics"

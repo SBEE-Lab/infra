@@ -31,6 +31,7 @@
 | **Ollama** | 로컬 LLM 추론 서버. 현재 운영 배포에서는 비활성 |
 | **sops-nix** | NixOS에서 sops 암호화 시크릿을 관리하는 도구 |
 | **Tailscale** | WireGuard 기반 메시 VPN 클라이언트 |
+| **Telegraf** | 호스트 메트릭 수집 에이전트. Prometheus가 scrape하는 엔드포인트를 노출 |
 | **treefmt-nix** | Nix 기반 다중 언어 코드 포매터 통합 도구 |
 | **Vaultwarden** | Bitwarden 호환 자체 호스팅 비밀번호 관리자 |
 | **Vector** | 로그/메트릭 수집 및 전송 에이전트 |

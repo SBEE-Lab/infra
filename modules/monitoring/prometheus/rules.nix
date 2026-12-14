@@ -83,7 +83,7 @@ in
           rules =
             (map (host: {
               alert = "HostMetricsMissing";
-              expr = ''absent_over_time(host_memory_total_bytes{host="${host}"}[5m])'';
+              expr = ''absent_over_time(mem_total{host="${host}"}[5m])'';
               for = "5m";
               labels = {
                 inherit host;
@@ -93,7 +93,7 @@ in
               };
               annotations = hostAlertAnnotations // {
                 summary = "Host observation unavailable";
-                description = "${host}: host metrics have not arrived for 5 minutes. Service health is unknown, not confirmed down; inspect Vector and the collection path.";
+                description = "${host}: host metrics have not arrived for 5 minutes. Service health is unknown, not confirmed down; inspect telegraf and the collection path.";
               };
             }) monitoredHosts)
             ++ serviceRules
@@ -125,27 +125,27 @@ in
                 alert = "DiskSpaceLow";
                 expr = ''
                   (
-                    host_filesystem_free_bytes{mountpoint=~"/|/srv|/data"} /
-                    host_filesystem_total_bytes{mountpoint=~"/|/srv|/data"}
+                    disk_free{path=~"/|/srv|/data"} /
+                    disk_total{path=~"/|/srv|/data"}
                   ) < 0.10
                   and
-                  host_filesystem_free_bytes{mountpoint=~"/|/srv|/data"} < 107374182400
+                  disk_free{path=~"/|/srv|/data"} < 107374182400
                 '';
                 for = "30m";
                 labels = opsWarning;
                 annotations = hostAlertAnnotations // {
                   summary = "Filesystem needs capacity";
-                  description = "{{ $labels.host }}: {{ $labels.mountpoint }} has less than 10% and 100 GiB free; inspect growth and reclaim space.";
+                  description = "{{ $labels.host }}: {{ $labels.path }} has less than 10% and 100 GiB free; inspect growth and reclaim space.";
                 };
               }
               {
                 alert = "DiskSpaceCritical";
-                expr = ''host_filesystem_free_bytes{mountpoint=~"/|/srv|/data"} < 10737418240'';
+                expr = ''disk_free{path=~"/|/srv|/data"} < 10737418240'';
                 for = "5m";
                 labels = opsCritical;
                 annotations = hostAlertAnnotations // {
                   summary = "Filesystem nearly exhausted";
-                  description = "{{ $labels.host }}: {{ $labels.mountpoint }} has less than 10 GiB free; reclaim capacity before writes fail.";
+                  description = "{{ $labels.host }}: {{ $labels.path }} has less than 10 GiB free; reclaim capacity before writes fail.";
                 };
               }
 

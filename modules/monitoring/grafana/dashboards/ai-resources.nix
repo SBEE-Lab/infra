@@ -107,7 +107,7 @@ in
         {
           refId = "A";
           datasource = prometheus;
-          expr = ''(1 - avg(rate(host_cpu_seconds_total{host="psi", mode="idle"}[5m]))) * 100'';
+          expr = ''100 - cpu_usage_idle{host="psi", cpu="cpu-total"}'';
         }
       ];
     }
@@ -131,7 +131,7 @@ in
         {
           refId = "A";
           datasource = prometheus;
-          expr = ''100 * host_memory_available_bytes{host="psi"} / host_memory_total_bytes{host="psi"}'';
+          expr = ''100 * mem_available{host="psi"} / mem_total{host="psi"}'';
         }
       ];
     }

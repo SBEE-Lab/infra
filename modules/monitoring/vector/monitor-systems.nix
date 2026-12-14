@@ -157,6 +157,15 @@ in
         ];
       }
       {
+        job_name = "telegraf";
+        scrape_interval = "60s";
+        honor_labels = true;
+        static_configs = lib.mapAttrsToList (name: host: {
+          targets = [ "${host.wg-admin}:9273" ];
+          labels.host = name;
+        }) hosts;
+      }
+      {
         job_name = "blackbox_exporter";
         scrape_interval = "60s";
         static_configs = [
