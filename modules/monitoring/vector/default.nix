@@ -430,12 +430,9 @@ in
           };
         }
         // lib.optionalAttrs (!isSystemCollector) {
-          system_metrics_remote = {
-            type = "prometheus_remote_write";
-            inputs = [ "tag_metrics" ];
+          system_metrics_remote = monitoring.mkVectorRemoteWriteSink {
+            input = "tag_metrics";
             endpoint = "http://${systemCollector}:9090/api/v1/write";
-            batch.timeout_secs = 10;
-            healthcheck.enabled = false;
           };
         };
     };

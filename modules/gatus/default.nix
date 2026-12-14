@@ -134,13 +134,12 @@ in
       endpoints = [ "http://127.0.0.1:${toString port}/metrics" ];
       scrape_interval_secs = 60;
     };
-    sinks.gatus_metrics_remote = lib.mkIf (config.networking.hostName != "rho") {
-      type = "prometheus_remote_write";
-      inputs = [ "gatus_metrics" ];
-      endpoint = "http://${systemCollector}:9090/api/v1/write";
-      batch.timeout_secs = 10;
-      healthcheck.enabled = false;
-    };
+    sinks.gatus_metrics_remote = lib.mkIf (config.networking.hostName != "rho") (
+      lib.sbee.monitoring.mkVectorRemoteWriteSink {
+        input = "gatus_metrics";
+        endpoint = "http://${systemCollector}:9090/api/v1/write";
+      }
+    );
   };
 
   networking.firewall.interfaces.wg-admin.allowedTCPPorts = [ port ];

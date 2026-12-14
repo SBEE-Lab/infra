@@ -144,13 +144,12 @@ in
       };
 
       sinks = {
-        postgresql_metrics_remote = lib.mkIf (!isPrimary) {
-          type = "prometheus_remote_write";
-          inputs = [ "tag_postgresql_metrics" ];
-          endpoint = "http://${systemCollector}:9090/api/v1/write";
-          batch.timeout_secs = 10;
-          healthcheck.enabled = false;
-        };
+        postgresql_metrics_remote = lib.mkIf (!isPrimary) (
+          monitoring.mkVectorRemoteWriteSink {
+            input = "tag_postgresql_metrics";
+            endpoint = "http://${systemCollector}:9090/api/v1/write";
+          }
+        );
         postgresql_metrics_local = lib.mkIf isPrimary {
           type = "prometheus_exporter";
           inputs = [ "tag_postgresql_metrics" ];

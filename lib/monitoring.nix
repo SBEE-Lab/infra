@@ -7,6 +7,24 @@ let
   componentId =
     value: lib.replaceStrings [ "." "@" "-" "/" ":" " " ] [ "_" "_" "_" "_" "_" "_" ] value;
 
+  # Vector's minimum disk buffer size.
+  diskBuffer = {
+    type = "disk";
+    max_size = 268435488;
+    when_full = "block";
+  };
+
+  mkVectorRemoteWriteSink =
+    { input, endpoint }:
+    {
+      type = "prometheus_remote_write";
+      inputs = [ input ];
+      inherit endpoint;
+      batch.timeout_secs = 10;
+      healthcheck.enabled = false;
+      buffer = diskBuffer;
+    };
+
   mkVectorLokiSink =
     {
       input,
@@ -19,6 +37,7 @@ let
       inputs = [ input ];
       inherit endpoint labels;
       encoding.codec = "json";
+      buffer = diskBuffer;
     }
     // lib.optionalAttrs (batch != null) {
       inherit batch;
@@ -120,6 +139,7 @@ in
     hasOption
     componentId
     mkVectorLokiSink
+    mkVectorRemoteWriteSink
     mkVectorFieldFilters
     mkVectorRoutedLokiSinks
     mkVectorRoutedLokiPipeline
