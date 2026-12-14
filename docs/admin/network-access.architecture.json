@@ -3,7 +3,7 @@
   "diagram_type": "architecture",
   "meta": {
     "title": "네트워크와 접근 제어",
-    "subtitle": "public IP, wg-admin, Headscale tailnet, lab NAT 경계",
+    "subtitle": "public IP, wg-admin, eta SSH bastion, lab NAT 경계",
     "output": "docs/admin/network-access-architecture.html",
     "visual_preset": "blueprint",
     "quality_profile": "standard",
@@ -33,17 +33,17 @@
         "note": "wg-admin은 SSH, DB, 모니터링, upstream 프록시용 신뢰 네트워크입니다."
       },
       {
-        "id": "user-vpn",
-        "label": "사용자 VPN",
+        "id": "member",
+        "label": "멤버 접근",
         "focus": [
           "user",
-          "headscale",
-          "tailnet",
-          "psi-tail",
-          "rho-tail",
-          "tau-tail"
+          "eta-public",
+          "eta-wg",
+          "psi-wg",
+          "rho-wg",
+          "tau-wg"
         ],
-        "note": "Headscale은 제어 평면이며 실제 서비스 데이터는 tailnet으로 흐릅니다."
+        "note": "멤버의 웹 접근은 eta edge의 Authentik을, SSH는 eta:10022 ProxyJump를 거쳐 wg-admin upstream으로 들어갑니다."
       }
     ]
   },
@@ -71,8 +71,8 @@
     {
       "id": "user",
       "type": "external",
-      "label": "VPN 사용자",
-      "sublabel": "Tailscale client",
+      "label": "연구실 멤버",
+      "sublabel": "HTTPS · SSH ProxyJump",
       "pos": [
         40,
         560
@@ -96,16 +96,6 @@
       "pos": [
         245,
         90
-      ]
-    },
-    {
-      "id": "headscale",
-      "type": "security",
-      "label": "Headscale",
-      "sublabel": "hs.sjanglab.org",
-      "pos": [
-        245,
-        710
       ]
     },
     {
@@ -147,46 +137,6 @@
         720,
         450
       ]
-    },
-    {
-      "id": "tailnet",
-      "type": "messagebus",
-      "label": "Tailnet",
-      "sublabel": "100.64.0.0/10",
-      "pos": [
-        500,
-        560
-      ]
-    },
-    {
-      "id": "psi-tail",
-      "type": "backend",
-      "label": "psi tailnet peer",
-      "sublabel": "서비스별 방화벽",
-      "pos": [
-        940,
-        150
-      ]
-    },
-    {
-      "id": "rho-tail",
-      "type": "backend",
-      "label": "rho services",
-      "sublabel": "tag:monitoring",
-      "pos": [
-        940,
-        300
-      ]
-    },
-    {
-      "id": "tau-tail",
-      "type": "backend",
-      "label": "tau services",
-      "sublabel": "tag:apps",
-      "pos": [
-        940,
-        450
-      ]
     }
   ],
   "boundaries": [
@@ -213,9 +163,7 @@
       "label": "랩 내부 NAT",
       "wraps": [
         "rho-wg",
-        "tau-wg",
-        "rho-tail",
-        "tau-tail"
+        "tau-wg"
       ]
     }
   ],
@@ -231,7 +179,7 @@
       "id": "internet-psi",
       "from": "internet",
       "to": "psi-public",
-      "label": "VPN UDP만",
+      "label": "WireGuard·tinc UDP만",
       "variant": "dashed",
       "route": "orthogonal-h"
     },
@@ -272,104 +220,11 @@
       "variant": "security"
     },
     {
-      "id": "user-headscale",
+      "id": "user-eta",
       "from": "user",
-      "to": "headscale",
-      "label": "OIDC login",
+      "to": "eta-public",
+      "label": "443 Authentik · 10022 bastion",
       "variant": "security"
-    },
-    {
-      "id": "headscale-tailnet",
-      "from": "headscale",
-      "to": "tailnet",
-      "label": "DNS · ACL 제어",
-      "variant": "dashed"
-    },
-    {
-      "id": "tailnet-psi",
-      "from": "tailnet",
-      "to": "psi-tail",
-      "label": "peer · ACL",
-      "variant": "emphasis",
-      "route": "orthogonal-h",
-      "via": [
-        [
-          880,
-          590
-        ],
-        [
-          880,
-          180
-        ]
-      ],
-      "fromSide": "right",
-      "toSide": "left",
-      "labelAt": [
-        880,
-        240
-      ]
-    },
-    {
-      "id": "tailnet-rho",
-      "from": "tailnet",
-      "to": "rho-tail",
-      "label": "tag:monitoring",
-      "variant": "emphasis",
-      "route": "orthogonal-h",
-      "fromSide": "right",
-      "toSide": "left",
-      "via": [
-        [
-          880,
-          590
-        ],
-        [
-          880,
-          330
-        ]
-      ],
-      "labelAt": [
-        880,
-        365
-      ]
-    },
-    {
-      "id": "tailnet-tau",
-      "from": "tailnet",
-      "to": "tau-tail",
-      "label": "tag:apps",
-      "variant": "emphasis",
-      "route": "orthogonal-h",
-      "via": [
-        [
-          880,
-          590
-        ],
-        [
-          880,
-          480
-        ]
-      ],
-      "fromSide": "right",
-      "toSide": "left",
-      "labelAt": [
-        880,
-        520
-      ]
-    },
-    {
-      "id": "user-tailnet",
-      "from": "user",
-      "to": "tailnet",
-      "label": "VPN 데이터",
-      "variant": "emphasis",
-      "fromSide": "right",
-      "toSide": "left",
-      "route": "straight",
-      "labelAt": [
-        330,
-        600
-      ]
     }
   ],
   "cards": [
@@ -379,7 +234,7 @@
       "items": [
         "wg-admin 인터페이스는 신뢰 관리망",
         "rho/tau는 NAT 뒤에서 WireGuard로 연결",
-        "사용자 서비스는 Headscale ACL tag로 제한",
+        "사용자 웹 서비스는 eta edge의 Authentik 그룹 정책으로 제한",
         "psi 공인 IP가 있어도 공개 SSH는 없음; eta bastion 또는 콘솔 사용"
       ]
     }

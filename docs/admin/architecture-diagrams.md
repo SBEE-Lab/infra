@@ -5,19 +5,19 @@
 ## 1. 전체 서비스 지도
 
 - [인프라 서비스 아키텍처](infra-services-architecture.html)
-- 목적: eta/psi/rho/tau 역할, 인증 게이트, Tailnet, 데이터/백업, 운영 평면을 한 장으로 요약합니다.
+- 목적: eta/psi/rho/tau 역할, 인증 게이트, eta SSH bastion, 데이터/백업, 운영 평면을 한 장으로 요약합니다.
 - 적합한 질문: “전체 구조가 어떻게 생겼나?”, “주요 서버와 서비스는 어디에 있나?”
 
 ## 2. Ingress와 인증 게이트
 
 - [Ingress와 인증 게이트](ingress-auth-architecture.html)
-- 목적: Cloudflare DNS, eta nginx, Authentik, Forward Auth, OIDC 앱, Headscale ACL 흐름을 설명합니다.
+- 목적: Cloudflare DNS, eta nginx, Authentik, Forward Auth, OIDC 앱 흐름을 설명합니다.
 - 적합한 질문: “서비스 접속 시 인증은 어디서 일어나나?”, “Forward Auth와 OIDC 차이는 무엇인가?”
 
 ## 3. 네트워크와 접근 제어
 
 - [네트워크와 접근 제어](network-access-architecture.html)
-- 목적: public IP, `wg-admin`, Headscale tailnet, lab NAT, ACL tag 경계를 분리해 보여줍니다.
+- 목적: public IP, `wg-admin`, eta SSH bastion, lab NAT 경계를 분리해 보여줍니다.
 - 적합한 질문: “관리망과 사용자망은 어떻게 분리되나?”, “어떤 호스트가 외부에 노출되나?”
 
 ## 4. 데이터와 백업 아키텍처

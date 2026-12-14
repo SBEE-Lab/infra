@@ -6211,7 +6211,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="pulse-dot"></div>
         <h1>인프라 서비스 아키텍처</h1>
       </div>
-      <p class="subtitle">공개 엣지, 인증 게이트, Tailnet, 앱, 데이터, 관측 경로</p>
+      <p class="subtitle">공개 엣지, 인증 게이트, SSH bastion, 앱, 데이터, 관측 경로</p>
     </div>
 
 
@@ -6221,9 +6221,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / PLATE 04">
-      <svg viewBox="0 0 1355 950" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="blueprint" data-quality-profile="standard" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
+      <svg viewBox="0 0 1355 946" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="blueprint" data-quality-profile="standard" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
         <title id="archify-diagram-title">인프라 서비스 아키텍처</title>
-        <desc id="archify-diagram-description">공개 엣지, 인증 게이트, Tailnet, 앱, 데이터, 관측 경로</desc>
+        <desc id="archify-diagram-description">공개 엣지, 인증 게이트, SSH bastion, 앱, 데이터, 관측 경로</desc>
         <!-- Definitions -->
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
@@ -6291,12 +6291,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <path data-graph-role="automatic-crossover-underlay" d="M 530 310 L 530 370" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
           <path data-edge-from="eta-edge" data-edge-to="authentik" data-edge-label="forward auth" data-edge-key="2" data-edge-id="edge-to-authentik" data-composition-points="530,310;530,370" data-composition-crossover="halo" d="M 530 310 L 530 370" class="a-security" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         </g>
-        <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 530 440 L 530 500" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="authentik" data-edge-to="headscale" data-edge-label="OIDC" data-edge-key="3" data-edge-id="authentik-to-headscale" data-composition-points="530,440;530,500" data-composition-crossover="halo" d="M 530 440 L 530 500" class="a-security" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
-        </g>
-        <path data-edge-from="headscale" data-edge-to="tailnet" data-edge-label="ACL" data-edge-key="4" data-edge-id="headscale-to-tailnet" data-composition-points="605,535;647.5,535;647.5,531;690,531" d="M 605 535 L 645.5 535 Q 647.5 535 647.5 533 L 647.5 533 Q 647.5 531 649.5 531 L 690 531" class="a-security" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
-        <path data-edge-from="eta-edge" data-edge-to="wg-admin" data-edge-label="프록시" data-edge-key="5" data-edge-id="edge-to-wg" data-composition-points="605,275;647.5,275;647.5,401;690,401" d="M 605 275 L 639.5 275 Q 647.5 275 647.5 283 L 647.5 393 Q 647.5 401 655.5 401 L 690 401" class="a-security" data-animate="edge" style="--step:5" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="eta-edge" data-edge-to="wg-admin" data-edge-label="프록시" data-edge-key="3" data-edge-id="edge-to-wg" data-composition-points="605,275;647.5,275;647.5,401;690,401" d="M 605 275 L 639.5 275 Q 647.5 275 647.5 283 L 647.5 393 Q 647.5 401 655.5 401 L 690 401" class="a-security" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="users" data-edge-to="bastion" data-edge-label="SSH ProxyJump" data-edge-key="4" data-edge-id="users-to-bastion" data-composition-points="102,312;102,366;400,366;400,535;455,535" d="M 102 312 L 102 358 Q 102 366 110 366 L 392 366 Q 400 366 400 374 L 400 527 Q 400 535 408 535 L 455 535" class="a-security" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="bastion" data-edge-to="wg-admin" data-edge-label="SSH" data-edge-key="5" data-edge-id="bastion-to-wg" data-composition-points="605,535;647.5,535;647.5,401;690,401" d="M 605 535 L 639.5 535 Q 647.5 535 647.5 527 L 647.5 409 Q 647.5 401 655.5 401 L 690 401" class="a-security" data-animate="edge" style="--step:5" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         <path data-edge-from="wg-admin" data-edge-to="psi-ci" data-edge-label="Nixbot" data-edge-key="6" data-edge-id="wg-to-psi-ci" data-composition-points="832,401;860,401;860,149;930,149" d="M 832 401 L 852 401 Q 860 401 860 393 L 860 157 Q 860 149 868 149 L 930 149" class="a-security" data-animate="edge" style="--step:6" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         <g data-graph-role="automatic-crossover" style="--step:7">
           <path data-graph-role="automatic-crossover-underlay" d="M 832 401 L 930 401" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
@@ -6305,54 +6302,40 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <path data-edge-from="wg-admin" data-edge-to="rho-observe" data-edge-label="Grafana" data-edge-key="8" data-edge-id="wg-to-rho-observe" data-composition-points="832,401;881,401;881,531;930,531" d="M 832 401 L 873 401 Q 881 401 881 409 L 881 523 Q 881 531 889 531 L 930 531" class="a-security" data-animate="edge" style="--step:8" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         <path data-edge-from="wg-admin" data-edge-to="tau-apps" data-edge-label="앱 upstream" data-edge-key="9" data-edge-id="wg-to-tau-apps" data-composition-points="832,401;860,401;860,659;930,659" d="M 832 401 L 852 401 Q 860 401 860 409 L 860 651 Q 860 659 868 659 L 930 659" class="a-security" data-animate="edge" style="--step:9" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         <g data-graph-role="automatic-crossover" style="--step:10">
-          <path data-graph-role="automatic-crossover-underlay" d="M 832 531 L 930 531" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="tailnet" data-edge-to="rho-observe" data-edge-label="관측 UI" data-edge-key="10" data-edge-id="tailnet-to-rho-observe" data-composition-points="832,531;930,531" data-composition-crossover="halo" data-composition-independent="true" d="M 832 531 L 930 531" class="a-emphasis" data-animate="edge" style="--step:10" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        </g>
-        <path data-edge-from="tailnet" data-edge-to="tau-apps" data-edge-label="앱" data-edge-key="11" data-edge-id="tailnet-to-tau-apps" data-composition-points="832,531;881,531;881,659;930,659" d="M 832 531 L 873 531 Q 881 531 881 539 L 881 651 Q 881 659 889 659 L 930 659" class="a-emphasis" data-animate="edge" style="--step:11" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <g data-graph-role="automatic-crossover" style="--step:12">
           <path data-graph-role="automatic-crossover-underlay" d="M 1085 408 L 1135 408" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="rho-db" data-edge-to="tau-db" data-edge-label="WAL" data-edge-key="12" data-edge-id="rho-db-to-tau-db" data-composition-points="1085,408;1135,408" data-composition-crossover="halo" data-composition-independent="true" d="M 1085 408 L 1135 408" class="a-security" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+          <path data-edge-from="rho-db" data-edge-to="tau-db" data-edge-label="WAL" data-edge-key="10" data-edge-id="rho-db-to-tau-db" data-composition-points="1085,408;1135,408" data-composition-crossover="halo" data-composition-independent="true" d="M 1085 408 L 1135 408" class="a-security" data-animate="edge" style="--step:10" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         </g>
-        <g data-graph-role="automatic-crossover" style="--step:13">
+        <g data-graph-role="automatic-crossover" style="--step:11">
           <path data-graph-role="automatic-crossover-underlay" d="M 164 451 L 225 451" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="admin" data-edge-to="terraform" data-edge-label="apply" data-edge-key="13" data-edge-id="admin-to-terraform" data-composition-points="164,451;225,451" data-composition-crossover="halo" data-composition-independent="true" d="M 164 451 L 225 451" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-edge-from="admin" data-edge-to="terraform" data-edge-label="apply" data-edge-key="11" data-edge-id="admin-to-terraform" data-composition-points="164,451;225,451" data-composition-crossover="halo" data-composition-independent="true" d="M 164 451 L 225 451" class="a-dashed" data-animate="edge" style="--step:11" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
-        <path data-edge-from="admin" data-edge-to="sops" data-edge-label="secrets" data-edge-key="14" data-edge-id="admin-to-sops" data-composition-points="164,451;194.5,451;194.5,591;225,591" d="M 164 451 L 186.5 451 Q 194.5 451 194.5 459 L 194.5 583 Q 194.5 591 202.5 591 L 225 591" class="a-security" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
-        <path data-edge-from="terraform" data-edge-to="authentik" data-edge-label="그룹" data-edge-key="15" data-edge-id="terraform-to-authentik" data-composition-points="357,451;406,451;406,405;455,405" d="M 357 451 L 398 451 Q 406 451 406 443 L 406 413 Q 406 405 414 405 L 455 405" class="a-security" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
-        <path data-edge-from="terraform" data-edge-to="headscale" data-edge-label="ACL" data-edge-key="16" data-edge-id="terraform-to-headscale" data-composition-points="357,451;406,451;406,535;455,535" d="M 357 451 L 398 451 Q 406 451 406 459 L 406 527 Q 406 535 414 535 L 455 535" class="a-security" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
-        <path data-edge-from="sops" data-edge-to="eta-edge" data-edge-label="ACME secrets" data-edge-key="17" data-edge-id="sops-to-edge" data-composition-points="291,560;410.5,560;410.5,310;530,310" d="M 291 560 L 402.5 560 Q 410.5 560 410.5 552 L 410.5 318 Q 410.5 310 418.5 310 L 530 310" class="a-security" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
-        <g data-graph-role="automatic-crossover" style="--step:18">
+        <path data-edge-from="admin" data-edge-to="sops" data-edge-label="secrets" data-edge-key="12" data-edge-id="admin-to-sops" data-composition-points="164,451;194.5,451;194.5,591;225,591" d="M 164 451 L 186.5 451 Q 194.5 451 194.5 459 L 194.5 583 Q 194.5 591 202.5 591 L 225 591" class="a-security" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="terraform" data-edge-to="authentik" data-edge-label="그룹" data-edge-key="13" data-edge-id="terraform-to-authentik" data-composition-points="357,451;406,451;406,405;455,405" d="M 357 451 L 398 451 Q 406 451 406 443 L 406 413 Q 406 405 414 405 L 455 405" class="a-security" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="sops" data-edge-to="eta-edge" data-edge-label="ACME secrets" data-edge-key="14" data-edge-id="sops-to-edge" data-composition-points="291,560;410.5,560;410.5,310;530,310" d="M 291 560 L 402.5 560 Q 410.5 560 410.5 552 L 410.5 318 Q 410.5 310 418.5 310 L 530 310" class="a-security" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+        <g data-graph-role="automatic-crossover" style="--step:15">
           <path data-graph-role="automatic-crossover-underlay" d="M 1085 149 L 1102 149 Q 1110 149 1110 157 L 1110 259 Q 1110 267 1118 267 L 1135 267" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="psi-ci" data-edge-to="local-borg" data-edge-label="각 로컬 SSD·SQL" data-edge-key="18" data-edge-id="psi-borg" data-composition-points="1085,149;1110,149;1110,267;1135,267" data-composition-crossover="halo" data-composition-independent="true" d="M 1085 149 L 1102 149 Q 1110 149 1110 157 L 1110 259 Q 1110 267 1118 267 L 1135 267" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-edge-from="psi-ci" data-edge-to="local-borg" data-edge-label="각 로컬 SSD·SQL" data-edge-key="15" data-edge-id="psi-borg" data-composition-points="1085,149;1110,149;1110,267;1135,267" data-composition-crossover="halo" data-composition-independent="true" d="M 1085 149 L 1102 149 Q 1110 149 1110 157 L 1110 259 Q 1110 267 1118 267 L 1135 267" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:16">
+          <path data-graph-role="automatic-crossover-underlay" d="M 1007.5 367 L 1007.5 289 Q 1007.5 281 1015.5 281 L 1135 281" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="rho-db" data-edge-to="local-borg" data-edge-label="각 로컬 SSD·SQL" data-edge-key="16" data-edge-id="rho-borg" data-composition-points="1007.5,367;1007.5,281;1135,281" data-composition-crossover="halo" data-composition-independent="true" d="M 1007.5 367 L 1007.5 289 Q 1007.5 281 1015.5 281 L 1135 281" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:17">
+          <path data-graph-role="automatic-crossover-underlay" d="M 1207.5 370 L 1207.5 308" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="tau-db" data-edge-to="local-borg" data-edge-label="각 로컬 SSD·SQL" data-edge-key="17" data-edge-id="tau-borg" data-composition-points="1207.5,370;1207.5,308" data-composition-crossover="halo" data-composition-independent="true" d="M 1207.5 370 L 1207.5 308" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:18">
+          <path data-graph-role="automatic-crossover-underlay" d="M 635 824 L 730 824" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="eta-data" data-edge-to="eta-restic" data-edge-label="SQL · SQLite" data-edge-key="18" data-edge-id="eta-source" data-composition-points="635,824;730,824" data-composition-crossover="halo" data-composition-independent="true" d="M 635 824 L 730 824" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:19">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1007.5 367 L 1007.5 289 Q 1007.5 281 1015.5 281 L 1135 281" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="rho-db" data-edge-to="local-borg" data-edge-label="각 로컬 SSD·SQL" data-edge-key="19" data-edge-id="rho-borg" data-composition-points="1007.5,367;1007.5,281;1135,281" data-composition-crossover="halo" data-composition-independent="true" d="M 1007.5 367 L 1007.5 289 Q 1007.5 281 1015.5 281 L 1135 281" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:20">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1207.5 370 L 1207.5 308" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="tau-db" data-edge-to="local-borg" data-edge-label="각 로컬 SSD·SQL" data-edge-key="20" data-edge-id="tau-borg" data-composition-points="1207.5,370;1207.5,308" data-composition-crossover="halo" data-composition-independent="true" d="M 1207.5 370 L 1207.5 308" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:21">
-          <path data-graph-role="automatic-crossover-underlay" d="M 761 562 L 761 614 Q 761 622 769 622 L 1103 622 Q 1111 622 1111 630 L 1111 651 Q 1111 659 1119 659 L 1135 659" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="tailnet" data-edge-to="vaultwarden-proxy" data-edge-label="vault HTTPS" data-edge-key="21" data-edge-id="tailnet-vault" data-composition-points="761,562;761,622;1111,622;1111,659;1135,659" data-composition-crossover="halo" d="M 761 562 L 761 614 Q 761 622 769 622 L 1103 622 Q 1111 622 1111 630 L 1111 651 Q 1111 659 1119 659 L 1135 659" class="a-security" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:22">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1207.5 690 L 1207.5 882 Q 1207.5 890 1199.5 890 L 553 890 Q 545 890 545 882 L 545 858" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="vaultwarden-proxy" data-edge-to="eta-data" data-edge-label="wg upstream" data-edge-key="22" data-edge-id="vault-upstream" data-composition-points="1207.5,690;1207.5,890;545,890;545,858" data-composition-crossover="halo" data-composition-independent="true" d="M 1207.5 690 L 1207.5 882 Q 1207.5 890 1199.5 890 L 553 890 Q 545 890 545 882 L 545 858" class="a-security" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:23">
-          <path data-graph-role="automatic-crossover-underlay" d="M 635 831 L 730 831" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="eta-data" data-edge-to="eta-restic" data-edge-label="SQL · SQLite" data-edge-key="23" data-edge-id="eta-source" data-composition-points="635,831;730,831" data-composition-crossover="halo" data-composition-independent="true" d="M 635 831 L 730 831" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:24">
-          <path data-graph-role="automatic-crossover-underlay" d="M 900 824 L 1099 824 Q 1107 824 1107 816 L 1107 594 Q 1107 586 1115 586 L 1199.5 586 Q 1207.5 586 1207.5 578 L 1207.5 562" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="eta-restic" data-edge-to="eta-r2" data-edge-label="암호화 S3" data-edge-key="24" data-edge-id="eta-restic-r2" data-composition-points="900,824;1107,824;1107,586;1207.5,586;1207.5,562" data-composition-crossover="halo" d="M 900 824 L 1099 824 Q 1107 824 1107 816 L 1107 594 Q 1107 586 1115 586 L 1199.5 586 Q 1207.5 586 1207.5 578 L 1207.5 562" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 900 824 L 1103 824 Q 1111 824 1111 816 L 1111 539 Q 1111 531 1119 531 L 1135 531" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="eta-restic" data-edge-to="eta-r2" data-edge-label="암호화 S3" data-edge-key="19" data-edge-id="eta-restic-r2" data-composition-points="900,824;1111,824;1111,531;1135,531" data-composition-crossover="halo" d="M 900 824 L 1103 824 Q 1111 824 1111 816 L 1111 539 Q 1111 531 1119 531 L 1135 531" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-users" data-node-id="users" data-node-label="사용자" tabindex="0" role="button" aria-label="Focus 사용자, 브라우저 · VPN, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="브라우저 · VPN" data-node-tag="student/researcher" data-node-context="Architecture component">
-          <title>사용자 · 브라우저 · VPN · Architecture component · student/researcher</title>
+        <g id="node-users" data-node-id="users" data-node-label="사용자" tabindex="0" role="button" aria-label="Focus 사용자, 브라우저 · SSH, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="브라우저 · SSH" data-node-tag="student/researcher" data-node-context="Architecture component">
+          <title>사용자 · 브라우저 · SSH · Architecture component · student/researcher</title>
           <rect x="40" y="250" width="124" height="62" rx="8" class="c-mask"/>
           <rect x="40" y="250" width="124" height="62" rx="8" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(46 256) scale(0.6875)">
@@ -6360,14 +6343,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="102" y="279" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">사용자</text>
-        <text data-detail="context" x="102" y="295" class="t-muted" font-size="9" text-anchor="middle">브라우저 · VPN</text>
+        <text data-detail="context" x="102" y="295" class="t-muted" font-size="9" text-anchor="middle">브라우저 · SSH</text>
         <text data-detail="fine" x="102" y="304" class="t-external" font-size="7" text-anchor="middle">student/researcher</text>
         </g>
 
         <g id="node-admin" data-node-id="admin" data-node-label="관리자" tabindex="0" role="button" aria-label="Focus 관리자, Nix · SSH, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="Nix · SSH" data-node-tag="admin" data-node-context="Architecture component">
           <title>관리자 · Nix · SSH · Architecture component · admin</title>
           <rect x="40" y="420" width="124" height="62" rx="8" class="c-mask"/>
-          <rect x="40" y="420" width="124" height="62" rx="8" class="c-external" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <rect x="40" y="420" width="124" height="62" rx="8" class="c-external" data-animate="node" style="--step:11" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(46 426) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
@@ -6389,15 +6372,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="fine" x="291" y="304" class="t-cloud" font-size="7" text-anchor="middle">public</text>
         </g>
 
-        <g id="node-terraform" data-node-id="terraform" data-node-label="Terraform" tabindex="0" role="button" aria-label="Focus Terraform, Auth · ACL · DNS, 운영 관리 평면" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Auth · ACL · DNS" data-node-tag="state" data-node-context="운영 관리 평면">
-          <title>Terraform · Auth · ACL · DNS · 운영 관리 평면 · state</title>
+        <g id="node-terraform" data-node-id="terraform" data-node-label="Terraform" tabindex="0" role="button" aria-label="Focus Terraform, Auth · DNS, 운영 관리 평면" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Auth · DNS" data-node-tag="state" data-node-context="운영 관리 평면">
+          <title>Terraform · Auth · DNS · 운영 관리 평면 · state</title>
           <rect x="225" y="420" width="132" height="62" rx="8" class="c-mask"/>
           <rect x="225" y="420" width="132" height="62" rx="8" class="c-cloud" data-animate="node" style="--step:12" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(231 426) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="291" y="449" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Terraform</text>
-        <text data-detail="context" x="291" y="465" class="t-muted" font-size="9" text-anchor="middle">Auth · ACL · DNS</text>
+        <text data-detail="context" x="291" y="465" class="t-muted" font-size="9" text-anchor="middle">Auth · DNS</text>
         <text data-detail="fine" x="291" y="474" class="t-cloud" font-size="7" text-anchor="middle">state</text>
         </g>
 
@@ -6440,17 +6423,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="fine" x="530" y="432" class="t-security" font-size="7" text-anchor="middle">OIDC</text>
         </g>
 
-        <g id="node-headscale" data-node-id="headscale" data-node-label="Headscale" tabindex="0" role="button" aria-label="Focus Headscale, VPN · ACL, Vultr 공개 엣지 › 인증 게이트" aria-pressed="false" data-node-kind="security" data-node-sublabel="VPN · ACL" data-node-tag="100.64/10" data-node-context="Vultr 공개 엣지 › 인증 게이트">
-          <title>Headscale · VPN · ACL · Vultr 공개 엣지 › 인증 게이트 · 100.64/10</title>
+        <g id="node-bastion" data-node-id="bastion" data-node-label="SSH bastion" tabindex="0" role="button" aria-label="Focus SSH bastion, eta :10022 ProxyJump, Vultr 공개 엣지 › 인증 게이트" aria-pressed="false" data-node-kind="security" data-node-sublabel="eta :10022 ProxyJump" data-node-tag="공개 키" data-node-context="Vultr 공개 엣지 › 인증 게이트">
+          <title>SSH bastion · eta :10022 ProxyJump · Vultr 공개 엣지 › 인증 게이트 · 공개 키</title>
           <rect x="455" y="500" width="150" height="70" rx="8" class="c-mask"/>
-          <rect x="455" y="500" width="150" height="70" rx="8" class="c-security" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <rect x="455" y="500" width="150" height="70" rx="8" class="c-security" data-animate="node" style="--step:5" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(461 506) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="530" y="533" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Headscale</text>
-        <text data-detail="context" x="530" y="549" class="t-muted" font-size="9" text-anchor="middle">VPN · ACL</text>
-        <text data-detail="fine" x="530" y="562" class="t-security" font-size="7" text-anchor="middle">100.64/10</text>
+          <text data-node-label="" data-detail-anchor="" x="530" y="533" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">SSH bastion</text>
+        <text data-detail="context" x="530" y="549" class="t-muted" font-size="9" text-anchor="middle">eta :10022 ProxyJump</text>
+        <text data-detail="fine" x="530" y="562" class="t-security" font-size="7" text-anchor="middle">공개 키</text>
         </g>
 
         <g id="node-gatus" data-node-id="gatus" data-node-label="Gatus" tabindex="0" role="button" aria-label="Focus Gatus, 상태 점검, Vultr 공개 엣지" aria-pressed="false" data-node-kind="backend" data-node-sublabel="상태 점검" data-node-tag="eta" data-node-context="Vultr 공개 엣지">
@@ -6468,7 +6451,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <g id="node-wg-admin" data-node-id="wg-admin" data-node-label="wg-admin" tabindex="0" role="button" aria-label="Focus wg-admin, 10.100.0.0/24, 운영 관리 평면" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="10.100.0.0/24" data-node-tag="관리망" data-node-context="운영 관리 평면">
           <title>wg-admin · 10.100.0.0/24 · 운영 관리 평면 · 관리망</title>
           <rect x="690" y="370" width="142" height="62" rx="8" class="c-mask"/>
-          <rect x="690" y="370" width="142" height="62" rx="8" class="c-messagebus" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <rect x="690" y="370" width="142" height="62" rx="8" class="c-messagebus" data-animate="node" style="--step:4" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(696 376) scale(0.6875)">
             <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
             <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
@@ -6478,21 +6461,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <text data-node-label="" data-detail-anchor="" x="761" y="399" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">wg-admin</text>
         <text data-detail="context" x="761" y="415" class="t-muted" font-size="9" text-anchor="middle">10.100.0.0/24</text>
         <text data-detail="fine" x="761" y="424" class="t-messagebus" font-size="7" text-anchor="middle">관리망</text>
-        </g>
-
-        <g id="node-tailnet" data-node-id="tailnet" data-node-label="Tailnet" tabindex="0" role="button" aria-label="Focus Tailnet, Magic DNS · tags, Architecture component" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="Magic DNS · tags" data-node-tag="사용자망" data-node-context="Architecture component">
-          <title>Tailnet · Magic DNS · tags · Architecture component · 사용자망</title>
-          <rect x="690" y="500" width="142" height="62" rx="8" class="c-mask"/>
-          <rect x="690" y="500" width="142" height="62" rx="8" class="c-messagebus" data-animate="node" style="--step:5" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(696 506) scale(0.6875)">
-            <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
-            <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
-            <circle cx="10.5" cy="8" r="1" class="sigil-fill"/>
-            <circle cx="7" cy="11.5" r="1" class="sigil-fill"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="761" y="529" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Tailnet</text>
-        <text data-detail="context" x="761" y="545" class="t-muted" font-size="9" text-anchor="middle">Magic DNS · tags</text>
-        <text data-detail="fine" x="761" y="554" class="t-messagebus" font-size="7" text-anchor="middle">사용자망</text>
         </g>
 
         <g id="node-psi-ci" data-node-id="psi-ci" data-node-label="psi CI" tabindex="0" role="button" aria-label="Focus psi CI, Nixbot · niks3, 운영 관리 평면 › KREN 베어메탈" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Nixbot · niks3" data-node-tag="KREN" data-node-context="운영 관리 평면 › KREN 베어메탈">
@@ -6544,23 +6512,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="fine" x="1007.5" y="685" class="t-backend" font-size="7" text-anchor="middle">apps</text>
         </g>
 
-        <g id="node-vaultwarden-proxy" data-node-id="vaultwarden-proxy" data-node-label="Vaultwarden proxy" tabindex="0" role="button" aria-label="Focus Vaultwarden proxy, tau → eta, 랩 내부 NAT" aria-pressed="false" data-node-kind="security" data-node-sublabel="tau → eta" data-node-tag="tailnet" data-node-context="랩 내부 NAT">
-          <title>Vaultwarden proxy · tau → eta · 랩 내부 NAT · tailnet</title>
-          <rect x="1135" y="628" width="145" height="62" rx="8" class="c-mask"/>
-          <rect x="1135" y="628" width="145" height="62" rx="8" class="c-security" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(1141 634) scale(0.6875)">
-            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
-            <path d="m5.8 8 1.5 1.5 3-3"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="1207.5" y="657" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Vaultwarden proxy</text>
-        <text data-detail="context" x="1207.5" y="673" class="t-muted" font-size="9" text-anchor="middle">tau → eta</text>
-        <text data-detail="fine" x="1207.5" y="682" class="t-security" font-size="7" text-anchor="middle">tailnet</text>
-        </g>
-
         <g id="node-tau-db" data-node-id="tau-db" data-node-label="tau DB" tabindex="0" role="button" aria-label="Focus tau DB, PostgreSQL replica, 랩 내부 NAT" aria-pressed="false" data-node-kind="database" data-node-sublabel="PostgreSQL replica" data-node-tag="replica" data-node-context="랩 내부 NAT">
           <title>tau DB · PostgreSQL replica · 랩 내부 NAT · replica</title>
           <rect x="1135" y="370" width="145" height="62" rx="8" class="c-mask"/>
-          <rect x="1135" y="370" width="145" height="62" rx="8" class="c-database" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <rect x="1135" y="370" width="145" height="62" rx="8" class="c-database" data-animate="node" style="--step:11" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1141 376) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
@@ -6632,17 +6587,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <rect x="496.2" y="314" width="67.6" height="14" rx="3" class="c-mask"/>
           <text x="530" y="324" class="t-edge-security" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">forward auth</text>
         </g>
-        <g data-detail="context" data-edge-from="authentik" data-edge-to="headscale" data-edge-label="OIDC" data-edge-key="3" data-edge-id="authentik-to-headscale">
-          <rect x="515" y="444" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="530" y="454" class="t-edge-security" font-size="10" font-weight="500" text-anchor="middle">OIDC</text>
-        </g>
-        <g data-detail="context" data-edge-from="headscale" data-edge-to="tailnet" data-edge-label="ACL" data-edge-key="4" data-edge-id="headscale-to-tailnet">
-          <rect x="632.5" y="513" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="647.5" y="523" class="t-edge-security" font-size="10" font-weight="500" text-anchor="middle">ACL</text>
-        </g>
-        <g data-detail="context" data-edge-from="eta-edge" data-edge-to="wg-admin" data-edge-label="프록시" data-edge-key="5" data-edge-id="edge-to-wg">
+        <g data-detail="context" data-edge-from="eta-edge" data-edge-to="wg-admin" data-edge-label="프록시" data-edge-key="3" data-edge-id="edge-to-wg">
           <rect x="628.1" y="318" width="38.8" height="14" rx="3" class="c-mask"/>
           <text x="647.5" y="328" class="t-edge-security" font-size="10" font-weight="500" text-anchor="middle">프록시</text>
+        </g>
+        <g data-detail="context" data-edge-from="users" data-edge-to="bastion" data-edge-label="SSH ProxyJump" data-edge-key="4" data-edge-id="users-to-bastion">
+          <rect x="213.8" y="356" width="72.4" height="14" rx="3" class="c-mask"/>
+          <text x="250" y="366" class="t-edge-security" font-size="10" font-weight="500" textLength="68.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">SSH ProxyJump</text>
+        </g>
+        <g data-detail="context" data-edge-from="bastion" data-edge-to="wg-admin" data-edge-label="SSH" data-edge-key="5" data-edge-id="bastion-to-wg">
+          <rect x="632.5" y="448" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="647.5" y="458" class="t-edge-security" font-size="10" font-weight="500" text-anchor="middle">SSH</text>
         </g>
         <g data-detail="context" data-edge-from="wg-admin" data-edge-to="psi-ci" data-edge-label="Nixbot" data-edge-key="6" data-edge-id="wg-to-psi-ci">
           <rect x="840.6" y="255" width="38.8" height="14" rx="3" class="c-mask"/>
@@ -6660,63 +6615,43 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <rect x="828.6" y="580" width="62.8" height="14" rx="3" class="c-mask"/>
           <text x="860" y="590" class="t-edge-security" font-size="9" font-weight="500" text-anchor="middle">앱 upstream</text>
         </g>
-        <g data-detail="context" data-edge-from="tailnet" data-edge-to="rho-observe" data-edge-label="관측 UI" data-edge-key="10" data-edge-id="tailnet-to-rho-observe">
-          <rect x="859.2" y="511" width="43.6" height="14" rx="3" class="c-mask"/>
-          <text x="881" y="521" class="t-edge-emphasis" font-size="9.9" font-weight="500" text-anchor="middle">관측 UI</text>
-        </g>
-        <g data-detail="context" data-edge-from="tailnet" data-edge-to="tau-apps" data-edge-label="앱" data-edge-key="11" data-edge-id="tailnet-to-tau-apps">
-          <rect x="866" y="575" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="881" y="585" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">앱</text>
-        </g>
-        <g data-detail="context" data-edge-from="rho-db" data-edge-to="tau-db" data-edge-label="WAL" data-edge-key="12" data-edge-id="rho-db-to-tau-db">
+        <g data-detail="context" data-edge-from="rho-db" data-edge-to="tau-db" data-edge-label="WAL" data-edge-key="10" data-edge-id="rho-db-to-tau-db">
           <rect x="1095" y="388" width="30" height="14" rx="3" class="c-mask"/>
           <text x="1110" y="398" class="t-edge-security" font-size="10" font-weight="500" text-anchor="middle">WAL</text>
         </g>
-        <g data-detail="context" data-edge-from="admin" data-edge-to="terraform" data-edge-label="apply" data-edge-key="13" data-edge-id="admin-to-terraform">
+        <g data-detail="context" data-edge-from="admin" data-edge-to="terraform" data-edge-label="apply" data-edge-key="11" data-edge-id="admin-to-terraform">
           <rect x="177.5" y="431" width="34" height="14" rx="3" class="c-mask"/>
           <text x="194.5" y="441" class="t-edge-dashed" font-size="10" font-weight="500" text-anchor="middle">apply</text>
         </g>
-        <g data-detail="context" data-edge-from="admin" data-edge-to="sops" data-edge-label="secrets" data-edge-key="14" data-edge-id="admin-to-sops">
+        <g data-detail="context" data-edge-from="admin" data-edge-to="sops" data-edge-label="secrets" data-edge-key="12" data-edge-id="admin-to-sops">
           <rect x="172.7" y="501" width="43.6" height="14" rx="3" class="c-mask"/>
           <text x="194.5" y="511" class="t-edge-security" font-size="10" font-weight="500" textLength="39.6" lengthAdjust="spacingAndGlyphs" text-anchor="middle">secrets</text>
         </g>
-        <g data-detail="context" data-edge-from="terraform" data-edge-to="authentik" data-edge-label="그룹" data-edge-key="15" data-edge-id="terraform-to-authentik">
+        <g data-detail="context" data-edge-from="terraform" data-edge-to="authentik" data-edge-label="그룹" data-edge-key="13" data-edge-id="terraform-to-authentik">
           <rect x="391" y="408" width="30" height="14" rx="3" class="c-mask"/>
           <text x="406" y="418" class="t-edge-security" font-size="10" font-weight="500" text-anchor="middle">그룹</text>
         </g>
-        <g data-detail="context" data-edge-from="terraform" data-edge-to="headscale" data-edge-label="ACL" data-edge-key="16" data-edge-id="terraform-to-headscale">
-          <rect x="391" y="473" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="406" y="483" class="t-edge-security" font-size="10" font-weight="500" text-anchor="middle">ACL</text>
-        </g>
-        <g data-detail="context" data-edge-from="sops" data-edge-to="eta-edge" data-edge-label="ACME secrets" data-edge-key="17" data-edge-id="sops-to-edge">
+        <g data-detail="context" data-edge-from="sops" data-edge-to="eta-edge" data-edge-label="ACME secrets" data-edge-key="14" data-edge-id="sops-to-edge">
           <rect x="376.7" y="415" width="67.6" height="14" rx="3" class="c-mask"/>
           <text x="410.5" y="425" class="t-edge-security" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">ACME secrets</text>
         </g>
-        <g data-detail="context" data-edge-from="psi-ci" data-edge-to="local-borg" data-edge-label="각 로컬 SSD·SQL" data-edge-key="18" data-edge-id="psi-borg">
+        <g data-detail="context" data-edge-from="psi-ci" data-edge-to="local-borg" data-edge-label="각 로컬 SSD·SQL" data-edge-key="15" data-edge-id="psi-borg">
           <rect x="1053" y="188" width="82" height="14" rx="3" class="c-mask"/>
           <text x="1094" y="198" class="t-edge-dashed" font-size="8.9" font-weight="500" text-anchor="middle">각 로컬 SSD·SQL</text>
         </g>
-        <g data-detail="context" data-edge-from="rho-db" data-edge-to="local-borg" data-edge-label="각 로컬 SSD·SQL" data-edge-key="19" data-edge-id="rho-borg">
+        <g data-detail="context" data-edge-from="rho-db" data-edge-to="local-borg" data-edge-label="각 로컬 SSD·SQL" data-edge-key="16" data-edge-id="rho-borg">
           <rect x="1030.25" y="261" width="82" height="14" rx="3" class="c-mask"/>
           <text x="1071.25" y="271" class="t-edge-dashed" font-size="8.9" font-weight="500" text-anchor="middle">각 로컬 SSD·SQL</text>
         </g>
-        <g data-detail="context" data-edge-from="tau-db" data-edge-to="local-borg" data-edge-label="각 로컬 SSD·SQL" data-edge-key="20" data-edge-id="tau-borg">
+        <g data-detail="context" data-edge-from="tau-db" data-edge-to="local-borg" data-edge-label="각 로컬 SSD·SQL" data-edge-key="17" data-edge-id="tau-borg">
           <rect x="1166.5" y="350" width="82" height="14" rx="3" class="c-mask"/>
           <text x="1207.5" y="360" class="t-edge-dashed" font-size="8.9" font-weight="500" text-anchor="middle">각 로컬 SSD·SQL</text>
         </g>
-        <g data-detail="context" data-edge-from="tailnet" data-edge-to="vaultwarden-proxy" data-edge-label="vault HTTPS" data-edge-key="21" data-edge-id="tailnet-vault">
-          <rect x="895.6" y="569" width="62.8" height="14" rx="3" class="c-mask"/>
-          <text x="927" y="579" class="t-edge-security" font-size="10" font-weight="500" textLength="58.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">vault HTTPS</text>
+        <g data-detail="context" data-edge-from="eta-data" data-edge-to="eta-restic" data-edge-label="SQL · SQLite" data-edge-key="18" data-edge-id="eta-source">
+          <rect x="648.7" y="804" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="682.5" y="814" class="t-edge-dashed" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">SQL · SQLite</text>
         </g>
-        <g data-detail="context" data-edge-from="vaultwarden-proxy" data-edge-to="eta-data" data-edge-label="wg upstream" data-edge-key="22" data-edge-id="vault-upstream">
-          <rect x="844.85" y="870" width="62.8" height="14" rx="3" class="c-mask"/>
-          <text x="876.25" y="880" class="t-edge-security" font-size="10" font-weight="500" textLength="58.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">wg upstream</text>
-        </g>
-        <g data-detail="context" data-edge-from="eta-data" data-edge-to="eta-restic" data-edge-label="SQL · SQLite" data-edge-key="23" data-edge-id="eta-source">
-          <rect x="648.7" y="811" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="682.5" y="821" class="t-edge-dashed" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">SQL · SQLite</text>
-        </g>
-        <g data-detail="context" data-edge-from="eta-restic" data-edge-to="eta-r2" data-edge-label="암호화 S3" data-edge-key="24" data-edge-id="eta-restic-r2">
+        <g data-detail="context" data-edge-from="eta-restic" data-edge-to="eta-r2" data-edge-label="암호화 S3" data-edge-key="19" data-edge-id="eta-restic-r2">
           <rect x="1061.4" y="697" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
           <text x="1088" y="707" class="t-edge-dashed" font-size="9.6" font-weight="500" text-anchor="middle">암호화 S3</text>
         </g>
@@ -6749,30 +6684,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
         <!-- Legend -->
         <g data-legend="" data-legend-bridge="">
-          <text x="40" y="914" class="t-primary" font-size="12" font-weight="650">Legend</text>
-          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Backend" data-legend-x="40" data-legend-baseline="934" data-legend-width="87">
-            <rect x="40" y="925" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="62" y="934" class="t-muted" font-size="10" font-weight="500">Backend</text>
+          <text x="40" y="910" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Backend" data-legend-x="40" data-legend-baseline="930" data-legend-width="87">
+            <rect x="40" y="921" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="62" y="930" class="t-muted" font-size="10" font-weight="500">Backend</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Database" data-legend-x="149" data-legend-baseline="934" data-legend-width="93">
-            <rect x="149" y="925" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="171" y="934" class="t-muted" font-size="10" font-weight="500">Database</text>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Database" data-legend-x="149" data-legend-baseline="930" data-legend-width="93">
+            <rect x="149" y="921" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="171" y="930" class="t-muted" font-size="10" font-weight="500">Database</text>
           </g>
-          <g data-legend-semantic-kind="cloud" data-legend-kind="cloud" data-legend-label="Cloud" data-legend-x="264" data-legend-baseline="934" data-legend-width="74">
-            <rect x="264" y="925" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
-            <text x="286" y="934" class="t-muted" font-size="10" font-weight="500">Cloud</text>
+          <g data-legend-semantic-kind="cloud" data-legend-kind="cloud" data-legend-label="Cloud" data-legend-x="264" data-legend-baseline="930" data-legend-width="74">
+            <rect x="264" y="921" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
+            <text x="286" y="930" class="t-muted" font-size="10" font-weight="500">Cloud</text>
           </g>
-          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="Security" data-legend-x="360" data-legend-baseline="934" data-legend-width="93">
-            <rect x="360" y="925" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
-            <text x="382" y="934" class="t-muted" font-size="10" font-weight="500">Security</text>
+          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="Security" data-legend-x="360" data-legend-baseline="930" data-legend-width="93">
+            <rect x="360" y="921" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
+            <text x="382" y="930" class="t-muted" font-size="10" font-weight="500">Security</text>
           </g>
-          <g data-legend-semantic-kind="messagebus" data-legend-kind="messagebus" data-legend-label="Message bus" data-legend-x="475" data-legend-baseline="934" data-legend-width="112">
-            <rect x="475" y="925" width="16" height="10" rx="2.5" class="c-messagebus" stroke-width="1"/>
-            <text x="497" y="934" class="t-muted" font-size="10" font-weight="500">Message bus</text>
+          <g data-legend-semantic-kind="messagebus" data-legend-kind="messagebus" data-legend-label="Message bus" data-legend-x="475" data-legend-baseline="930" data-legend-width="112">
+            <rect x="475" y="921" width="16" height="10" rx="2.5" class="c-messagebus" stroke-width="1"/>
+            <text x="497" y="930" class="t-muted" font-size="10" font-weight="500">Message bus</text>
           </g>
-          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="External" data-legend-x="609" data-legend-baseline="934" data-legend-width="93">
-            <rect x="609" y="925" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
-            <text x="631" y="934" class="t-muted" font-size="10" font-weight="500">External</text>
+          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="External" data-legend-x="609" data-legend-baseline="930" data-legend-width="93">
+            <rect x="609" y="921" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="631" y="930" class="t-muted" font-size="10" font-weight="500">External</text>
           </g>
         </g>
       </svg>
@@ -6982,7 +6917,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <ul>
           <li>eta nginx가 공개 TLS와 reverse proxy를 담당</li>
           <li>Authentik은 앱 SSO와 Forward Auth 결정점</li>
-          <li>Headscale ACL은 Authentik 그룹 membership과 동기화</li>
+          <li>eta SSH bastion은 공개 키로만 접속하고 ssh-bastion-audit가 기록</li>
         </ul>
       </div>
 
@@ -6994,7 +6929,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <ul>
           <li>psi: Nixbot, niks3, BioDB</li>
           <li>rho: PostgreSQL primary, Grafana, Loki</li>
-          <li>tau: Nextcloud, PostgreSQL standby; Vaultwarden proxy</li>
+          <li>tau: Nextcloud, PostgreSQL standby</li>
+          <li>eta: Authentik, Vaultwarden, Gatus</li>
         </ul>
       </div>
 

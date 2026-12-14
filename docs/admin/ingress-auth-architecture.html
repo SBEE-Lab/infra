@@ -6211,7 +6211,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="pulse-dot"></div>
         <h1>Ingress와 인증 게이트</h1>
       </div>
-      <p class="subtitle">공개 Nextcloud·Grafana, tailnet 웹 앱, OIDC·Forward Auth</p>
+      <p class="subtitle">공개 eta edge의 Forward Auth와 앱 OIDC</p>
     </div>
 
 
@@ -6223,7 +6223,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
          data-preset-badge-editorial-plate="ARCHIFY / PLATE 04">
       <svg viewBox="0 0 1367 808" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="blueprint" data-quality-profile="standard" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
         <title id="archify-diagram-title">Ingress와 인증 게이트</title>
-        <desc id="archify-diagram-description">공개 Nextcloud·Grafana, tailnet 웹 앱, OIDC·Forward Auth</desc>
+        <desc id="archify-diagram-description">공개 eta edge의 Forward Auth와 앱 OIDC</desc>
         <!-- Definitions -->
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
@@ -6272,106 +6272,71 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 240 402.05 L 390 402.05" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="user" data-edge-to="tailnet" data-edge-label="VPN 데이터" data-edge-key="0" data-edge-id="user-tailnet" data-composition-points="240,402.05;390,402.05" data-composition-crossover="halo" data-composition-independent="true" d="M 240 402.05 L 390 402.05" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 900 394 L 1050 394" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="internal-nginx" data-edge-to="apps" data-edge-label="허용된 요청" data-edge-key="0" data-edge-id="nginx-apps" data-composition-points="900,394;1050,394" data-composition-crossover="halo" data-composition-independent="true" d="M 900 394 L 1050 394" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 570 394 L 720 394" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="tailnet" data-edge-to="internal-nginx" data-edge-label="내부 HTTPS" data-edge-key="1" data-edge-id="tailnet-nginx" data-composition-points="570,394;720,394" data-composition-crossover="halo" data-composition-independent="true" d="M 570 394 L 720 394" class="a-emphasis" data-animate="edge" style="--step:1" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 810 360 L 810 208" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="internal-nginx" data-edge-to="authentik-outpost" data-edge-label="auth_request" data-edge-key="1" data-edge-id="nginx-outpost" data-composition-points="810,360;810,208" data-composition-crossover="halo" data-composition-independent="true" d="M 810 360 L 810 208" class="a-security" data-animate="edge" style="--step:1" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 900 394 L 1050 394" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="internal-nginx" data-edge-to="apps" data-edge-label="허용된 요청" data-edge-key="2" data-edge-id="nginx-apps" data-composition-points="900,394;1050,394" data-composition-crossover="halo" data-composition-independent="true" d="M 900 394 L 1050 394" class="a-emphasis" data-animate="edge" style="--step:2" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 900 174 L 1050 174" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="authentik-outpost" data-edge-to="authentik" data-edge-label="세션 확인" data-edge-key="2" data-edge-id="outpost-auth" data-composition-points="900,174;1050,174" data-composition-crossover="halo" data-composition-independent="true" d="M 900 174 L 1050 174" class="a-security" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 810 360 L 810 208" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="internal-nginx" data-edge-to="authentik-outpost" data-edge-label="auth_request" data-edge-key="3" data-edge-id="nginx-outpost" data-composition-points="810,360;810,208" data-composition-crossover="halo" data-composition-independent="true" d="M 810 360 L 810 208" class="a-security" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 240 394 L 390 394" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="user" data-edge-to="eta-nginx" data-edge-label="공개 HTTPS" data-edge-key="3" data-edge-id="public-https" data-composition-points="240,394;390,394" data-composition-crossover="halo" data-composition-independent="true" d="M 240 394 L 390 394" class="a-emphasis" data-animate="edge" style="--step:3" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 900 181 L 1050 181" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="authentik-outpost" data-edge-to="authentik" data-edge-label="세션 확인" data-edge-key="4" data-edge-id="outpost-auth" data-composition-points="900,181;1050,181" data-composition-crossover="halo" data-composition-independent="true" d="M 900 181 L 1050 181" class="a-security" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 570 394 L 720 394" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="eta-nginx" data-edge-to="internal-nginx" data-edge-label="wg-admin TLS" data-edge-key="4" data-edge-id="edge-rho" data-composition-points="570,394;720,394" data-composition-crossover="halo" data-composition-independent="true" d="M 570 394 L 720 394" class="a-security" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 224 360 L 224 150 Q 224 142 232 142 L 390 142" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="user" data-edge-to="headscale" data-edge-label="VPN 등록" data-edge-key="5" data-edge-id="user-register" data-composition-points="224,360;224,142;390,142" data-composition-crossover="halo" data-composition-independent="true" d="M 224 360 L 224 150 Q 224 142 232 142 L 390 142" class="a-dashed" data-animate="edge" style="--step:5" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 570 124 L 1058 124 Q 1066 124 1066 132 L 1066 140" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="headscale" data-edge-to="authentik" data-edge-label="OIDC" data-edge-key="6" data-edge-id="headscale-oidc" data-composition-points="570,124;1066,124;1066,140" data-composition-crossover="halo" data-composition-independent="true" d="M 570 124 L 1058 124 Q 1066 124 1066 132 L 1066 140" class="a-security" data-animate="edge" style="--step:6" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 480 158 L 480 360" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="headscale" data-edge-to="tailnet" data-edge-label="ACL 제어" data-edge-key="7" data-edge-id="headscale-policy" data-composition-points="480,158;480,360" data-composition-crossover="halo" d="M 480 158 L 480 360" class="a-dashed" data-animate="edge" style="--step:7" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 150 428 L 150 620" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="user" data-edge-to="eta-nginx" data-edge-label="공개 HTTPS" data-edge-key="8" data-edge-id="public-nextcloud" data-composition-points="150,428;150,620" data-composition-crossover="halo" d="M 150 428 L 150 620" class="a-emphasis" data-animate="edge" style="--step:8" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        </g>
-        <path data-edge-from="eta-nginx" data-edge-to="internal-nginx" data-edge-label="Grafana TLS" data-edge-key="9" data-edge-id="public-grafana" data-composition-points="150,620;150,560;650,560;650,460;810,460;810,428" d="M 150 620 L 150 568 Q 150 560 158 560 L 642 560 Q 650 560 650 552 L 650 468 Q 650 460 658 460 L 802 460 Q 810 460 810 452 L 810 428" class="a-security" data-animate="edge" style="--step:9" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
-        <g data-graph-role="automatic-crossover" style="--step:10">
-          <path data-graph-role="automatic-crossover-underlay" d="M 240 654 L 390 654" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="eta-nginx" data-edge-to="oidc-apps" data-edge-label="Nextcloud만" data-edge-key="10" data-edge-id="edge-oidc-app" data-composition-points="240,654;390,654" data-composition-crossover="halo" data-composition-independent="true" d="M 240 654 L 390 654" class="a-emphasis" data-animate="edge" style="--step:10" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:11">
           <path data-graph-role="automatic-crossover-underlay" d="M 480 428 L 480 620" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="tailnet" data-edge-to="oidc-apps" data-edge-label="cloud · vault" data-edge-key="11" data-edge-id="private-oidc-apps" data-composition-points="480,428;480,620" data-composition-crossover="halo" d="M 480 428 L 480 620" class="a-emphasis" data-animate="edge" style="--step:11" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-edge-from="eta-nginx" data-edge-to="oidc-apps" data-edge-label="cloud · vault" data-edge-key="5" data-edge-id="edge-oidc-app" data-composition-points="480,428;480,620" data-composition-crossover="halo" d="M 480 428 L 480 620" class="a-emphasis" data-animate="edge" style="--step:5" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
-        <path data-edge-from="oidc-apps" data-edge-to="authentik" data-edge-label="앱별 OIDC" data-edge-key="12" data-edge-id="apps-oidc" data-composition-points="480,688;480,740;1300,740;1300,174;1230,174" d="M 480 688 L 480 732 Q 480 740 488 740 L 1292 740 Q 1300 740 1300 732 L 1300 182 Q 1300 174 1292 174 L 1230 174" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="oidc-apps" data-edge-to="authentik" data-edge-label="앱별 OIDC" data-edge-key="6" data-edge-id="apps-oidc" data-composition-points="480,688;480,740;1300,740;1300,174;1230,174" d="M 480 688 L 480 732 Q 480 740 488 740 L 1292 740 Q 1300 740 1300 732 L 1300 182 Q 1300 174 1292 174 L 1230 174" class="a-dashed" data-animate="edge" style="--step:6" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
 
         <!-- Components -->
-        <g id="node-user" data-node-id="user" data-node-label="사용자" tabindex="0" role="button" aria-label="Focus 사용자, 브라우저 · VPN, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="브라우저 · VPN" data-node-context="Architecture component">
-          <title>사용자 · 브라우저 · VPN · Architecture component</title>
+        <g id="node-user" data-node-id="user" data-node-label="사용자" tabindex="0" role="button" aria-label="Focus 사용자, 브라우저, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="브라우저" data-node-context="Architecture component">
+          <title>사용자 · 브라우저 · Architecture component</title>
           <rect x="60" y="360" width="180" height="68" rx="8" class="c-mask"/>
-          <rect x="60" y="360" width="180" height="68" rx="8" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <rect x="60" y="360" width="180" height="68" rx="8" class="c-external" data-animate="node" style="--step:3" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(66 366) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="150" y="392" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">사용자</text>
-        <text data-detail="context" x="150" y="408" class="t-muted" font-size="10.5" text-anchor="middle">브라우저 · VPN</text>
+        <text data-detail="context" x="150" y="408" class="t-muted" font-size="10.5" text-anchor="middle">브라우저</text>
         </g>
 
-        <g id="node-tailnet" data-node-id="tailnet" data-node-label="Tailnet" tabindex="0" role="button" aria-label="Focus Tailnet, ACL · Magic DNS, Architecture component" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="ACL · Magic DNS" data-node-context="Architecture component">
-          <title>Tailnet · ACL · Magic DNS · Architecture component</title>
-          <rect x="390" y="360" width="180" height="68" rx="8" class="c-mask"/>
-          <rect x="390" y="360" width="180" height="68" rx="8" class="c-messagebus" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(396 366) scale(0.6875)">
-            <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
-            <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
-            <circle cx="10.5" cy="8" r="1" class="sigil-fill"/>
-            <circle cx="7" cy="11.5" r="1" class="sigil-fill"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="480" y="392" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Tailnet</text>
-        <text data-detail="context" x="480" y="408" class="t-muted" font-size="10.5" text-anchor="middle">ACL · Magic DNS</text>
-        </g>
-
-        <g id="node-internal-nginx" data-node-id="internal-nginx" data-node-label="내부 nginx" tabindex="0" role="button" aria-label="Focus 내부 nginx, tau · rho, Architecture component" aria-pressed="false" data-node-kind="security" data-node-sublabel="tau · rho" data-node-context="Architecture component">
-          <title>내부 nginx · tau · rho · Architecture component</title>
+        <g id="node-internal-nginx" data-node-id="internal-nginx" data-node-label="rho nginx" tabindex="0" role="button" aria-label="Focus rho nginx, TLS · auth_request, Architecture component" aria-pressed="false" data-node-kind="security" data-node-sublabel="TLS · auth_request" data-node-context="Architecture component">
+          <title>rho nginx · TLS · auth_request · Architecture component</title>
           <rect x="720" y="360" width="180" height="68" rx="8" class="c-mask"/>
-          <rect x="720" y="360" width="180" height="68" rx="8" class="c-security" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <rect x="720" y="360" width="180" height="68" rx="8" class="c-security" data-animate="node" style="--step:0" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(726 366) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="810" y="392" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">내부 nginx</text>
-        <text data-detail="context" x="810" y="408" class="t-muted" font-size="10.5" text-anchor="middle">tau · rho</text>
+          <text data-node-label="" data-detail-anchor="" x="810" y="392" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">rho nginx</text>
+        <text data-detail="context" x="810" y="408" class="t-muted" font-size="10.5" text-anchor="middle">TLS · auth_request</text>
         </g>
 
-        <g id="node-apps" data-node-id="apps" data-node-label="Grafana" tabindex="0" role="button" aria-label="Focus Grafana, Forward Auth upstream, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Forward Auth upstream" data-node-context="Architecture component">
-          <title>Grafana · Forward Auth upstream · Architecture component</title>
+        <g id="node-apps" data-node-id="apps" data-node-label="모니터링 UI" tabindex="0" role="button" aria-label="Focus 모니터링 UI, Grafana · Prometheus · Alertmanager, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Grafana · Prometheus · Alertmanager" data-node-context="Architecture component">
+          <title>모니터링 UI · Grafana · Prometheus · Alertmanager · Architecture component</title>
           <rect x="1050" y="360" width="180" height="68" rx="8" class="c-mask"/>
-          <rect x="1050" y="360" width="180" height="68" rx="8" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <rect x="1050" y="360" width="180" height="68" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1056 366) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1140" y="392" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Grafana</text>
-        <text data-detail="context" x="1140" y="408" class="t-muted" font-size="10.5" text-anchor="middle">Forward Auth upstream</text>
+          <text data-node-label="" data-detail-anchor="" x="1140" y="392" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">모니터링 UI</text>
+        <text data-detail="context" x="1140" y="408" class="t-muted" font-size="8.1" text-anchor="middle">Grafana · Prometheus · Alertmanager</text>
         </g>
 
         <g id="node-authentik-outpost" data-node-id="authentik-outpost" data-node-label="Forward Auth" tabindex="0" role="button" aria-label="Focus Forward Auth, outpost · wg-admin :9000, Architecture component" aria-pressed="false" data-node-kind="security" data-node-sublabel="outpost · wg-admin :9000" data-node-context="Architecture component">
           <title>Forward Auth · outpost · wg-admin :9000 · Architecture component</title>
           <rect x="720" y="140" width="180" height="68" rx="8" class="c-mask"/>
-          <rect x="720" y="140" width="180" height="68" rx="8" class="c-security" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <rect x="720" y="140" width="180" height="68" rx="8" class="c-security" data-animate="node" style="--step:2" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(726 146) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
@@ -6383,7 +6348,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <g id="node-authentik" data-node-id="authentik" data-node-label="Authentik" tabindex="0" role="button" aria-label="Focus Authentik, SSO · 앱별 OIDC, Architecture component" aria-pressed="false" data-node-kind="security" data-node-sublabel="SSO · 앱별 OIDC" data-node-context="Architecture component">
           <title>Authentik · SSO · 앱별 OIDC · Architecture component</title>
           <rect x="1050" y="140" width="180" height="68" rx="8" class="c-mask"/>
-          <rect x="1050" y="140" width="180" height="68" rx="8" class="c-security" data-animate="node" style="--step:5" stroke-width="1.5"/>
+          <rect x="1050" y="140" width="180" height="68" rx="8" class="c-security" data-animate="node" style="--step:3" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(1056 146) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
@@ -6392,34 +6357,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text data-detail="context" x="1140" y="188" class="t-muted" font-size="10.5" text-anchor="middle">SSO · 앱별 OIDC</text>
         </g>
 
-        <g id="node-headscale" data-node-id="headscale" data-node-label="Headscale" tabindex="0" role="button" aria-label="Focus Headscale, 등록 · ACL 제어, Architecture component" aria-pressed="false" data-node-kind="security" data-node-sublabel="등록 · ACL 제어" data-node-context="Architecture component">
-          <title>Headscale · 등록 · ACL 제어 · Architecture component</title>
-          <rect x="390" y="90" width="180" height="68" rx="8" class="c-mask"/>
-          <rect x="390" y="90" width="180" height="68" rx="8" class="c-security" data-animate="node" style="--step:6" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(396 96) scale(0.6875)">
+        <g id="node-eta-nginx" data-node-id="eta-nginx" data-node-label="eta 공개 nginx" tabindex="0" role="button" aria-label="Focus eta 공개 nginx, 공개 edge proxy, Architecture component" aria-pressed="false" data-node-kind="security" data-node-sublabel="공개 edge proxy" data-node-context="Architecture component">
+          <title>eta 공개 nginx · 공개 edge proxy · Architecture component</title>
+          <rect x="390" y="360" width="180" height="68" rx="8" class="c-mask"/>
+          <rect x="390" y="360" width="180" height="68" rx="8" class="c-security" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(396 366) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="480" y="122" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Headscale</text>
-        <text data-detail="context" x="480" y="138" class="t-muted" font-size="10.5" text-anchor="middle">등록 · ACL 제어</text>
-        </g>
-
-        <g id="node-eta-nginx" data-node-id="eta-nginx" data-node-label="eta 공개 nginx" tabindex="0" role="button" aria-label="Focus eta 공개 nginx, Nextcloud · Grafana proxy, Architecture component" aria-pressed="false" data-node-kind="security" data-node-sublabel="Nextcloud · Grafana proxy" data-node-context="Architecture component">
-          <title>eta 공개 nginx · Nextcloud · Grafana proxy · Architecture component</title>
-          <rect x="60" y="620" width="180" height="68" rx="8" class="c-mask"/>
-          <rect x="60" y="620" width="180" height="68" rx="8" class="c-security" data-animate="node" style="--step:9" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(66 626) scale(0.6875)">
-            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
-            <path d="m5.8 8 1.5 1.5 3-3"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="150" y="652" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">eta 공개 nginx</text>
-        <text data-detail="context" x="150" y="668" class="t-muted" font-size="10.5" text-anchor="middle">Nextcloud · Grafana proxy</text>
+          <text data-node-label="" data-detail-anchor="" x="480" y="392" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">eta 공개 nginx</text>
+        <text data-detail="context" x="480" y="408" class="t-muted" font-size="10.5" text-anchor="middle">공개 edge proxy</text>
         </g>
 
         <g id="node-oidc-apps" data-node-id="oidc-apps" data-node-label="OIDC 앱" tabindex="0" role="button" aria-label="Focus OIDC 앱, Nextcloud · Vaultwarden, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Nextcloud · Vaultwarden" data-node-context="Architecture component">
           <title>OIDC 앱 · Nextcloud · Vaultwarden · Architecture component</title>
           <rect x="390" y="620" width="180" height="68" rx="8" class="c-mask"/>
-          <rect x="390" y="620" width="180" height="68" rx="8" class="c-backend" data-animate="node" style="--step:11" stroke-width="1.5"/>
+          <rect x="390" y="620" width="180" height="68" rx="8" class="c-backend" data-animate="node" style="--step:6" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(396 626) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -6428,55 +6381,31 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </g>
 
         <!-- Connection labels -->
-        <g data-detail="context" data-edge-from="user" data-edge-to="tailnet" data-edge-label="VPN 데이터" data-edge-key="0" data-edge-id="user-tailnet">
-          <rect x="286" y="382.05" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="315" y="392.05" class="t-edge-emphasis" font-size="9.4" font-weight="500" text-anchor="middle">VPN 데이터</text>
-        </g>
-        <g data-detail="context" data-edge-from="tailnet" data-edge-to="internal-nginx" data-edge-label="내부 HTTPS" data-edge-key="1" data-edge-id="tailnet-nginx">
-          <rect x="616" y="374" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="645" y="384" class="t-edge-emphasis" font-size="9.3" font-weight="500" text-anchor="middle">내부 HTTPS</text>
-        </g>
-        <g data-detail="context" data-edge-from="internal-nginx" data-edge-to="apps" data-edge-label="허용된 요청" data-edge-key="2" data-edge-id="nginx-apps">
+        <g data-detail="context" data-edge-from="internal-nginx" data-edge-to="apps" data-edge-label="허용된 요청" data-edge-key="0" data-edge-id="nginx-apps">
           <rect x="943.6" y="374" width="62.8" height="14" rx="3" class="c-mask"/>
           <text x="975" y="384" class="t-edge-emphasis" font-size="9.6" font-weight="500" text-anchor="middle">허용된 요청</text>
         </g>
-        <g data-detail="context" data-edge-from="internal-nginx" data-edge-to="authentik-outpost" data-edge-label="auth_request" data-edge-key="3" data-edge-id="nginx-outpost">
+        <g data-detail="context" data-edge-from="internal-nginx" data-edge-to="authentik-outpost" data-edge-label="auth_request" data-edge-key="1" data-edge-id="nginx-outpost">
           <rect x="776.2" y="340" width="67.6" height="14" rx="3" class="c-mask"/>
           <text x="810" y="350" class="t-edge-security" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">auth_request</text>
         </g>
-        <g data-detail="context" data-edge-from="authentik-outpost" data-edge-to="authentik" data-edge-label="세션 확인" data-edge-key="4" data-edge-id="outpost-auth">
-          <rect x="948.4" y="161" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
-          <text x="975" y="171" class="t-edge-security" font-size="9.8" font-weight="500" text-anchor="middle">세션 확인</text>
+        <g data-detail="context" data-edge-from="authentik-outpost" data-edge-to="authentik" data-edge-label="세션 확인" data-edge-key="2" data-edge-id="outpost-auth">
+          <rect x="948.4" y="154" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
+          <text x="975" y="164" class="t-edge-security" font-size="9.8" font-weight="500" text-anchor="middle">세션 확인</text>
         </g>
-        <g data-detail="context" data-edge-from="user" data-edge-to="headscale" data-edge-label="VPN 등록" data-edge-key="5" data-edge-id="user-register">
-          <rect x="282.8" y="122" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="307" y="132" class="t-edge-dashed" font-size="9.6" font-weight="500" text-anchor="middle">VPN 등록</text>
+        <g data-detail="context" data-edge-from="user" data-edge-to="eta-nginx" data-edge-label="공개 HTTPS" data-edge-key="3" data-edge-id="public-https">
+          <rect x="286" y="374" width="58" height="14" rx="3" class="c-mask"/>
+          <text x="315" y="384" class="t-edge-emphasis" font-size="9.3" font-weight="500" text-anchor="middle">공개 HTTPS</text>
         </g>
-        <g data-detail="context" data-edge-from="headscale" data-edge-to="authentik" data-edge-label="OIDC" data-edge-key="6" data-edge-id="headscale-oidc">
-          <rect x="1051" y="112" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="1066" y="122" class="t-edge-security" font-size="10" font-weight="500" text-anchor="middle">OIDC</text>
+        <g data-detail="context" data-edge-from="eta-nginx" data-edge-to="internal-nginx" data-edge-label="wg-admin TLS" data-edge-key="4" data-edge-id="edge-rho">
+          <rect x="611.2" y="374" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="645" y="384" class="t-edge-security" font-size="10" font-weight="500" textLength="63.599999999999994" lengthAdjust="spacingAndGlyphs" text-anchor="middle">wg-admin TLS</text>
         </g>
-        <g data-detail="context" data-edge-from="headscale" data-edge-to="tailnet" data-edge-label="ACL 제어" data-edge-key="7" data-edge-id="headscale-policy">
-          <rect x="455.8" y="249" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="480" y="259" class="t-edge-dashed" font-size="9.6" font-weight="500" text-anchor="middle">ACL 제어</text>
-        </g>
-        <g data-detail="context" data-edge-from="user" data-edge-to="eta-nginx" data-edge-label="공개 HTTPS" data-edge-key="8" data-edge-id="public-nextcloud">
-          <rect x="121" y="514" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="150" y="524" class="t-edge-emphasis" font-size="9.3" font-weight="500" text-anchor="middle">공개 HTTPS</text>
-        </g>
-        <g data-detail="context" data-edge-from="eta-nginx" data-edge-to="internal-nginx" data-edge-label="Grafana TLS" data-edge-key="9" data-edge-id="public-grafana">
-          <rect x="618.6" y="500" width="62.8" height="14" rx="3" class="c-mask"/>
-          <text x="650" y="510" class="t-edge-security" font-size="10" font-weight="500" textLength="58.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Grafana TLS</text>
-        </g>
-        <g data-detail="context" data-edge-from="eta-nginx" data-edge-to="oidc-apps" data-edge-label="Nextcloud만" data-edge-key="10" data-edge-id="edge-oidc-app">
-          <rect x="283.6" y="634" width="62.8" height="14" rx="3" class="c-mask"/>
-          <text x="315" y="644" class="t-edge-emphasis" font-size="9" font-weight="500" text-anchor="middle">Nextcloud만</text>
-        </g>
-        <g data-detail="context" data-edge-from="tailnet" data-edge-to="oidc-apps" data-edge-label="cloud · vault" data-edge-key="11" data-edge-id="private-oidc-apps">
+        <g data-detail="context" data-edge-from="eta-nginx" data-edge-to="oidc-apps" data-edge-label="cloud · vault" data-edge-key="5" data-edge-id="edge-oidc-app">
           <rect x="443.8" y="514" width="72.4" height="14" rx="3" class="c-mask"/>
           <text x="480" y="524" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="68.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">cloud · vault</text>
         </g>
-        <g data-detail="context" data-edge-from="oidc-apps" data-edge-to="authentik" data-edge-label="앱별 OIDC" data-edge-key="12" data-edge-id="apps-oidc">
+        <g data-detail="context" data-edge-from="oidc-apps" data-edge-to="authentik" data-edge-label="앱별 OIDC" data-edge-key="6" data-edge-id="apps-oidc">
           <rect x="1273.4" y="540" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
           <text x="1300" y="550" class="t-edge-dashed" font-size="9.4" font-weight="500" text-anchor="middle">앱별 OIDC</text>
         </g>
@@ -6495,13 +6424,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <rect x="149" y="783" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
             <text x="171" y="792" class="t-muted" font-size="10" font-weight="500">Security</text>
           </g>
-          <g data-legend-semantic-kind="messagebus" data-legend-kind="messagebus" data-legend-label="Message bus" data-legend-x="264" data-legend-baseline="792" data-legend-width="112">
-            <rect x="264" y="783" width="16" height="10" rx="2.5" class="c-messagebus" stroke-width="1"/>
-            <text x="286" y="792" class="t-muted" font-size="10" font-weight="500">Message bus</text>
-          </g>
-          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="External" data-legend-x="398" data-legend-baseline="792" data-legend-width="93">
-            <rect x="398" y="783" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
-            <text x="420" y="792" class="t-muted" font-size="10" font-weight="500">External</text>
+          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="External" data-legend-x="264" data-legend-baseline="792" data-legend-width="93">
+            <rect x="264" y="783" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="286" y="792" class="t-muted" font-size="10" font-weight="500">External</text>
           </g>
         </g>
       </svg>
@@ -6709,8 +6634,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>인증과 네트워크</h3>
         </div>
         <ul>
-          <li>OIDC 로그인과 네트워크 허가는 별도 조건</li>
-          <li>Vaultwarden runtime은 eta, tailnet proxy는 tau</li>
+          <li>모든 사용자 웹 경로는 공개 eta edge를 거침</li>
+          <li>Vaultwarden runtime과 edge는 모두 eta</li>
         </ul>
       </div>
 
@@ -6720,8 +6645,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>공개 예외</h3>
         </div>
         <ul>
-          <li>Nextcloud·Grafana는 공개와 tailnet에서 같은 URL 사용</li>
-          <li>Grafana 공개 경로는 인가 필수; Prometheus·Alertmanager는 내부</li>
+          <li>Grafana·Prometheus·Alertmanager 공개 경로는 rho에서 Authentik 인가 필수</li>
           <li>Nixbot은 별도 GitHub OAuth</li>
         </ul>
       </div>

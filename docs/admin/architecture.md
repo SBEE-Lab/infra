@@ -7,14 +7,14 @@
 - **NixOS** + **Flakes** + **flake-parts** — 선언적 시스템 구성
 - **sops-nix** (age 암호화) — 시크릿 관리
 - **disko** — 선언적 디스크 관리
-- **Terraform/Terragrunt** — 외부 리소스 관리 (Cloudflare, GitHub, healthchecks.io, Authentik, Headscale)
+- **Terraform/Terragrunt** — 외부 리소스 관리 (Cloudflare, GitHub, healthchecks.io, Authentik)
 - **invoke** (`tasks.py`) — 관리 작업 자동화
 
 ## 호스트별 서비스 배치
 
 ```mermaid
 graph LR
-  eta["<b>eta</b><br/>게이트웨이 · 인증<br/>nginx · Authentik · Headscale · gitea-mq"]
+  eta["<b>eta</b><br/>게이트웨이 · 인증<br/>nginx · Authentik · SSH bastion · gitea-mq"]
   psi["<b>psi</b><br/>GPU · CI/CD<br/>Nixbot · Harmonia · BioDB · 로컬 Borg"]
   rho["<b>rho</b><br/>DB · 모니터링<br/>PostgreSQL primary · Grafana · Loki · 로컬 Borg"]
   tau["<b>tau</b><br/>앱 · 로컬 DB<br/>Nextcloud · 로컬 Borg"]
@@ -27,10 +27,10 @@ graph LR
 
 | 호스트 | 위치 | 주요 서비스 |
 |--------|------|------------|
-| **eta** | Vultr VPS | nginx 리버스 프록시, Authentik SSO, Headscale VPN, gitea-mq, Vaultwarden, Gatus, Upterm relay, ACME 인증서 |
+| **eta** | Vultr VPS | nginx 리버스 프록시, Authentik SSO, SSH bastion, gitea-mq, Vaultwarden, Gatus, Upterm relay, ACME 인증서 |
 | **psi** | KREN 베어메탈 | Nixbot+PostgreSQL+nginx/TLS, Harmonia 캐시, Apptainer, db-sync, 로컬 Borg; workspace 16TB RAID0, data 30TB usable RAID1 |
 | **rho** | 랩 내부 베어메탈 | PostgreSQL primary, Grafana, Prometheus, Loki, Vector, 로컬 Borg; `/srv` 2TB usable RAID1 |
-| **tau** | 랩 내부 베어메탈 | Nextcloud, Collabora, Vaultwarden tailnet proxy, Nextcloud용 로컬 PostgreSQL, 로컬 Borg; `/srv` 2TB usable RAID1 |
+| **tau** | 랩 내부 베어메탈 | Nextcloud, Collabora, Nextcloud용 로컬 PostgreSQL, 로컬 Borg; `/srv` 2TB usable RAID1 |
 
 각 bare-metal 호스트의 Borg는 해당 시스템 SSD와 SQL 덤프를 같은 호스트의 HDD에 저장합니다. 홈·workspace·HDD data·live PGDATA는 제외되며 RAID1이 독립적인 백업을 대신하지 않습니다. eta는 R2 Restic으로 DB·Vaultwarden을 보호합니다. 상세 범위는 [백업](backup.md)을 따릅니다.
 
@@ -40,15 +40,16 @@ graph LR
 
 ```mermaid
 flowchart LR
-  user["사용자"] --> vpn["Tailscale VPN · ACL"]
-  vpn --> nginx["내부 nginx"]
-  nginx --> auth["Authentik Forward Auth<br/>Grafana 등"]
-  auth --> svc["허용된 upstream"]
-  user --> oidc["앱의 OIDC 로그인<br/>Nextcloud · Vaultwarden"]
+  user["사용자"] --> edge["eta 공개 edge nginx"]
+  edge --> auth["Authentik Forward Auth<br/>Grafana · Gatus"]
+  auth --> svc["허용된 upstream<br/>wg-admin 경유"]
+  edge --> oidc["앱의 OIDC 로그인<br/>Nextcloud · Vaultwarden"]
   oidc -. "인증" .-> authentik["Authentik"]
+  user -- "SSH :10022" --> bastion["eta bastion"]
+  bastion -- "ProxyJump" --> hosts["psi · rho · tau<br/>wg-admin"]
 ```
 
-Terraform은 같은 사용자 inventory에서 Authentik 그룹과 Headscale ACL을 구성합니다. Headscale은 VPN 제어 평면이며 사용자 트래픽을 eta로 중계하는 프록시가 아닙니다. Nextcloud는 공개 edge 또는 tailnet으로 접속하고 앱 OIDC로 로그인합니다. 다른 서비스는 네트워크 제한과 서비스별 인증을 함께 적용합니다. 상세는 [인증](authentication.md)과 [네트워크 — ACL](network.md#acl-groups)을 참조하세요.
+사용자의 웹 접속은 모두 eta의 공개 edge를 거칩니다. Grafana와 Gatus는 Authentik Forward Auth로, Nextcloud와 Vaultwarden은 앱 OIDC로 로그인합니다. eta는 upstream으로 wg-admin을 사용합니다. 서버 SSH는 eta bastion(`jump.sjanglab.org:10022`)을 ProxyJump로 거쳐 대상 호스트의 wg-admin 주소로 접속합니다. 상세는 [인증](authentication.md)과 [SSH 접속](../dev/ssh-access.md)을 참조하세요.
 
 ## 리포지토리 구조
 
@@ -62,6 +63,6 @@ modules/               # 서비스 모듈
 ├── users/             # 사용자 관리
 ├── <service>/         # 서비스별 모듈 + secrets.yaml
 └── ...
-terraform/             # Cloudflare, GitHub, Authentik, Headscale, healthchecks.io 리소스
+terraform/             # Cloudflare, GitHub, Authentik, healthchecks.io 리소스
 tasks.py               # invoke 관리 명령어
 ```

@@ -10,13 +10,12 @@
 
 | 인터페이스 | 용도 | 열린 포트 |
 |-----------|------|----------|
-| eta eth0 (퍼블릭) | public edge | TCP 80, 443, 10022, 2323; UDP 51820 |
-| psi eth0 (퍼블릭) | WireGuard/Tailscale transport | UDP 51820, 41641; public TCP 없음 |
-| rho/tau eth0 (랩 내부 NAT) | LAN 및 VPN transport | tau TCP 80, 443; UDP 51820, 41641 |
+| eta eth0 (퍼블릭) | public edge | TCP 80, 443, 10022, 2323, 50051; UDP 51820 |
+| psi eth0 (퍼블릭) | WireGuard transport | UDP 51820; public TCP 없음 |
+| rho/tau eth0 (랩 내부 NAT) | LAN 및 WireGuard transport | tau TCP 80, 443; UDP 51820 |
 | wg-admin (WireGuard) | 신뢰된 호스트 간 관리·서비스 트래픽 | 모든 포트 |
-| tailscale0 (Headscale) | 사용자 서비스 | 서비스별 (주로 80, 443) |
 
-기본 정책은 **deny all**입니다. 단, `wg-admin`은 `networking.firewall.trustedInterfaces`에 등록되어 호스트 방화벽이 모든 트래픽을 허용합니다. wg-admin 서비스는 listen address와 WireGuard peer 관리로 노출 범위를 제한합니다. 퍼블릭·Headscale 인터페이스는 각 서비스 모듈이 필요한 포트만 개방합니다.
+기본 정책은 **deny all**입니다. 단, `wg-admin`은 `networking.firewall.trustedInterfaces`에 등록되어 호스트 방화벽이 모든 트래픽을 허용합니다. wg-admin 서비스는 listen address와 WireGuard peer 관리로 노출 범위를 제한합니다. 퍼블릭 인터페이스는 각 서비스 모듈이 필요한 포트만 개방합니다.
 
 ### Bastion 아키텍처
 
@@ -51,14 +50,9 @@ flowchart TD
 
 재차 차단되는 IP는 전체 jail 이력을 기준으로 차단 시간이 지수 증가하며 최대 7일까지 늘어납니다. 단순 TCP 연결 종료를 공격으로 간주하는 aggressive jail은 사용하지 않습니다.
 
-### WireGuard VPN 분리
+### wg-admin과 사용자 접근
 
-| 네트워크 | 대역 | 용도 |
-|---------|------|------|
-| wg-admin | `10.100.0.0/24` | 인프라 관리 (SSH, DB, 내부 서비스) |
-| Headscale | `100.64.0.0/10` | 사용자 서비스 접근 (웹 서비스) |
-
-두 네트워크는 독립적입니다. wg-admin peer key는 인프라 호스트와 승인된 관리자 기기에만 배포합니다. 일반 사용자는 wg-admin peer가 되지 않으며, SSH가 허용된 사용자는 eta bastion을 통해 대상 호스트의 wg-admin 주소로 접속합니다.
+wg-admin(`10.100.0.0/24`)은 인프라 관리(SSH, DB, 내부 서비스)용 유일한 사설망입니다. wg-admin peer key는 인프라 호스트와 승인된 관리자 기기에만 배포합니다. 일반 사용자는 wg-admin peer가 되지 않습니다. 웹 서비스는 eta 공개 edge로, SSH는 eta bastion을 거쳐 대상 호스트의 wg-admin 주소로 접속합니다.
 
 ## 계정 및 권한 정책
 
@@ -170,8 +164,7 @@ inv update-sops-files
 | 도메인 | 발급 호스트 | 사용 호스트 |
 |--------|-----------|-----------|
 | `auth.sjanglab.org` | eta | eta |
-| `vault.sjanglab.org` | eta | eta (public edge), tau (동기화) |
-| `hs.sjanglab.org` | eta | eta |
+| `vault.sjanglab.org` | eta | eta |
 | `cloud.sjanglab.org` | eta | tau (동기화) |
 | `logging.sjanglab.org` | eta | eta (public edge), rho (동기화, 인증·Grafana) |
 | `status.sjanglab.org` | eta | eta |
@@ -184,7 +177,7 @@ inv update-sops-files
 
 ### ACME 갱신 실패 대응
 
-공개 vhost는 nginx의 `enableACME = true`로 HTTP-01을 처리합니다. 기존 공개 DNS와 80번 포트를 사용하며, 애플리케이션의 인증·경로 제한은 그대로 유지합니다. 비공개 certificate-only 항목은 DNS-01 전파 확인에만 `8.8.8.8:53`을 사용합니다. 시스템 resolver와 Headscale split DNS는 변경하지 않으며, 전파 확인과 대기 시간은 lego 기본 정책을 유지합니다.
+공개 vhost는 nginx의 `enableACME = true`로 HTTP-01을 처리합니다. 기존 공개 DNS와 80번 포트를 사용하며, 애플리케이션의 인증·경로 제한은 그대로 유지합니다. 비공개 certificate-only 항목은 DNS-01 전파 확인에만 `8.8.8.8:53`을 사용합니다. 시스템 resolver는 변경하지 않으며, 전파 확인과 대기 시간은 lego 기본 정책을 유지합니다.
 
 `modules/acme/secrets.yaml`의 `cloudflare-credentials`는 ACME 전용입니다. `CLOUDFLARE_DNS_API_TOKEN`과 `CLOUDFLARE_ZONE_API_TOKEN`에 같은 토큰을 사용하며, 필요한 권한은 `sjanglab.org`의 DNS Edit와 Zone Read입니다. Terraform DNS, Worker/D1, R2 자격증명과 별도로 관리합니다.
 

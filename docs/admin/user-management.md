@@ -5,13 +5,11 @@
 | 시스템 | 관리 대상 | 용도 |
 |--------|----------|------|
 | **NixOS** (`modules/users/`) | SSH 계정, 로컬 사용자 | 서버 접속, 파일시스템, Docker |
-| **Authentik** (`auth.sjanglab.org`) | SSO 계정, 그룹 | 웹 서비스 인증, Headscale ACL |
+| **Authentik** (`auth.sjanglab.org`) | SSO 계정, 그룹 | 웹 서비스 인증 |
 
 사람 계정은 Terraform에 두지 않습니다. Terraform은 그룹·앱 접근 binding 같은 구조만 관리합니다.
 
 역할 그룹의 멤버는 Slack user group이 정하고, `sjanglab-admins`와 `sjanglab-office`는 Authentik UI에서 관리합니다.
-
-Headscale ACL은 사용자별 membership 없이 관리자 목록과 `autogroup:member`로 구성합니다.
 
 ______________________________________________________________________
 
@@ -125,19 +123,19 @@ inv expired-accounts-json
 
 ______________________________________________________________________
 
-## Part 2: Authentik 사용자 관리 (SSO/ACL)
+## Part 2: Authentik 사용자 관리 (SSO)
 
-Authentik은 웹 서비스(Nextcloud, Vaultwarden)의 SSO 인증과 Headscale VPN 접근 제어를 담당합니다. Headscale 사람 계정은 Terraform에서 사전 생성하지 않고, Authentik 그룹 인가를 통과한 사용자의 첫 VPN 로그인 때 OIDC identity로 생성됩니다.
+Authentik은 웹 서비스(Nextcloud, Vaultwarden 등)의 SSO 인증과 앱별 접근 제어를 담당합니다. 서버 SSH는 Authentik이 아니라 Part 1의 NixOS 계정과 공개키로 인증합니다.
 
 ### 그룹 구조
 
-| Authentik 그룹 | Headscale ACL 접근 | 서비스 |
-|----------------|-------------------|--------|
-| `sjanglab-admins` | `tag:ai` + `tag:apps` + `tag:monitoring` | 전체 |
-| `sjanglab-researchers` | `tag:apps` (member) | Nextcloud, Vaultwarden |
-| `sjanglab-students` | `tag:apps` (member) | Nextcloud, Vaultwarden |
+| Authentik 그룹 | 서비스 |
+|----------------|--------|
+| `sjanglab-admins` | 전체 |
+| `sjanglab-researchers` | Nextcloud, Vaultwarden |
+| `sjanglab-students` | Nextcloud, Vaultwarden |
 
-> Nextcloud는 public edge에서도 접근 가능하지만 OIDC 인증이 필요합니다. Vaultwarden은 tau의 tailnet proxy를 사용하므로 Headscale VPN과 Authentik 계정이 모두 필요합니다.
+> Nextcloud와 Vaultwarden은 eta 공개 edge로 접속하며 Authentik OIDC 로그인이 필요합니다.
 
 ### 사용자 추가
 
@@ -154,10 +152,6 @@ Paperless 업무 담당자는 Authentik UI에서 `sjanglab-office`에 넣습니�
 ### 역할 변경
 
 Slack user group을 옮기면 됩니다. 동기화는 새 그룹을 먼저 넣고 이전 그룹을 빼므로, 옮기는 동안 접근이 끊기지 않습니다.
-
-### ACL 정책 반영
-
-Headscale ACL에는 사용자별 membership이 없습니다. Headscale OIDC `allowed_groups`가 Authentik 그룹으로 VPN 로그인을 인가합니다. `terraform/headscale`은 관리자 목록이 바뀔 때만 apply합니다.
 
 ### 사용자 비활성화
 
@@ -178,7 +172,7 @@ ______________________________________________________________________
 flowchart LR
   A["users/&lt;role&gt;.nix에<br/>사용자 추가"] --> B["inv deploy"]
   B --> C["Authentik<br/>사용자 생성 · 그룹 배정"]
-  C --> D["VPN 설정 안내 발송"]
+  C --> D["첫 로그인·SSH 접속 안내 발송"]
 ```
 
 | 단계 | 시스템 | 작업 |
@@ -186,7 +180,7 @@ flowchart LR
 | 1 | NixOS | `modules/users/<role>.nix`에 사용자 추가 |
 | 2 | NixOS | `inv deploy --hosts <hosts>` |
 | 3 | Authentik | 사용자 생성, 그룹 배정 |
-| 4 | — | 사용자에게 VPN 설정 안내 발송 |
+| 4 | — | 사용자에게 [첫 로그인](../guide/first-login.md)과 [SSH 접속](../dev/ssh-access.md) 안내 발송 |
 
 ## 오프보딩 워크플로우
 
@@ -214,7 +208,7 @@ flowchart LR
 | `admin` | O | — | 관리자 역할 (NixOS) |
 | `researcher` | O | — | 연구원 역할 (NixOS) |
 | `student` | O | — | 학생 역할 (NixOS) |
-| `sjanglab-admins` | — | O | 전체 서비스 + ACL |
-| `sjanglab-researchers` | — | O | 앱 ACL (member) |
-| `sjanglab-students` | — | O | 앱 ACL (member) |
+| `sjanglab-admins` | — | O | 전체 서비스 |
+| `sjanglab-researchers` | — | O | 앱 + Neko |
+| `sjanglab-students` | — | O | 앱 |
 | `sjanglab-office` | — | O | Paperless |

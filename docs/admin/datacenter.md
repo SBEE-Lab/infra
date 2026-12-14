@@ -65,7 +65,6 @@ ssh psi 'df -h; cat /proc/mdstat; findmnt --target /workspace; findmnt --target 
 ```bash
 # Inspect transport from an approved administrator account
 ssh rho 'sudo wg show wg-admin'
-ssh rho 'tailscale status'
 ```
 
 ## psi GPU 냉각수 점검

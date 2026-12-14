@@ -3,7 +3,7 @@
   "diagram_type": "architecture",
   "meta": {
     "title": "인프라 서비스 아키텍처",
-    "subtitle": "공개 엣지, 인증 게이트, Tailnet, 앱, 데이터, 관측 경로",
+    "subtitle": "공개 엣지, 인증 게이트, SSH bastion, 앱, 데이터, 관측 경로",
     "output": "docs/admin/infra-services-architecture.html",
     "visual_preset": "blueprint",
     "quality_profile": "standard",
@@ -21,17 +21,19 @@
         "note": "브라우저 요청은 Cloudflare DNS와 eta nginx를 거쳐 Authentik Forward Auth 또는 OIDC로 앱에 도달합니다."
       },
       {
-        "id": "tailnet-access",
-        "label": "Tailnet 접근",
+        "id": "member-access",
+        "label": "멤버 접근",
         "focus": [
           "users",
+          "cloudflare",
+          "eta-edge",
           "authentik",
-          "headscale",
-          "tailnet",
+          "bastion",
+          "wg-admin",
           "rho-observe",
           "tau-apps"
         ],
-        "note": "Headscale은 VPN 등록·ACL 제어를 맡습니다."
+        "note": "멤버의 웹 접근은 eta edge와 Authentik을, SSH는 eta bastion ProxyJump를 거쳐 wg-admin upstream으로 들어갑니다."
       },
       {
         "id": "data-protection",
@@ -69,7 +71,7 @@
       "id": "users",
       "type": "external",
       "label": "사용자",
-      "sublabel": "브라우저 · VPN",
+      "sublabel": "브라우저 · SSH",
       "pos": [
         40,
         250
@@ -114,7 +116,7 @@
       "id": "terraform",
       "type": "cloud",
       "label": "Terraform",
-      "sublabel": "Auth · ACL · DNS",
+      "sublabel": "Auth · DNS",
       "pos": [
         225,
         420
@@ -171,10 +173,10 @@
       "tag": "OIDC"
     },
     {
-      "id": "headscale",
+      "id": "bastion",
       "type": "security",
-      "label": "Headscale",
-      "sublabel": "VPN · ACL",
+      "label": "SSH bastion",
+      "sublabel": "eta :10022 ProxyJump",
       "pos": [
         455,
         500
@@ -183,7 +185,7 @@
         150,
         70
       ],
-      "tag": "100.64/10"
+      "tag": "공개 키"
     },
     {
       "id": "gatus",
@@ -214,21 +216,6 @@
         62
       ],
       "tag": "관리망"
-    },
-    {
-      "id": "tailnet",
-      "type": "messagebus",
-      "label": "Tailnet",
-      "sublabel": "Magic DNS · tags",
-      "pos": [
-        690,
-        500
-      ],
-      "size": [
-        142,
-        62
-      ],
-      "tag": "사용자망"
     },
     {
       "id": "psi-ci",
@@ -289,21 +276,6 @@
         68
       ],
       "tag": "apps"
-    },
-    {
-      "id": "vaultwarden-proxy",
-      "type": "security",
-      "label": "Vaultwarden proxy",
-      "sublabel": "tau → eta",
-      "pos": [
-        1135,
-        628
-      ],
-      "size": [
-        145,
-        62
-      ],
-      "tag": "tailnet"
     },
     {
       "id": "tau-db",
@@ -386,7 +358,7 @@
       "wraps": [
         "eta-edge",
         "authentik",
-        "headscale",
+        "bastion",
         "gatus",
         "eta-data"
       ]
@@ -397,7 +369,7 @@
       "wraps": [
         "eta-edge",
         "authentik",
-        "headscale"
+        "bastion"
       ]
     },
     {
@@ -414,8 +386,7 @@
         "rho-db",
         "rho-observe",
         "tau-apps",
-        "tau-db",
-        "vaultwarden-proxy"
+        "tau-db"
       ]
     },
     {
@@ -461,31 +432,46 @@
       ]
     },
     {
-      "id": "authentik-to-headscale",
-      "from": "authentik",
-      "to": "headscale",
-      "label": "OIDC",
-      "variant": "security",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "labelAt": [
-        530,
-        454
-      ]
-    },
-    {
-      "id": "headscale-to-tailnet",
-      "from": "headscale",
-      "to": "tailnet",
-      "label": "ACL",
-      "variant": "security",
-      "route": "orthogonal-h"
-    },
-    {
       "id": "edge-to-wg",
       "from": "eta-edge",
       "to": "wg-admin",
       "label": "프록시",
+      "variant": "security",
+      "route": "orthogonal-h"
+    },
+    {
+      "id": "users-to-bastion",
+      "from": "users",
+      "to": "bastion",
+      "label": "SSH ProxyJump",
+      "variant": "security",
+      "route": "orthogonal-h",
+      "fromSide": "bottom",
+      "toSide": "left",
+      "via": [
+        [
+          102,
+          366
+        ],
+        [
+          400,
+          366
+        ],
+        [
+          400,
+          535
+        ]
+      ],
+      "labelAt": [
+        250,
+        366
+      ]
+    },
+    {
+      "id": "bastion-to-wg",
+      "from": "bastion",
+      "to": "wg-admin",
+      "label": "SSH",
       "variant": "security",
       "route": "orthogonal-h"
     },
@@ -549,21 +535,6 @@
       "toSide": "left"
     },
     {
-      "id": "tailnet-to-rho-observe",
-      "from": "tailnet",
-      "to": "rho-observe",
-      "label": "관측 UI",
-      "variant": "emphasis"
-    },
-    {
-      "id": "tailnet-to-tau-apps",
-      "from": "tailnet",
-      "to": "tau-apps",
-      "label": "앱",
-      "variant": "emphasis",
-      "route": "orthogonal-h"
-    },
-    {
       "id": "rho-db-to-tau-db",
       "from": "rho-db",
       "to": "tau-db",
@@ -590,14 +561,6 @@
       "from": "terraform",
       "to": "authentik",
       "label": "그룹",
-      "variant": "security",
-      "route": "orthogonal-h"
-    },
-    {
-      "id": "terraform-to-headscale",
-      "from": "terraform",
-      "to": "headscale",
-      "label": "ACL",
       "variant": "security",
       "route": "orthogonal-h"
     },
@@ -632,24 +595,6 @@
       "variant": "dashed"
     },
     {
-      "id": "tailnet-vault",
-      "from": "tailnet",
-      "to": "vaultwarden-proxy",
-      "label": "vault HTTPS",
-      "variant": "security",
-      "labelAt": [
-        927,
-        579
-      ]
-    },
-    {
-      "id": "vault-upstream",
-      "from": "vaultwarden-proxy",
-      "to": "eta-data",
-      "label": "wg upstream",
-      "variant": "security"
-    },
-    {
       "id": "eta-source",
       "from": "eta-data",
       "to": "eta-restic",
@@ -675,7 +620,7 @@
       "items": [
         "eta nginx가 공개 TLS와 reverse proxy를 담당",
         "Authentik은 앱 SSO와 Forward Auth 결정점",
-        "Headscale ACL은 Authentik 그룹 membership과 동기화"
+        "eta SSH bastion은 공개 키로만 접속하고 ssh-bastion-audit가 기록"
       ]
     },
     {
@@ -684,7 +629,8 @@
       "items": [
         "psi: Nixbot, niks3, BioDB",
         "rho: PostgreSQL primary, Grafana, Loki",
-        "tau: Nextcloud, PostgreSQL standby; Vaultwarden proxy"
+        "tau: Nextcloud, PostgreSQL standby",
+        "eta: Authentik, Vaultwarden, Gatus"
       ]
     },
     {

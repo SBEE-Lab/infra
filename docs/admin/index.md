@@ -9,16 +9,16 @@ SBEE Lab 인프라를 운영하기 위한 관리자 가이드입니다.
 | `inv` (invoke) | 배포, 운영, 사용자 관리 자동화 | 로컬 `tasks.py` |
 | Authentik | SSO/사용자/그룹 관리 | `https://auth.sjanglab.org` |
 | sops | 시크릿 암호화/복호화 | `sops hosts/<host>.yaml` |
-| Terraform | DNS, GitHub, Authentik, Headscale 정책 관리 | `terraform/` 디렉토리 |
+| Terraform | DNS, GitHub, Authentik 정책 관리 | `terraform/` 디렉토리 |
 
 ## 인증 흐름
 
 ```
-사용자 → Tailscale VPN → Headscale ACL 검사
-                        → nginx → Authentik Forward Auth → 서비스
+웹: 사용자 → eta 공개 edge nginx → Authentik Forward Auth 또는 앱 OIDC → 서비스
+SSH: 사용자 → eta bastion :10022 → ProxyJump → 대상 호스트 wg-admin
 ```
 
-Terraform이 Authentik 그룹과 Headscale ACL policy를 같은 사용자 inventory에서 생성하여 네트워크 수준의 접근 제어가 이루어집니다.
+Terraform이 Authentik 그룹과 앱별 그룹 binding을 관리합니다. 웹 서비스의 접근 제어는 이 binding으로 이루어집니다.
 
 ## 주요 명령어
 
@@ -73,7 +73,7 @@ Terraform이 Authentik 그룹과 Headscale ACL policy를 같은 사용자 invent
 - [아키텍처 도식](architecture-diagrams.md) — 전체/인증/네트워크/백업/관측/운영/CI 도식 묶음
 - [모듈 개발](module-development.md) — NixOS 모듈 작성 가이드
 - [Terraform](terraform.md) — DNS, GitHub 리소스 관리
-- [네트워크](network.md) — 토폴로지, WireGuard, Headscale, 방화벽
+- [네트워크](network.md) — 토폴로지, WireGuard, 방화벽
 - [인증](authentication.md) — Authentik SSO, OIDC, Forward Auth
 - [비밀 관리](secrets-management.md) — sops-nix, age 암호화
 - [보안](security.md) — 네트워크, 계정, SSH, TLS, 감사 정책

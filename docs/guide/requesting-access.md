@@ -32,6 +32,6 @@ SBEE Lab Slack에서 인프라 관리자에게 DM으로 요청합니다. Slack�
 
 Slack으로 로그인하며, 설정할 비밀번호는 없습니다.
 
-다음 단계: [VPN 설정](vpn-setup.md) → [첫 로그인](first-login.md)
+다음 단계: [첫 로그인](first-login.md)
 
 > **서버에 SSH로 직접 접속하여 연구 작업이 필요한 경우**: [연구·개발 환경](../dev/index.md)을 참조하세요.

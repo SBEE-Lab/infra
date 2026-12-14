@@ -10,9 +10,9 @@
 
 - **Grafana**: `https://logging.sjanglab.org` (Authentik Forward Auth, localhost upstream, 신규 인증 사용자 Viewer)
   - `SjangLab Infrastructure` (홈): 발화 중 알림, 침해 징후, 즉시 등급 서비스 장애, 백업 경과, Gatus 실패 수
-  - `SjangLab Access & Audit`: 맨 위 침해 징후(평소 0)·로그인 출처·공격 압력, 아래 접힌 SSH/tailnet/Authentik/Headscale drilldown
+  - `SjangLab Access & Audit`: 맨 위 침해 징후(평소 0)·로그인 출처·공격 압력, 아래 접힌 SSH/Authentik drilldown
   - `SjangLab Public Edge`: eta 공개 vhost 트래픽, 스캐너 경로, 큰 요청 본문, 5xx, 민감 경로 응답
-  - `SjangLab Hosts`: 호스트 리소스, 데이터 파일시스템, SMART·NVMe·RAID, update-prefetch 결과, Headscale 노드 상태
+  - `SjangLab Hosts`: 호스트 리소스, 데이터 파일시스템, SMART·NVMe·RAID, update-prefetch 결과
   - `SjangLab Apps`: Gatus 내부 체크와 Blackbox 외부 probe 비교, Nextcloud PHP-FPM·5xx·경고 로그
   - `SjangLab Jobs`: Borg 백업·무결성 검사와 PostgreSQL 덤프의 마지막 완료 기록
   - `SjangLab AI Resources`: AI 서비스 smoke, psi 리소스, 데이터 동기화 상태
@@ -22,7 +22,7 @@
 
 ## Grafana 사용 순서
 
-1. [Grafana](https://logging.sjanglab.org)에 접속해 Authentik으로 로그인합니다. 공개 HTTPS 경로는 VPN이 필요 없으며 기존 `sjanglab-admins` 인가 정책을 유지합니다. 신규 사용자는 Viewer이며 공유 관리자 계정이나 별도 API 토큰이 필요하지 않습니다. 접근 거부는 Authentik 인가·그룹을 확인하고, 헤더 위조나 인증 우회로 해결하지 않습니다.
+1. [Grafana](https://logging.sjanglab.org)에 접속해 Authentik으로 로그인합니다. 공개 HTTPS 경로로 접속하며 기존 `sjanglab-admins` 인가 정책을 유지합니다. 신규 사용자는 Viewer이며 공유 관리자 계정이나 별도 API 토큰이 필요하지 않습니다. 접근 거부는 Authentik 인가·그룹을 확인하고, 헤더 위조나 인증 우회로 해결하지 않습니다.
 1. 우측 상단 시간 범위를 평소에는 최근 6시간, 야간 작업 점검에는 최근 24시간으로 선택합니다. 패널이 비어 있으면 기간을 늘리고 수집 상태부터 확인합니다. `No data`를 성공이나 0건으로 해석하지 않습니다.
 1. [Hosts](https://logging.sjanglab.org/d/sjanglab-hosts)에서 `Metrics freshness`, `Prometheus targets`, 디스크·CPU·메모리를 먼저 봅니다. 수집 경로가 끊긴 상태에서 다른 패널의 과거 값을 현재 상태로 판정하지 않습니다.
 1. [Jobs](https://logging.sjanglab.org/d/sjanglab-jobs)에서 `Latest recorded outcome`과 `Last completion time`을 함께 봅니다. `Success`만으로 예약 실행·무결성·복원을 판정하지 않습니다.
@@ -30,15 +30,15 @@
 
 공개 경로는 eta nginx → rho nginx → localhost Grafana입니다. eta는 rho 인증서의 CA·hostname을 검증하고 외부에서 받은 identity 헤더를 버립니다. 교차 서명된 중간 CA 체인을 허용하도록 TLS 검증 깊이는 4로 설정합니다. 502가 발생하면 실제 upstream 인증서 체인을 확인하며 인증서 검증을 끄지 않습니다. rho가 Authentik 인가 후 identity를 다시 설정하며, 클라이언트 주소 헤더도 eta peer에서 온 경우에만 신뢰합니다. 익명 접근은 끄고 신규 Grafana 계정 기본 역할은 Viewer로 유지합니다. Viewer도 데이터소스 조회가 가능하므로 SSO 접근 그룹을 확대할 때 로그 열람 범위를 함께 검토합니다.
 
-Headscale split DNS는 내부 rho 경로를 유지합니다. `/prometheus/`와 `/alertmanager/`도 같은 공개 경로로 열리며, rho가 Grafana와 같은 Authentik 인가로 보호합니다. Grafana의 자체 `/api/`·WebSocket은 인증 뒤에 제공하며 직접 Prometheus/Loki API를 공개하는 설정이 아닙니다.
+`/prometheus/`와 `/alertmanager/`도 같은 공개 경로로 열리며, rho가 Grafana와 같은 Authentik 인가로 보호합니다. Grafana의 자체 `/api/`·WebSocket은 인증 뒤에 제공하며 직접 Prometheus/Loki API를 공개하는 설정이 아닙니다.
 
-공개 경로 변경은 `terraform/dns`의 `logging.sjanglab.org` 레코드와 eta·rho 설정을 함께 적용해야 합니다. rho의 인증·헤더 신뢰 설정을 먼저 적용하고, eta의 public ACME 발급·rho 인증서 동기화를 확인한 뒤 공개 접속을 검증합니다. 선언 추가나 기존 인증서 파일만으로 적용 완료를 판정하지 않습니다. 검증 기준은 VPN 없는 접속의 로그인 유도, 승인 사용자 dashboard·Live 연결, identity 헤더 위조 거부, 미인가 사용자의 Prometheus·Alertmanager 접근 거부입니다. public DNS를 추가해 HTTP-01 발급을 시작하기 전에는 기존 DNS-01 인증서를 제거하지 않습니다.
+공개 경로 변경은 `terraform/dns`의 `logging.sjanglab.org` 레코드와 eta·rho 설정을 함께 적용해야 합니다. rho의 인증·헤더 신뢰 설정을 먼저 적용하고, eta의 public ACME 발급·rho 인증서 동기화를 확인한 뒤 공개 접속을 검증합니다. 선언 추가나 기존 인증서 파일만으로 적용 완료를 판정하지 않습니다. 검증 기준은 외부 접속의 로그인 유도, 승인 사용자 dashboard·Live 연결, identity 헤더 위조 거부, 미인가 사용자의 Prometheus·Alertmanager 접근 거부입니다. public DNS를 추가해 HTTP-01 발급을 시작하기 전에는 기존 DNS-01 인증서를 제거하지 않습니다.
 
 인증서 동기화에서 `failed to set times`가 발생하면 rho의 수신 디렉토리와 파일·심볼릭 링크 자체의 소유권을 수신 계정 `acme-sync-logging`과 비교합니다. 링크 소유권 수정에는 `chown -h`를 사용해 대상을 따라가지 않으며, 개인키·인증서 본문을 로그에 출력하지 않습니다. 동기화 서비스 정상 종료와 nginx reload까지 확인합니다.
 
 ### Access & Audit 패널 판독
 
-`SSH Access audit`와 `Tailnet app access`는 원본 SSH·nginx 로그가 아니라 rho의 두 correlator가 가공한 기록입니다. `observe`에서도 수집하며 timer 활성화 60초 뒤 첫 실행, 이후 60초 간격으로 실행합니다. `active (elapsed)`이면서 다음 실행이 없으면 정상 수집 상태가 아닙니다. 다음 trigger, 최근 서비스 완료, `correlator_heartbeat`와 원본 로그를 함께 확인합니다. 수집 재개만으로 과거 공백이 자동 복구되지는 않습니다. 공개 Grafana 요청은 tailnet audit 대상이 아니며 원본 `nginx_access`에서 확인합니다.
+`SSH Access audit`는 원본 SSH 로그가 아니라 rho의 correlator가 가공한 기록입니다. `observe`에서도 수집하며 timer 활성화 60초 뒤 첫 실행, 이후 60초 간격으로 실행합니다. `active (elapsed)`이면서 다음 실행이 없으면 정상 수집 상태가 아닙니다. 다음 trigger, 최근 서비스 완료, `correlator_heartbeat`와 원본 로그를 함께 확인합니다. 수집 재개만으로 과거 공백이 자동 복구되지는 않습니다. 웹 요청은 원본 `nginx_access`에서 확인합니다.
 
 ### Jobs 패널 판독
 
@@ -112,8 +112,6 @@ flowchart LR
 | SSH bastion forward 매핑 | Loki (rho:3100) | 실시간 |
 | auditd 로그 | Loki (rho:3100) | 실시간 |
 | Authentik 감사 이벤트 (eta) | Loki (rho:3100) | 실시간 |
-| Headscale 컨트롤플레인 이벤트 (eta) | Loki (rho:3100) | 실시간 |
-| Headscale 노드 인벤토리 스냅샷 (eta) | Loki (rho:3100) | 300초 |
 | nginx 원본 접근 로그 (요청 크기, eta 경유 시 실제 클라이언트 IP 포함) | Loki (rho:3100) | 실시간 |
 | Nextcloud 경고 이상·PHP-FPM 로그 (tau) | Loki (rho:3100) | 실시간 |
 | Borg·PostgreSQL 작업 완료 결과 | Prometheus (rho:9090) | 60초 |
@@ -135,20 +133,17 @@ psi·rho·tau의 Borg·PostgreSQL 덤프와 각 호스트의 ACME 인증서 갱�
 
 Jobs 대시보드는 마지막 완료 결과와 경과 시간을 표시합니다. 예약 백업·주간 Borg 무결성 검사의 실패, 선행 덤프 실패, 백업 36시간·검사 9일 완료 지연, 완료 관측 누락을 구분합니다. 주간 검사는 파일 추출이나 DB 복원을 하지 않습니다. 누락은 실패나 복구의 증거가 아닙니다. 일정·범위·복원 절차는 [백업 문서](backup.md)를 봅니다.
 
-### 접근 감사 (Authentik / Headscale)
+### 접근 감사 (Authentik)
 
-eta의 Vector가 journald에서 수집해 이벤트를 분류합니다 (`modules/authentik/audit.nix`, `modules/headscale/audit.nix`):
+eta의 Vector가 journald에서 수집해 이벤트를 분류합니다 (`modules/authentik/audit.nix`):
 
 - **Authentik** (`log_type="authentik"`): `login`, `login_failed`, `logout`, `app_authorize`(브라우저 앱 인가), `admin_change`, `policy_error`, `forward_auth_deny`
-- **Headscale** (`log_type="headscale"`): `node_register`, `node_expire`, `preauth_key`, `oidc_denied`, `error` — 컨트롤플레인/멤버십 감사이며 tailnet 데이터플레인 트래픽은 관측 대상이 아닙니다
-- **Headscale 노드 인벤토리** (`log_type="headscale_nodes"`): 5분 주기 스냅샷 (`event="node_snapshot"`)과 집계 행(`event="nodes_summary"`)으로 node, user, IP, tags, online, health, health_reason, last_seen_seconds, expiry_seconds를 기록합니다
 
 ```logql
 {log_type="authentik", event="login_failed"}
-{log_type="headscale", event="node_register"}
 ```
 
-**레이블 정책**: Loki 레이블은 bounded 값(`host`, `log_type`, `event`)만 사용합니다. `user`, `source_ip`, `app`, `node` 등 고카디널리티 값은 JSON 필드로만 저장하고 LogQL `| json`으로 조회합니다. 시크릿/쿠키/인증 헤더는 수집하지 않습니다. Authentik `login`/`app_authorize` 이벤트의 `client_ip`는 실제 클라이언트 IP로 보존하지만, `forward_auth_deny`의 `remote`는 내부 프록시 주소일 수 있어 `proxy_remote` 필드로만 기록합니다.
+**레이블 정책**: Loki 레이블은 bounded 값(`host`, `log_type`, `event`)만 사용합니다. `user`, `source_ip`, `app` 등 고카디널리티 값은 JSON 필드로만 저장하고 LogQL `| json`으로 조회합니다. 시크릿/쿠키/인증 헤더는 수집하지 않습니다. Authentik `login`/`app_authorize` 이벤트의 `client_ip`는 실제 클라이언트 IP로 보존하지만, `forward_auth_deny`의 `remote`는 내부 프록시 주소일 수 있어 `proxy_remote` 필드로만 기록합니다.
 
 ### Prometheus (rho)
 
@@ -159,14 +154,13 @@ eta의 Vector가 journald에서 수집해 이벤트를 분류합니다 (`modules
   - `telegraf`: 각 호스트 telegraf의 호스트 메트릭 (wg-admin `:9273`)
   - `blackbox_exporter`: eta blackbox exporter 자체 health
   - `alertmanager`: rho Alertmanager health (Alertmanager SOPS keys가 있을 때)
-  - `blackbox_http`: eta vantage public HTTPS probes (`auth`, `hs`)
-  - `blackbox_tailnet_http`: eta vantage wg-admin HTTPS probes with Host/SNI override for tailnet-only apps (`nextcloud`, etc.). Grafana는 공개 HTTPS/login 경로를 검사하며 인증 후 dashboard 내용까지 검증하지는 않습니다.
+  - `blackbox_http`: `modules/monitoring/targets.nix`의 모든 서비스(Authentik, Nextcloud, Vaultwarden, Gatus, Grafana)를 eta에서 공개 HTTPS URL로 검사합니다. Grafana는 공개 HTTPS/login 경로를 검사하며 인증 후 dashboard 내용까지 검증하지는 않습니다.
   - `blackbox_tcp`: eta vantage TCP probe for Upterm
   - `blackbox_icmp`: eta vantage ICMP probe for wg-admin host reachability
   - `nvidia-gpu`: psi GPU exporter
   - `postgresql`: rho/tau local postgres_exporter metrics relayed through Vector
 - Alert rules: 호스트 관측 누락, 공간 부족, PostgreSQL 상태·primary 역할, 등록 서비스 probe 실패·관측 누락, TLS 만료, Vector 전송 오류, 규칙 평가 실패, 예약 작업·백업 덤프 실패·완료 지연·관측 누락, RAID·SMART 상태와 수집 누락, Watchdog
-- Alert delivery: 현재 `active`에서 정책상 대응이 필요한 operational alert를 Cloudflare Worker/D1 bridge로 전송합니다. `observe`로 되돌리면 외부 전송을 discard 처리합니다. 서비스별 소유 호스트·접근 경로·대응 정책은 `modules/monitoring/targets.nix`에 선언하며, 의존 대상 장애는 종속 경보를 억제합니다.
+- Alert delivery: 현재 `active`에서 정책상 대응이 필요한 operational alert를 Cloudflare Worker/D1 bridge로 전송합니다. `observe`로 되돌리면 외부 전송을 discard 처리합니다. 서비스별 소유 호스트·검사 URL·대응 정책은 `modules/monitoring/targets.nix`에 선언하며, 의존 대상 장애는 종속 경보를 억제합니다.
 - Alert bridge: Bridge는 자체 healthchecks.io heartbeat를 사용합니다. healthchecks.io 알림은 별도 cutover 전까지 기존 Slack integration을 유지합니다.
 
 ### Alert response runbook
@@ -200,13 +194,12 @@ alert별 1차 확인:
 | `BackupObservationMissing` | 최초 실행 여부, 완료 기록 파일, Vector job source·sink | 초기 검사 또는 관측 경로 복구. 실패·성공 추정 금지 |
 | `SshLoginUnclassified` | rho `ssh-access-audit` journal, Security & audit 대시보드 `path="unknown"` 이벤트 | source IP·사용자·키 지문 확인. 본인이 아니면 해당 키 폐기, 접속 차단, 호스트 점검을 먼저 함 |
 | `SensitivePathServed` | Public edge 대시보드, Loki `{log_type="nginx_access", ingress_network="public"}` | 해당 경로를 nginx에서 404로 막고, 같은 시각 요청 출처와 노출된 내용 확인 |
-| `HeadscaleNodeAdded` | Security & audit의 `node_added` 이벤트, Headscale node 목록 | 구성원과 기기 확인. 모르는 노드면 `headscale nodes delete` 후 사용자 계정 점검 |
 | `GatusCheckFailing` | Apps 대시보드의 inside 표, 해당 호스트 서비스 | 외부 probe가 없는 내부 구성요소이므로 호스트에서 서비스 상태 직접 확인 |
 | `Watchdog` 미수신 | Alertmanager, healthchecks.io ping URL, 네트워크 | Alertmanager 복구. bridge 장애와 분리 확인 |
 
-알림 판정은 Prometheus만 합니다. Loki는 원인 조사와 감사 조회용이며, 로그에서 나온 신호는 Vector `log_to_metric`으로 숫자로 바꾼 뒤 Prometheus 규칙이 판정합니다. 보안 알림(`SshLoginUnclassified`, `SensitivePathServed`, `HeadscaleNodeAdded`)도 `#infra-alerts`로 갑니다. 사용자명, source IP, app/node 정보를 기록하고 계정 탈취 가능성이 있으면 Authentik 계정 비활성화와 Headscale ACL apply를 우선합니다. 공격 압력(스캔, 차단, forward-auth 거부)은 알림 없이 Security & audit 대시보드에서 추세로 봅니다.
+알림 판정은 Prometheus만 합니다. Loki는 원인 조사와 감사 조회용이며, 로그에서 나온 신호는 Vector `log_to_metric`으로 숫자로 바꾼 뒤 Prometheus 규칙이 판정합니다. 보안 알림(`SshLoginUnclassified`, `SensitivePathServed`)도 `#infra-alerts`로 갑니다. 사용자명, source IP, app 정보를 기록하고 계정 탈취 가능성이 있으면 Authentik 계정 비활성화와 해당 SSH 키 폐기를 우선합니다. 공격 압력(스캔, 차단, forward-auth 거부)은 알림 없이 Security & audit 대시보드에서 추세로 봅니다.
 
-`#infra-audit`에는 rho의 `infra-audit-digest.timer`가 매주 금요일 15:30 KST에 주간 감사 요약을 게시합니다. 침해 징후 4개(평소 0), 새 tailnet 노드, SSH 로그인 출처, 공격 압력(fail2ban, 인증 전 거부, forward-auth 거부, 스캐너 출처와 404 범주)을 담고, 0건이어도 게시합니다. 요약이 오지 않으면 파이프라인 고장입니다. 쿼리가 실패하면 요약에 실패 항목을 표시하고 서비스가 실패로 끝나 `ScheduledJobFailed`가 `#infra-alerts`로 갑니다. 수동 실행은 `systemctl start infra-audit-digest`, 게시 없이 확인은 rho에서 `digest.py --dry-run`입니다.
+`#infra-audit`에는 rho의 `infra-audit-digest.timer`가 매주 금요일 15:30 KST에 주간 감사 요약을 게시합니다. 침해 징후 3개(평소 0), SSH 로그인 출처, 공격 압력(fail2ban, 인증 전 거부, forward-auth 거부, 스캐너 출처와 404 범주)을 담고, 0건이어도 게시합니다. 요약이 오지 않으면 파이프라인 고장입니다. 쿼리가 실패하면 요약에 실패 항목을 표시하고 서비스가 실패로 끝나 `ScheduledJobFailed`가 `#infra-alerts`로 갑니다. 수동 실행은 `systemctl start infra-audit-digest`, 게시 없이 확인은 rho에서 `digest.py --dry-run`입니다.
 
 ### Alert delivery bootstrap
 
@@ -250,15 +243,14 @@ healthchecks.io webhook integration은 아직 legacy Slack integration을 유지
 
 ### Loki (rho)
 
-- 리텐션: 기본 7일, 감사·원본 접근·Nextcloud 스트림(`log_type=~"ssh|ssh_bastion|access_audit|audit|authentik|headscale|postgresql_audit|nginx_access|nextcloud"`)은 90일
-  - `headscale_nodes` 스냅샷은 반복 상태 데이터라 기본 7일 적용
+- 리텐션: 기본 7일, 감사·원본 접근·Nextcloud 스트림(`log_type=~"ssh|ssh_bastion|access_audit|audit|authentik|postgresql_audit|nginx_access|nextcloud"`)은 90일
 - 스토리지: 로컬 파일시스템 (`/var/lib/loki`)
 
 ### Gatus (eta)
 
-- Pull 방식: eta에서 직접 접근 가능한 서비스 (Authentik, Headscale, Upterm 등)
+- Pull 방식: eta에서 직접 접근 가능한 서비스 (Authentik, Upterm 등)
 - Push 방식: 내부 서비스가 로컬/사용자 경로를 확인한 뒤 상태 보고
-- 접근: eta 공개 vhost에서 Authentik Forward Auth로 보호. tailnet 장애 중에도 열람 가능. push API(`/api/v1/endpoints/*/external`)는 공개 경로에서 404이고 wg-admin `:8081`로만 받음
+- 접근: eta 공개 vhost에서 Authentik Forward Auth로 보호. push API(`/api/v1/endpoints/*/external`)는 공개 경로에서 404이고 wg-admin `:8081`로만 받음
 - 저장소: SQLite (`/var/lib/gatus/gatus.sqlite`)로 재시작 후 uptime 유지
 - External endpoint heartbeat: 15분 동안 push가 없으면 실패 처리
 - HTTPS pull 체크는 인증서 만료가 7일 안으로 들어오면 실패합니다. 갱신은 남은 기간이 수명의 1/3일 때 시작되므로, 이 조건은 갱신 실패 알림을 놓친 경우의 마지막 확인입니다

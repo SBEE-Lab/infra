@@ -10,7 +10,6 @@ Underlay host grouping, NAT gateway, `wg-admin` peer 관계와 평가된 주소�
 |--------|------|------|------|
 | Underlay | VPS, KREN, 연구실 NAT | 호스트의 물리 IPv4 연결 | 네트워크별 상이 |
 | WireGuard | `wg-admin` | 인프라 관리 (SSH, DB, 모니터링) | `10.100.0.0/24` |
-| Headscale | Tailscale 호환 | 사용자 서비스 접근 | `100.64.0.0/10` |
 
 ## WireGuard (`wg-admin`)
 
@@ -23,40 +22,17 @@ Underlay host grouping, NAT gateway, `wg-admin` peer 관계와 평가된 주소�
 
 rho와 tau는 공개 WireGuard endpoint가 없으며, 공인 eta 또는 KREN NAT로 공개된 psi endpoint에 먼저 연결합니다.
 
-## Headscale (사용자 VPN)
+## 사용자 접근 경로
 
-사용자가 서비스에 접근하기 위한 Tailscale 호환 VPN입니다.
+사용자 기기는 어떤 사설망에도 참여하지 않습니다. 모든 사람의 접근은 eta의 공개 인터페이스에서 시작합니다.
 
-- 제어 서버: `https://hs.sjanglab.org`
-- IPv4: `100.64.0.0/10`
-- Magic DNS: `sbee.lab`
-- Split DNS: `sjanglab.org` 쿼리를 내부 DNS로 라우팅
+| 경로 | 진입점 | 인증 | upstream |
+|------|--------|------|----------|
+| 웹 서비스 | eta nginx `443` | Authentik Forward Auth 또는 앱 OIDC | 대상 호스트의 wg-admin 주소 |
+| SSH | eta bastion `jump.sjanglab.org:10022` | 공개키 | ProxyJump로 대상 호스트의 wg-admin `10022` |
+| Nix gRPC 빌더 store | eta stream proxy `50051` | psi에서 종료하는 mTLS | psi wg-admin `50051` |
 
-### ACL 그룹 { #acl-groups }
-
-ACL 그룹은 `sjanglab-admins` 하나이며, 관리자 계정 목록은 `terraform/headscale/main.tf`에 고정합니다. 나머지 사용자는 `autogroup:member`로 다룹니다. Headscale 로그인 자체가 Authentik 그룹 인가(`allowed_groups`)를 통과해야 하므로, 로그인한 member는 이미 승인된 사용자입니다.
-
-| 대상 | 접근 |
-|------|------|
-| `sjanglab-admins` | `tag:ai`, `tag:apps`, `tag:monitoring`, nix-grpc-daemon |
-| `autogroup:member` | `tag:apps`, 서버 SSH |
-
-### ACL 태그 소유권
-
-| 태그 | 소유 그룹 | 설명 |
-|------|----------|------|
-| `tag:server` | `sjanglab-admins` | 서버 노드 |
-| `tag:ai` | `sjanglab-admins` | AI 서비스용 정책 태그; 현재 서비스 endpoint 없음 |
-| `tag:apps` | `sjanglab-admins` | 앱 서비스 (Nextcloud, Vaultwarden) |
-| `tag:monitoring` | `sjanglab-admins` | 모니터링 (Grafana) |
-
-### ACL 정책 관리 { #acl-policy }
-
-Headscale ACL policy는 `terraform/headscale`의 `headscale_policy.tailnet` 리소스가 관리합니다. 사용자별 membership은 ACL에 없으므로, 사용자 추가·변경은 Authentik 그룹만으로 끝납니다. Headscale user는 Terraform에서 만들지 않고, Authentik 그룹 인가를 통과한 첫 OIDC 로그인 때 생성됩니다.
-
-인증이 없는 서비스를 tailnet에 노출하는 경우, ACL이 아니라 Authentik forward auth로 보호합니다.
-
-Headscale은 `policy.mode = "database"`로 동작합니다. ACL 변경 후 즉시 반영하려면 `terraform/headscale`에서 `terragrunt apply`를 실행합니다.
+SSH 설정은 [SSH 접속](../dev/ssh-access.md)을 따릅니다. 인증이 없는 서비스를 공개해야 하면 eta edge vhost에서 Authentik Forward Auth로 보호합니다.
 
 ## 방화벽 정책
 
@@ -69,11 +45,11 @@ Headscale은 `policy.mode = "database"`로 동작합니다. ACL 변경 후 즉�
 
 | 호스트 | 외부 개방 포트 | wg-admin 개방 포트 |
 |--------|--------------|-------------------|
-| eta | 80, 443, 10022 (공개키 SSH), 2323 (Upterm relay) | 10022, 8000 (Vaultwarden), 8081 (Gatus) |
-| psi | — | 80/443 (Nixbot·캐시 upstream), 10022, 5432 (PostgreSQL) |
+| eta | 80, 443, 10022 (공개키 SSH), 2323 (Upterm relay), 50051 (Nix gRPC stream proxy) | 10022, 8081 (Gatus) |
+| psi | — | 80/443 (Nixbot·캐시 upstream), 10022, 5432 (PostgreSQL), 50051 (nix-grpc-daemon) |
 | rho | — | 10022, 443 (인증 nginx; Grafana public edge의 upstream), 5432 (PostgreSQL), 3100/9090 (ingest만) |
-| tau | — | 10022 |
+| tau | — | 10022, 443 (Nextcloud public edge의 upstream) |
 
 ## ACME 인증서
 
-TLS 인증서는 eta에서 발급합니다. 공개 nginx vhost는 HTTP-01을 사용하고, 공개 HTTP endpoint가 없는 비공개 certificate-only 항목은 Cloudflare DNS-01을 사용합니다. DNS-01 전파 확인은 시스템 split DNS 대신 `8.8.8.8:53`을 사용합니다. Nixbot(`nixbot.sjanglab.org`)도 eta 인증서를 psi의 wg-admin upstream에 동기화하며 psi에서는 별도 발급하지 않습니다. rho, tau, psi의 인증서는 `acme-sync` 수신 계정을 통해 rsync로 동기화됩니다.
+TLS 인증서는 eta에서 발급합니다. 공개 nginx vhost는 HTTP-01을 사용하고, 공개 HTTP endpoint가 없는 비공개 certificate-only 항목은 Cloudflare DNS-01을 사용합니다. DNS-01 전파 확인은 시스템 resolver 대신 `8.8.8.8:53`을 사용합니다. Nixbot(`nixbot.sjanglab.org`)도 eta 인증서를 psi의 wg-admin upstream에 동기화하며 psi에서는 별도 발급하지 않습니다. rho, tau, psi의 인증서는 `acme-sync` 수신 계정을 통해 rsync로 동기화됩니다.

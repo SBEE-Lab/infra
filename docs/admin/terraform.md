@@ -1,6 +1,6 @@
 # Terraform
 
-외부 리소스, Authentik 정책과 Headscale ACL을 Terragrunt/OpenTofu로 관리합니다. 시스템 서비스는 NixOS, 외부 API state는 Terraform의 소유입니다.
+외부 리소스와 Authentik 정책을 Terragrunt/OpenTofu로 관리합니다. 시스템 서비스는 NixOS, 외부 API state는 Terraform의 소유입니다.
 
 ## 환경과 state
 
@@ -22,11 +22,10 @@ Nix가 provider 버전의 단일 기준입니다. 실행 cache는 unit별 `.terr
 
 | Unit | 책임 |
 |------|------|
-| `dns` | 공개 ingress가 필요한 Cloudflare DNS. 내부 서비스 이름은 Headscale split DNS |
+| `dns` | 공개 ingress가 필요한 Cloudflare DNS |
 | `r2` | 서비스 bucket. Stalwart blobs, eta Restic 등 |
 | `rustfs` | psi RustFS의 서비스 계정, 계정별 bucket과 canned policy. [객체 스토리지](object-storage.md#service-accounts) 참조 |
 | `authentik` | 사용자·그룹, proxy/OIDC provider, application, outpost attachment, policy·claim mapping |
-| `headscale` | Authentik과 같은 사용자 inventory에서 생성한 database ACL policy |
 | `healthchecksio` | dead-man checks와 기존 Slack integration 연결 |
 | `alert-bridge` | Cloudflare Worker/D1, secret bindings와 cron |
 | `github` | 저장소·Pages·branch protection·runner group 등 |
@@ -34,7 +33,7 @@ Nix가 provider 버전의 단일 기준입니다. 실행 cache는 unit별 `.terr
 
 R2 bucket 선언은 백업 데이터 이전이나 NixOS 목적지 변경을 수행하지 않습니다. 서비스 토큰은 Terraform state에 넣지 않고 별도 생성해 해당 SOPS 파일로 전달합니다. 토큰 권한과 저장소 보호 범위는 [백업](backup.md)·[비밀 관리](secrets-management.md)를 따릅니다.
 
-## Authentik과 Headscale
+## Authentik
 
 Terraform은 Authentik의 구조(그룹, 앱 접근 binding, 앱, source, flow, 서비스 계정)만 관리합니다. 사람 계정은 Terraform에 두지 않습니다. 서비스 계정 `akadmin`과 `terraform`은 `prevent_destroy`로 보호합니다.
 
@@ -49,8 +48,6 @@ Terraform은 Authentik의 구조(그룹, 앱 접근 binding, 앱, source, flow, 
 Nextcloud 내부 OIDC 설정은 NixOS의 `nextcloud-oidc-authentik.service`가 관리합니다. Terraform의 provider/application과 앱 내부 설정을 혼동하지 않습니다.
 
 기존 UI 객체를 편입할 때는 소유권·ID·중복 생성 위험을 먼저 확인합니다. `terraform/authentik/import-existing.sh`는 state를 바꾸므로 승인과 state 복구 계획 없이 실행하지 않습니다. 편입 후 plan에서 기존 객체의 예상치 못한 교체·삭제가 없는지 확인합니다.
-
-Headscale 계정은 Terraform이 미리 생성하지 않습니다. Authentik OIDC `allowed_groups`로 인가하고 첫 VPN 로그인 시 `iss/sub` 기준으로 생성됩니다. ACL은 `policy.mode = "database"`가 배포된 후 적용합니다. 서비스 사용 가능 상태와 네트워크 ACL 권한은 별개입니다.
 
 ## healthchecks.io와 알림
 

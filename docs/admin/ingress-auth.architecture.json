@@ -3,7 +3,7 @@
   "diagram_type": "architecture",
   "meta": {
     "title": "Ingress와 인증 게이트",
-    "subtitle": "공개 Nextcloud·Grafana, tailnet 웹 앱, OIDC·Forward Auth",
+    "subtitle": "공개 eta edge의 Forward Auth와 앱 OIDC",
     "output": "docs/admin/ingress-auth-architecture.html",
     "visual_preset": "blueprint",
     "quality_profile": "standard",
@@ -13,14 +13,13 @@
         "label": "Forward Auth",
         "focus": [
           "user",
-          "tailnet",
-          "internal-nginx",
           "eta-nginx",
+          "internal-nginx",
           "apps",
           "authentik-outpost",
           "authentik"
         ],
-        "note": "Grafana는 공개 eta 또는 tailnet에서 rho nginx에 접근합니다. rho가 outpost 인가 후 identity를 설정합니다. 공개 edge는 Prometheus·Alertmanager 경로를 차단합니다."
+        "note": "Grafana·Prometheus·Alertmanager는 공개 eta edge를 거쳐 rho nginx에 도달합니다. rho가 outpost 인가 후 identity를 설정하며, 세 경로 모두 Authentik 인가가 필요합니다."
       },
       {
         "id": "oidc",
@@ -29,21 +28,9 @@
           "user",
           "eta-nginx",
           "oidc-apps",
-          "tailnet",
           "authentik"
         ],
-        "note": "Nextcloud는 공개 또는 tailnet, Vaultwarden은 tailnet으로 접근합니다. 두 앱은 각각 Authentik OIDC로 로그인합니다."
-      },
-      {
-        "id": "vpn",
-        "label": "VPN 제어",
-        "focus": [
-          "user",
-          "headscale",
-          "authentik",
-          "tailnet"
-        ],
-        "note": "Headscale은 등록·ACL 제어 평면입니다. 서비스 데이터는 tailnet으로 흐르며 Headscale 서버를 프록시로 통과하지 않습니다."
+        "note": "Nextcloud와 Vaultwarden은 공개 eta edge로 접근하고 각각 Authentik OIDC로 로그인합니다. Vaultwarden은 SSO 로그인만 허용합니다."
       }
     ]
   },
@@ -52,7 +39,7 @@
       "id": "user",
       "type": "external",
       "label": "사용자",
-      "sublabel": "브라우저 · VPN",
+      "sublabel": "브라우저",
       "pos": [
         60,
         360
@@ -63,24 +50,10 @@
       ]
     },
     {
-      "id": "tailnet",
-      "type": "messagebus",
-      "label": "Tailnet",
-      "sublabel": "ACL · Magic DNS",
-      "pos": [
-        390,
-        360
-      ],
-      "size": [
-        180,
-        68
-      ]
-    },
-    {
       "id": "internal-nginx",
       "type": "security",
-      "label": "내부 nginx",
-      "sublabel": "tau · rho",
+      "label": "rho nginx",
+      "sublabel": "TLS · auth_request",
       "pos": [
         720,
         360
@@ -93,8 +66,8 @@
     {
       "id": "apps",
       "type": "backend",
-      "label": "Grafana",
-      "sublabel": "Forward Auth upstream",
+      "label": "모니터링 UI",
+      "sublabel": "Grafana · Prometheus · Alertmanager",
       "pos": [
         1050,
         360
@@ -133,27 +106,13 @@
       ]
     },
     {
-      "id": "headscale",
-      "type": "security",
-      "label": "Headscale",
-      "sublabel": "등록 · ACL 제어",
-      "pos": [
-        390,
-        90
-      ],
-      "size": [
-        180,
-        68
-      ]
-    },
-    {
       "id": "eta-nginx",
       "type": "security",
       "label": "eta 공개 nginx",
-      "sublabel": "Nextcloud · Grafana proxy",
+      "sublabel": "공개 edge proxy",
       "pos": [
-        60,
-        620
+        390,
+        360
       ],
       "size": [
         180,
@@ -178,20 +137,6 @@
   "boundaries": [],
   "connections": [
     {
-      "id": "user-tailnet",
-      "from": "user",
-      "to": "tailnet",
-      "label": "VPN 데이터",
-      "variant": "emphasis"
-    },
-    {
-      "id": "tailnet-nginx",
-      "from": "tailnet",
-      "to": "internal-nginx",
-      "label": "내부 HTTPS",
-      "variant": "emphasis"
-    },
-    {
       "id": "nginx-apps",
       "from": "internal-nginx",
       "to": "apps",
@@ -213,86 +158,22 @@
       "variant": "security"
     },
     {
-      "id": "user-register",
-      "from": "user",
-      "to": "headscale",
-      "label": "VPN 등록",
-      "variant": "dashed"
-    },
-    {
-      "id": "headscale-oidc",
-      "from": "headscale",
-      "to": "authentik",
-      "label": "OIDC",
-      "variant": "security"
-    },
-    {
-      "id": "headscale-policy",
-      "from": "headscale",
-      "to": "tailnet",
-      "label": "ACL 제어",
-      "variant": "dashed",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "labelAt": [
-        480,
-        259
-      ]
-    },
-    {
-      "id": "public-nextcloud",
+      "id": "public-https",
       "from": "user",
       "to": "eta-nginx",
       "label": "공개 HTTPS",
-      "variant": "emphasis",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "labelAt": [
-        150,
-        524
-      ]
+      "variant": "emphasis"
     },
     {
-      "id": "public-grafana",
+      "id": "edge-rho",
       "from": "eta-nginx",
       "to": "internal-nginx",
-      "label": "Grafana TLS",
-      "variant": "security",
-      "fromSide": "top",
-      "toSide": "bottom",
-      "via": [
-        [
-          150,
-          560
-        ],
-        [
-          650,
-          560
-        ],
-        [
-          650,
-          460
-        ],
-        [
-          810,
-          460
-        ]
-      ],
-      "labelAt": [
-        650,
-        510
-      ]
+      "label": "wg-admin TLS",
+      "variant": "security"
     },
     {
       "id": "edge-oidc-app",
       "from": "eta-nginx",
-      "to": "oidc-apps",
-      "label": "Nextcloud만",
-      "variant": "emphasis"
-    },
-    {
-      "id": "private-oidc-apps",
-      "from": "tailnet",
       "to": "oidc-apps",
       "label": "cloud · vault",
       "variant": "emphasis",
@@ -337,16 +218,15 @@
       "dot": "rose",
       "title": "인증과 네트워크",
       "items": [
-        "OIDC 로그인과 네트워크 허가는 별도 조건",
-        "Vaultwarden runtime은 eta, tailnet proxy는 tau"
+        "모든 사용자 웹 경로는 공개 eta edge를 거침",
+        "Vaultwarden runtime과 edge는 모두 eta"
       ]
     },
     {
       "dot": "cyan",
       "title": "공개 예외",
       "items": [
-        "Nextcloud·Grafana는 공개와 tailnet에서 같은 URL 사용",
-        "Grafana 공개 경로는 인가 필수; Prometheus·Alertmanager는 내부",
+        "Grafana·Prometheus·Alertmanager 공개 경로는 rho에서 Authentik 인가 필수",
         "Nixbot은 별도 GitHub OAuth"
       ]
     }

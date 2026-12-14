@@ -2,13 +2,9 @@
 
 ## 접속
 
-**Q: VPN에 연결했는데 서비스에 접근이 안 됩니다.**
+**Q: 웹 서비스에 접근이 안 됩니다.**
 
-A: DNS가 올바르게 설정되었는지 확인합니다. `tailscale status`로 연결 상태를 확인하고, `nslookup cloud.sjanglab.org`로 DNS 해석이 되는지 테스트합니다.
-
-**Q: Tailscale 기기 이름이 `invalid-*`로 보입니다.**
-
-A: 기기 hostname에 한글, 공백, 밑줄, 특수문자가 포함되어 Headscale의 DNS 이름 규칙을 통과하지 못한 경우입니다. `lab-imac`처럼 영문 소문자/숫자/하이픈만 쓰는 이름으로 바꾸거나 관리자에게 rename을 요청하세요. 자세한 내용은 [VPN 설정](../guide/vpn-setup.md)을 참조하세요.
+A: 웹 서비스는 모두 eta의 공개 주소로 접속합니다. `nslookup cloud.sjanglab.org`가 eta 공인 IP `141.164.53.203`을 반환하는지 확인합니다. 로그인 화면에서 막히면 Authentik 계정에 역할이 지정되었는지 관리자에게 확인합니다.
 
 **Q: SSH 접속이 거부됩니다.**
 
@@ -34,7 +30,7 @@ eta는 공개키 인증만 허용합니다. 일반 `sshd` fail2ban jail은 10분
 
 **Q: Nextcloud에서 "Authentik으로 로그인" 버튼이 안 보입니다.**
 
-A: `https://cloud.sjanglab.org` 도메인으로 접속해야 합니다. 직접 IP 접근은 지원하지 않습니다. VPN 연결 여부와 관계없이 같은 URL을 사용합니다.
+A: `https://cloud.sjanglab.org` 도메인으로 접속해야 합니다. 직접 IP 접근은 지원하지 않습니다.
 
 ## 연구 환경
 

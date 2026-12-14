@@ -44,7 +44,7 @@
 
 - **위치**: 랩 내부 (NAT)
 - **내부 IP**: 10.80.169.40
-- **역할**: Nextcloud, Vaultwarden tailnet proxy, Nextcloud용 로컬 PostgreSQL, 로컬 Borg
+- **역할**: Nextcloud, Nextcloud용 로컬 PostgreSQL, 로컬 Borg
 - **CPU**: AMD Ryzen 5 9600X, 6 cores
 - **메모리**: 32GB
 - **태그**: `nat-behind`, `lab-network`, `kren-dns`

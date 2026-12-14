@@ -18,7 +18,7 @@
           "grafana",
           "audit"
         ],
-        "note": "sshd, nginx, Authentik, Headscale, PostgreSQL 감사 이벤트는 Loki에서 조회합니다."
+        "note": "sshd, nginx, Authentik, PostgreSQL 감사 이벤트는 Loki에서 조회합니다."
       },
       {
         "id": "metrics",
@@ -81,7 +81,7 @@
       "id": "audit",
       "type": "security",
       "label": "감사 이벤트",
-      "sublabel": "auth/ssh/headscale",
+      "sublabel": "auth/ssh",
       "pos": [
         245,
         105
