@@ -68,6 +68,7 @@ let
       "terraform/authentik/rustfs-secrets.yaml" = [ "psi" ];
       "terraform/authentik/paperless-secrets.yaml" = [ "tau" ];
       "modules/nextcloud/secrets.yaml" = [ "tau" ];
+      "modules/paperless/secrets.yaml" = [ "tau" ];
       "modules/nfs/secrets.yaml" = [ "psi" ];
       "modules/niks3/secrets.yaml" = [ "psi" ];
       "terraform/authentik/secrets.yaml" = [ ];

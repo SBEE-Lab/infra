@@ -86,6 +86,7 @@ in
     ../modules/monitoring/exporters/systemd-status.nix
     ../modules/n8n/reverse-proxy.nix
     ../modules/nextcloud/reverse-proxy.nix
+    ../modules/paperless/reverse-proxy.nix
     ../modules/acme/sync.nix
   ];
 
@@ -105,6 +106,12 @@ in
       domain = "vault.sjanglab.org";
       serviceName = "acme-sync-vaultwarden-to-tau";
       remoteUser = "acme-sync-vaultwarden";
+      remoteHost = hosts.tau.wg-admin;
+    }
+    {
+      domain = "paperless.sjanglab.org";
+      serviceName = "acme-sync-paperless-to-tau";
+      remoteUser = "acme-sync-paperless";
       remoteHost = hosts.tau.wg-admin;
     }
   ];

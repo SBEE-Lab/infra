@@ -11,6 +11,7 @@
     ../modules/monitoring/vector/monitor-services.nix
     ../modules/nextcloud
     ../modules/n8n
+    ../modules/paperless
     ../modules/vaultwarden/reverse-proxy.nix
   ];
 

@@ -6,6 +6,7 @@ let
     "cloud.sjanglab.org" = "nextcloud";
     "logging.sjanglab.org" = "grafana";
     "n8n.sjanglab.org" = "n8n";
+    "paperless.sjanglab.org" = "paperless";
     "status.sjanglab.org" = "gatus";
     "vault.sjanglab.org" = "vaultwarden";
   };
