@@ -13,6 +13,7 @@ in
         type = "prometheus_scrape";
         endpoints = [ "http://${exporter.host}:${toString exporter.port}/metrics" ];
         scrape_interval_secs = 60;
+        instance_tag = "instance";
       };
       transforms.fail2ban_metrics_tagged = {
         type = "remap";

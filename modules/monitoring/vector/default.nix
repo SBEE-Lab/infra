@@ -86,6 +86,7 @@ in
           type = "prometheus_scrape";
           endpoints = [ "http://127.0.0.1:${toString nginxExporter.port}${nginxExporter.telemetryPath}" ];
           scrape_interval_secs = 15;
+          instance_tag = "instance";
         };
       };
 
