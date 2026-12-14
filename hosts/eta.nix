@@ -69,12 +69,6 @@ in
       remoteUser = "acme-sync-logging";
       remoteHost = hosts.rho.wg-admin;
     }
-    {
-      domain = "vault.sjanglab.org";
-      serviceName = "acme-sync-vaultwarden-to-tau";
-      remoteUser = "acme-sync-vaultwarden";
-      remoteHost = hosts.tau.wg-admin;
-    }
   ];
 
   disko.rootDisk = "/dev/vda";

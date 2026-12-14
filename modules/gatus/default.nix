@@ -104,7 +104,6 @@ in
           (mkExtEndpoint "vLLM" "ai")
           # tau
           (mkExtEndpoint "Nextcloud" "apps")
-          (mkExtEndpoint "Vaultwarden" "apps")
           # rho
           (mkExtEndpoint "Gatus" "monitoring")
           (mkExtEndpoint "Grafana" "monitoring")
