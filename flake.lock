@@ -245,11 +245,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796873605,
-        "narHash": "sha256-uTykXdiLpmjsUIiIhipCmc1T3Brjf2ItyM6X8VUToL0=",
+        "lastModified": 1796928095,
+        "narHash": "sha256-43sFTJx+E9ntOQwBFhju3CZfC0hDJxZvcIRnxEXjCBw=",
         "owner": "Mic92",
         "repo": "gitea-mq",
-        "rev": "5cf177689b213c8e5f09afc1d4cb0f4827075f2e",
+        "rev": "7b4417b89cd3671ec165aee60e8c2c6dd5d91cb8",
         "type": "github"
       },
       "original": {
