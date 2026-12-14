@@ -155,7 +155,6 @@ eta의 Vector가 journald에서 수집해 이벤트를 분류합니다 (`modules
   - `blackbox_exporter`: eta blackbox exporter 자체 health
   - `alertmanager`: rho Alertmanager health (Alertmanager SOPS keys가 있을 때)
   - `blackbox_http`: `modules/monitoring/targets.nix`의 모든 서비스(Authentik, Nextcloud, Vaultwarden, Gatus, Grafana)를 eta에서 공개 HTTPS URL로 검사합니다. Grafana는 공개 HTTPS/login 경로를 검사하며 인증 후 dashboard 내용까지 검증하지는 않습니다.
-  - `blackbox_tcp`: eta vantage TCP probe for Upterm
   - `blackbox_icmp`: eta vantage ICMP probe for wg-admin host reachability
   - `nvidia-gpu`: psi GPU exporter
   - `postgresql`: rho/tau local postgres_exporter metrics relayed through Vector
@@ -248,7 +247,7 @@ healthchecks.io webhook integration은 아직 legacy Slack integration을 유지
 
 ### Gatus (eta)
 
-- Pull 방식: eta에서 직접 접근 가능한 서비스 (Authentik, Upterm 등)
+- Pull 방식: eta에서 직접 접근 가능한 서비스 (Authentik 등)
 - Push 방식: 내부 서비스가 로컬/사용자 경로를 확인한 뒤 상태 보고
 - 접근: eta 공개 vhost에서 Authentik Forward Auth로 보호. push API(`/api/v1/endpoints/*/external`)는 공개 경로에서 404이고 wg-admin `:8081`로만 받음
 - 저장소: SQLite (`/var/lib/gatus/gatus.sqlite`)로 재시작 후 uptime 유지

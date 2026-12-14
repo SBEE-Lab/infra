@@ -42,6 +42,5 @@ in
     sd
     nix-output-monitor
     tmux
-    upterm
   ];
 }

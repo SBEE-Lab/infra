@@ -6,7 +6,7 @@
 
 - **위치**: Vultr 클라우드
 - **공인 IP**: 141.164.53.203
-- **역할**: 게이트웨이, 인증, Vaultwarden, Stalwart, Gatus, Upterm relay, R2 Restic
+- **역할**: 게이트웨이, 인증, Vaultwarden, Stalwart, Gatus, R2 Restic
 - **CPU**: AMD EPYC Rome, 2 cores
 - **메모리**: 4GB
 - **스토리지**: 100GB 가상 디스크 (`/`, ext4)

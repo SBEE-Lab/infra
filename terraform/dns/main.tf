@@ -215,12 +215,3 @@ resource "cloudflare_dns_record" "vault" {
   comment = "Vaultwarden public edge (eta)"
 }
 
-resource "cloudflare_dns_record" "upterm" {
-  zone_id = data.sops_file.secrets.data["CLOUDFLARE_ZONE_ID"]
-  name    = "upterm.sjanglab.org"
-  content = "141.164.53.203"
-  type    = "A"
-  ttl     = 300
-  proxied = false
-  comment = "Upterm relay (eta)"
-}

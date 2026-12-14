@@ -13,7 +13,6 @@ SBEE Lab의 NixOS 기반 연구 인프라 문서입니다.
 |--------|-----|------|----------|
 | Nextcloud | [cloud.sjanglab.org](https://cloud.sjanglab.org) | 파일, 캘린더, 문서 협업 | 공개 |
 | Vaultwarden | [vault.sjanglab.org](https://vault.sjanglab.org) | 비밀번호 관리 | 공개 |
-| Upterm | [upterm.sjanglab.org](https://upterm.sjanglab.org) | 임시 터미널 공유 | 공개 relay |
 
 ## 어떤 가이드를 봐야 하나요?
 

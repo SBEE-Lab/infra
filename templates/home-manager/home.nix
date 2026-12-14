@@ -12,7 +12,6 @@
       htop
       btop
       tmux
-      upterm
       git
       gh
       rsync
@@ -31,29 +30,13 @@
       nix-direnv.enable = true;
     };
 
+    programs.zsh.enable = true;
+
     nix.package = pkgs.nix;
     nix.settings.extra-experimental-features = [
       "nix-command"
       "flakes"
     ];
-
-    programs.zsh = {
-      enable = true;
-      # Reuse one tmux session so reconnecting guests return to the same shell.
-      initContent = ''
-        upterm-tmux() {
-          if [ -z "$1" ]; then
-            echo "Usage: upterm-tmux <github-username>" >&2
-            return 1
-          fi
-          upterm host \
-            --github-user "$1" \
-            --server ssh://upterm.sjanglab.org:2323 \
-            --force-command 'tmux attach -t pair-programming' \
-            -- tmux new -A -s pair-programming
-        }
-      '';
-    };
 
     home.stateVersion = "25.11";
     home.username = username;

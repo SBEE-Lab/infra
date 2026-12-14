@@ -10,7 +10,7 @@
 
 | 인터페이스 | 용도 | 열린 포트 |
 |-----------|------|----------|
-| eta eth0 (퍼블릭) | public edge | TCP 80, 443, 10022, 2323, 50051; UDP 51820 |
+| eta eth0 (퍼블릭) | public edge | TCP 80, 443, 10022, 50051; UDP 51820 |
 | psi eth0 (퍼블릭) | WireGuard transport | UDP 51820; public TCP 없음 |
 | rho/tau eth0 (랩 내부 NAT) | LAN 및 WireGuard transport | tau TCP 80, 443; UDP 51820 |
 | wg-admin (WireGuard) | 신뢰된 호스트 간 관리·서비스 트래픽 | 모든 포트 |
@@ -19,12 +19,11 @@
 
 ### Bastion 아키텍처
 
-eta가 유일한 인터넷 노출 SSH 호스트입니다. Upterm relay도 eta의 `2323/tcp`에서만 외부에 노출됩니다. 다른 호스트(psi, rho, tau)는 `wg-admin` 인터페이스에서만 SSH를 수신합니다.
+eta가 유일한 인터넷 노출 SSH 호스트입니다. 다른 호스트(psi, rho, tau)는 `wg-admin` 인터페이스에서만 SSH를 수신합니다.
 
 ```mermaid
 flowchart LR
   inet["인터넷"] -- "포트 10022" --> eta["eta<br/>jump.sjanglab.org"]
-  inet -- "포트 2323" --> eta
   eta -- "wg-admin" --> psi["psi<br/>10.100.0.2"]
   eta -- "wg-admin" --> rho["rho<br/>10.100.0.3"]
   eta -- "wg-admin" --> tau["tau<br/>10.100.0.4"]
@@ -171,7 +170,6 @@ inv update-sops-files
 | `nixbot.sjanglab.org` | eta | eta (public edge), psi (동기화, service stack) |
 | `s3.sjanglab.org` | eta | eta (public edge), psi (동기화, RustFS) |
 | `mq.sjanglab.org` | eta | eta |
-| `upterm.sjanglab.org` | eta | eta |
 
 인증서 동기화: eta에서 발급 → `acme-sync` 서비스가 rsync로 대상 호스트에 전송 → systemd path unit이 변경 감지 → nginx 자동 리로드. Nixbot 수신 계정은 psi의 `acme-sync-nixbot`입니다.
 
