@@ -5,7 +5,7 @@
     ../modules/disko/xfs-root.nix
     ../modules/disko/xfs-mdadm.nix
     ../modules/wake-on-lan.nix
-    ../modules/postgresql/local.nix
+    ../modules/postgresql
     ../modules/backup/borg.nix
     ../modules/monitoring/vector/monitor-services.nix
     ../modules/nextcloud
