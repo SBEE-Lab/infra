@@ -31,6 +31,18 @@ let
     check_url ${lib.escapeShellArg check.url} ${lib.escapeShellArg (toString check.expectedStatus)}
   '';
 
+  # Gatus on eta restarts during deploys; retry so a restart is not reported as a failed check.
+  pushResult = ep: ''
+    ${pkgs.curl}/bin/curl -sf --max-time 10 \
+      --retry 5 --retry-connrefused --retry-delay 10 --retry-max-time 120 \
+      -X POST \
+      -G \
+      --data-urlencode "success=$success" \
+      --data-urlencode "error=$error" \
+      -H "Authorization: Bearer $GATUS_EXTERNAL_TOKEN" \
+      "${gatusApi}/api/v1/endpoints/${mkKey ep}/external"
+  '';
+
   mkPushScript =
     ep:
     let
@@ -57,13 +69,7 @@ let
             success=false
             error="$(${pkgs.systemd}/bin/systemctl show -p SubState --value ${ep.systemdService})"
           fi
-          ${pkgs.curl}/bin/curl -sf --max-time 10 \
-            -X POST \
-            -G \
-            --data-urlencode "success=$success" \
-            --data-urlencode "error=$error" \
-            -H "Authorization: Bearer $GATUS_EXTERNAL_TOKEN" \
-            "${gatusApi}/api/v1/endpoints/${mkKey ep}/external"
+          ${pushResult ep}
         ''
       else
         ''
@@ -86,13 +92,7 @@ let
           }
 
           ${lib.concatMapStringsSep "" mkUrlCheck checks}
-          ${pkgs.curl}/bin/curl -sf --max-time 10 \
-            -X POST \
-            -G \
-            --data-urlencode "success=$success" \
-            --data-urlencode "error=$error" \
-            -H "Authorization: Bearer $GATUS_EXTERNAL_TOKEN" \
-            "${gatusApi}/api/v1/endpoints/${mkKey ep}/external"
+          ${pushResult ep}
         ''
     );
 
