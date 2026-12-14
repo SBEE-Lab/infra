@@ -170,7 +170,7 @@ inv update-sops-files
 | 도메인 | 발급 호스트 | 사용 호스트 |
 |--------|-----------|-----------|
 | `auth.sjanglab.org` | eta | eta |
-| `vault.sjanglab.org` | eta | eta |
+| `vault.sjanglab.org` | eta | eta (public edge), tau (동기화) |
 | `hs.sjanglab.org` | eta | eta |
 | `cloud.sjanglab.org` | eta | tau (동기화) |
 | `logging.sjanglab.org` | eta | eta (public edge), rho (동기화, 인증·Grafana) |

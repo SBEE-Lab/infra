@@ -10,7 +10,7 @@ in
     ../gatus/check.nix
   ];
 
-  # The name has no public record; the local push check must hit this vhost.
+  # The public record points at eta; the local push check must hit this vhost.
   networking.hosts."127.0.0.1" = [ domain ];
 
   gatusCheck.push = [

@@ -72,6 +72,7 @@ in
     ../modules/authentik
     ../modules/stalwart
     ../modules/vaultwarden
+    ../modules/vaultwarden/edge.nix
     ./eta/restic
     ../modules/buildbot/edge-proxy.nix
     ../modules/gitea-mq
@@ -109,12 +110,6 @@ in
   ];
 
   disko.rootDisk = "/dev/vda";
-
-  # ACME certificates for internal services
-
-  services.sbee.nginx.localCertificates = {
-    "vault.sjanglab.org".group = "acme";
-  };
 
   networking.hostName = "eta";
 
