@@ -1,6 +1,6 @@
 # Provisioned Grafana dashboards
 # - infra.nix: high-level overview (Grafana home)
-# - hosts.nix: host/resource and tailnet node health
+# - hosts.nix: host/resource health
 # - apps.nix: user-facing app smoke/access status
 # - jobs.nix: batch/sync/backup status
 # - access-audit.nix: intrusion indicators, logins, attack pressure, audit drilldown

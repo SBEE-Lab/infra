@@ -12,22 +12,12 @@ let
   ];
 
   serviceTargets = import ../targets.nix;
-  httpTargets = lib.mapAttrsToList (service: target: {
+  blackboxHttpTargets = lib.mapAttrsToList (service: target: {
     inherit service;
     inherit (target) host response;
-    scope = if target.access == "public" then "public" else "tailnet";
-    hostname = builtins.head (lib.splitString "/" (lib.removePrefix "https://" target.url));
-    target =
-      if target.access == "public" then
-        target.url
-      else
-        lib.replaceStrings
-          [ (builtins.head (lib.splitString "/" (lib.removePrefix "https://" target.url))) ]
-          [ hosts.${target.probeHost or target.host}.wg-admin ]
-          target.url;
+    scope = "public";
+    target = target.url;
   }) serviceTargets;
-  blackboxHttpTargets = lib.filter (target: target.scope == "public") httpTargets;
-  blackboxTailnetHttpTargets = lib.filter (target: target.scope == "tailnet") httpTargets;
 
   blackboxTcpTargets = [
     {
@@ -53,20 +43,6 @@ let
     };
   };
 
-  mkBlackboxTailnetStaticConfig = target: {
-    targets = [ target.target ];
-    labels = {
-      inherit (target)
-        service
-        hostname
-        host
-        response
-        ;
-      probe_scope = "tailnet";
-      probe_module = if target.response == "observe" then "http_2xx_or_redirect" else "http_health";
-    };
-  };
-
   blackboxRelabelConfigs = [
     {
       source_labels = [ "__address__" ];
@@ -81,29 +57,6 @@ let
       replacement = "${hosts.eta.wg-admin}:9115";
     }
   ];
-
-  blackboxTailnetRelabelConfigs = [
-    {
-      source_labels = [ "probe_module" ];
-      target_label = "__param_module";
-    }
-    {
-      source_labels = [ "__address__" ];
-      target_label = "__param_target";
-    }
-    {
-      source_labels = [ "hostname" ];
-      target_label = "__param_hostname";
-    }
-    {
-      source_labels = [ "hostname" ];
-      target_label = "instance";
-    }
-    {
-      target_label = "__address__";
-      replacement = "${hosts.eta.wg-admin}:9115";
-    }
-  ];
 in
 {
   imports = [
@@ -111,7 +64,6 @@ in
     ../loki
     ../proxy/ingest.nix
     ../audit/ssh-access.nix
-    ../audit/tailnet-app-access.nix
     ../audit/digest.nix
     ../grafana
     ../prometheus
@@ -195,14 +147,6 @@ in
         scrape_interval = "60s";
         static_configs = builtins.map mkBlackboxStaticConfig blackboxHttpTargets;
         relabel_configs = blackboxRelabelConfigs;
-      }
-      {
-        job_name = "blackbox_tailnet_http";
-        metrics_path = "/probe";
-        params.module = [ "http_health" ];
-        scrape_interval = "60s";
-        static_configs = builtins.map mkBlackboxTailnetStaticConfig blackboxTailnetHttpTargets;
-        relabel_configs = blackboxTailnetRelabelConfigs;
       }
       {
         job_name = "blackbox_tcp";

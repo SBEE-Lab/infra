@@ -31,7 +31,6 @@ let
   ];
   ingressNetworks = [
     "unknown"
-    "tailnet"
     "wg-admin"
     "public"
   ];
@@ -353,9 +352,7 @@ in
 
             .ingress_network = "unknown"
             if .source_ip != "unknown" && .source_ip != "" {
-              if (ip_cidr_contains("100.64.0.0/10", .source_ip) ?? false) {
-                .ingress_network = "tailnet"
-              } else if (ip_cidr_contains("10.100.0.0/24", .source_ip) ?? false) {
+              if (ip_cidr_contains("10.100.0.0/24", .source_ip) ?? false) {
                 .ingress_network = "wg-admin"
                 # The edge appends the real client last; earlier entries are client-supplied.
                 hops = split(.forwarded_for, ",")

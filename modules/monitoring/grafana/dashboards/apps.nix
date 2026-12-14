@@ -175,7 +175,7 @@ in
         {
           refId = "A";
           datasource = prometheus;
-          expr = ''probe_success{job=~"blackbox_(http|tailnet_http|tcp)"}'';
+          expr = ''probe_success{job=~"blackbox_(http|tcp)"}'';
           instant = true;
           format = "table";
         }

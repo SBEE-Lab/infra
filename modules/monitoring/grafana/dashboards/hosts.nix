@@ -2,7 +2,7 @@
 # Host reachability, resources, storage health, and deployment state.
 { datasources }:
 let
-  inherit (datasources) prometheus loki;
+  inherit (datasources) prometheus;
   p = import ./panels.nix { inherit datasources; };
   inherit (p) grid;
   # Same mounts the disk alerts watch.
@@ -219,71 +219,6 @@ in
         }
       ];
     }
-    {
-      id = 7;
-      title = "Headscale node health";
-      type = "table";
-      datasource = loki;
-      gridPos = {
-        h = 8;
-        w = 24;
-        x = 0;
-        y = 24;
-      };
-      options = {
-        showHeader = true;
-        cellHeight = "sm";
-        footer.show = false;
-      };
-      transformations = [
-        {
-          id = "extractFields";
-          options = {
-            source = "Line";
-            format = "json";
-            replace = true;
-            keepTime = true;
-          };
-        }
-        {
-          id = "organize";
-          options = {
-            excludeByName = {
-              command = true;
-              event = true;
-              host = true;
-              log_type = true;
-              pid = true;
-              source_type = true;
-              stream = true;
-            };
-            indexByName = {
-              Time = 0;
-              node = 1;
-              health = 2;
-              health_reason = 3;
-              online = 4;
-              server = 5;
-              user = 6;
-              tags = 7;
-              ip_addresses = 8;
-            };
-            renameByName = {
-              health_reason = "reason";
-              ip_addresses = "IPs";
-            };
-          };
-        }
-      ];
-      targets = [
-        {
-          refId = "A";
-          datasource = loki;
-          expr = ''{log_type="headscale_nodes", event="node_snapshot"}'';
-        }
-      ];
-      timeFrom = "10m";
-    }
     (tablePanel {
       id = 8;
       title = "wg-admin reachability";
@@ -291,7 +226,7 @@ in
         h = 8;
         w = 24;
         x = 0;
-        y = 32;
+        y = 24;
       };
       expr = ''probe_success{job="blackbox_icmp"}'';
       transformations = [
@@ -321,7 +256,7 @@ in
     (p.row {
       id = 9;
       title = "Storage";
-      y = 40;
+      y = 32;
     })
     (p.table {
       id = 10;
@@ -362,7 +297,7 @@ in
     (p.row {
       id = 13;
       title = "Deployment";
-      y = 49;
+      y = 41;
     })
     (p.table {
       id = 14;

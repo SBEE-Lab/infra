@@ -64,22 +64,15 @@ let
       title = "Unclassified SSH logins (7d)";
       description = "Successful logins the correlator could not attribute to an admin peer, managed host, naru peer, or the public bastion.";
       ds = "loki";
-      pos = grid 0 1 6 4;
+      pos = grid 0 1 8 4;
       expr = ''sum(count_over_time({log_type="access_audit", event="ssh_login", path="unknown"}[7d])) or vector(0)'';
-    })
-    (p.stat {
-      id = 102;
-      title = "New tailnet nodes (7d)";
-      ds = "loki";
-      pos = grid 6 1 6 4;
-      expr = ''sum(count_over_time({log_type="headscale_nodes", event="node_added"}[7d])) or vector(0)'';
     })
     (p.stat {
       id = 103;
       title = "Sensitive paths served (7d)";
       description = "Public 2xx responses for dotfiles, VCS metadata, dependency manifests, or WordPress paths.";
       ds = "prometheus";
-      pos = grid 12 1 6 4;
+      pos = grid 8 1 8 4;
       expr = "sum(increase(nginx_public_sensitive_path_served_total[7d])) or vector(0)";
     })
     (p.stat {
@@ -87,7 +80,7 @@ let
       title = "Exploit symptom alerts";
       description = "Firing or pending process crash and public 5xx burst alerts.";
       ds = "prometheus";
-      pos = grid 18 1 6 4;
+      pos = grid 16 1 8 4;
       expr = ''count(ALERTS{alertname=~"ProcessCrash.*|PublicHttpServerErrorBurst"}) or vector(0)'';
     })
     (p.row {
@@ -177,7 +170,6 @@ let
   ];
 
   accessAuditSelector = ''{log_type="access_audit", event="ssh_login", host=~"$host", path=~"$path", ingress_network=~"$ingress_network", source_kind=~"$source_kind"}'';
-  tailnetAppSelector = ''{log_type="access_audit", event="tailnet_app_access", host=~"$host", service=~"$service", source_kind=~"$source_kind", status_class=~"$status_class"}'';
 
   labelVarFor =
     selector: name:
@@ -295,12 +287,10 @@ in
     to = "now";
   };
   templating.list = [
-    (labelVarFor ''{log_type="access_audit", event=~"ssh_login|tailnet_app_access"}'' "host")
+    (labelVarFor ''{log_type="access_audit", event="ssh_login"}'' "host")
     (labelVarFor ''{log_type="access_audit", event="ssh_login"}'' "path")
     (labelVarFor ''{log_type="access_audit", event="ssh_login"}'' "ingress_network")
-    (labelVarFor ''{log_type="access_audit", event=~"ssh_login|tailnet_app_access"}'' "source_kind")
-    (labelVarFor ''{log_type="access_audit", event="tailnet_app_access"}'' "service")
-    (labelVarFor ''{log_type="access_audit", event="tailnet_app_access"}'' "status_class")
+    (labelVarFor ''{log_type="access_audit", event="ssh_login"}'' "source_kind")
   ];
   annotations.list = [ ];
   panels =
@@ -667,173 +657,6 @@ in
         };
       })
       (row {
-        id = 11;
-        title = "Tailnet app access";
-        y = 50;
-      })
-      {
-        id = 19;
-        title = "Tailnet app access by service";
-        type = "timeseries";
-        datasource = loki;
-        gridPos = {
-          h = 8;
-          w = 8;
-          x = 0;
-          y = 51;
-        };
-        fieldConfig.defaults = {
-          custom.drawStyle = "bars";
-          custom.fillOpacity = 60;
-          min = 0;
-        };
-        targets = [
-          {
-            refId = "A";
-            datasource = loki;
-            expr = "sum by (service) (count_over_time(${tailnetAppSelector}[$__auto]))";
-            legendFormat = "{{service}}";
-          }
-        ];
-      }
-      {
-        id = 20;
-        title = "Tailnet app status classes";
-        type = "timeseries";
-        datasource = loki;
-        gridPos = {
-          h = 8;
-          w = 8;
-          x = 8;
-          y = 51;
-        };
-        fieldConfig.defaults = {
-          custom.drawStyle = "bars";
-          custom.fillOpacity = 60;
-          min = 0;
-        };
-        targets = [
-          {
-            refId = "A";
-            datasource = loki;
-            expr = "sum by (status_class) (count_over_time(${tailnetAppSelector}[$__auto]))";
-            legendFormat = "{{status_class}}";
-          }
-        ];
-      }
-      {
-        id = 21;
-        title = "Tailnet app access by source kind";
-        type = "timeseries";
-        datasource = loki;
-        gridPos = {
-          h = 8;
-          w = 8;
-          x = 16;
-          y = 51;
-        };
-        fieldConfig.defaults = {
-          custom.drawStyle = "bars";
-          custom.fillOpacity = 60;
-          min = 0;
-        };
-        targets = [
-          {
-            refId = "A";
-            datasource = loki;
-            expr = "sum by (source_kind) (count_over_time(${tailnetAppSelector}[$__auto]))";
-            legendFormat = "{{source_kind}}";
-          }
-        ];
-      }
-      (jsonTable {
-        id = 22;
-        title = "Recent tailnet app access";
-        gridPos = {
-          h = 10;
-          w = 24;
-          x = 0;
-          y = 59;
-        };
-        expr = tailnetAppSelector;
-        exclude = {
-          emitter_host = true;
-          event = true;
-          host = true;
-          ingress_network = true;
-          log_type = true;
-          message = true;
-          request_id = true;
-          source_tags = true;
-          user_agent = true;
-        };
-        index = {
-          Time = 0;
-          target_host = 1;
-          service = 2;
-          source_headscale_user = 3;
-          source_node = 4;
-          source_ip = 5;
-          http_method = 6;
-          request_path = 7;
-          status = 8;
-          status_class = 9;
-          correlation_status = 10;
-        };
-        rename = {
-          target_host = "target host";
-          source_headscale_user = "headscale user";
-          source_node = "source node";
-          source_ip = "source IP";
-          http_method = "method";
-          request_path = "path";
-          status_class = "status class";
-          correlation_status = "correlation";
-        };
-      })
-      (jsonTable {
-        id = 23;
-        title = "Unknown tailnet app sources";
-        gridPos = {
-          h = 6;
-          w = 24;
-          x = 0;
-          y = 69;
-        };
-        expr = ''{log_type="access_audit", event="tailnet_app_access", source_kind="unknown", host=~"$host", service=~"$service", status_class=~"$status_class"}'';
-        exclude = {
-          emitter_host = true;
-          event = true;
-          host = true;
-          ingress_network = true;
-          log_type = true;
-          message = true;
-          request_id = true;
-          source_kind = true;
-          source_tags = true;
-          user_agent = true;
-        };
-        index = {
-          Time = 0;
-          target_host = 1;
-          service = 2;
-          source_ip = 3;
-          http_method = 4;
-          request_path = 5;
-          status = 6;
-          status_class = 7;
-          correlation_status = 8;
-        };
-        rename = {
-          target_host = "target host";
-          source_ip = "source IP";
-          http_method = "method";
-          request_path = "path";
-          status_class = "status class";
-          correlation_status = "correlation";
-        };
-      })
-      (row {
         id = 24;
         title = "Authentik";
         y = 75;
@@ -942,74 +765,6 @@ in
             refId = "A";
             datasource = loki;
             expr = ''{log_type="authentik", event=~"admin_change|policy_error|forward_auth_deny"} | json | line_format "{{.action}} {{.user}} {{.message}}"'';
-          }
-        ];
-      }
-      (row {
-        id = 16;
-        title = "Headscale";
-        y = 92;
-      })
-      (jsonTable {
-        id = 17;
-        title = "Node inventory (latest snapshots)";
-        gridPos = {
-          h = 8;
-          w = 24;
-          x = 0;
-          y = 93;
-        };
-        timeFrom = "10m";
-        expr = ''{log_type="headscale_nodes", event="node_snapshot"}'';
-        exclude = {
-          event = true;
-          host = true;
-          log_type = true;
-          node_id = true;
-        };
-        index = {
-          Time = 0;
-          node = 1;
-          health = 2;
-          health_reason = 3;
-          online = 4;
-          server = 5;
-          user = 6;
-          tags = 7;
-          ip_addresses = 8;
-          last_seen_seconds = 9;
-          expiry_seconds = 10;
-        };
-        rename = {
-          health_reason = "reason";
-          ip_addresses = "IPs";
-          last_seen_seconds = "last seen";
-          expiry_seconds = "expiry";
-        };
-      })
-      {
-        id = 18;
-        title = "Control-plane events";
-        type = "logs";
-        datasource = loki;
-        gridPos = {
-          h = 9;
-          w = 24;
-          x = 0;
-          y = 101;
-        };
-        options = {
-          showTime = true;
-          showLabels = false;
-          wrapLogMessage = true;
-          enableLogDetails = true;
-          sortOrder = "Descending";
-        };
-        targets = [
-          {
-            refId = "A";
-            datasource = loki;
-            expr = ''{log_type="headscale"} | json | line_format "{{.event}} {{.message}}"'';
           }
         ];
       }

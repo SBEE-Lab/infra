@@ -66,10 +66,10 @@ in
     (p.stat {
       id = 2;
       title = "Intrusion indicators (7d)";
-      description = "Unclassified SSH logins plus newly registered tailnet nodes. Open Security & audit for the events.";
+      description = "Unclassified SSH logins. Open Security & audit for the events.";
       ds = "loki";
       pos = grid 6 0 6 4;
-      expr = ''(sum(count_over_time({log_type="access_audit", path="unknown"}[7d])) or vector(0)) + (sum(count_over_time({log_type="headscale_nodes", event="node_added"}[7d])) or vector(0))'';
+      expr = ''sum(count_over_time({log_type="access_audit", path="unknown"}[7d])) or vector(0)'';
     })
     (p.stat {
       id = 3;
@@ -127,22 +127,8 @@ in
       id = 7;
       title = "Prometheus targets down";
       ds = "prometheus";
-      pos = grid 16 8 4 4;
+      pos = grid 16 8 8 4;
       expr = "count(up == 0) or vector(0)";
-    })
-    (p.stat {
-      id = 8;
-      title = "Headscale nodes online";
-      ds = "loki";
-      pos = grid 20 8 4 4;
-      thresholds = p.steps [
-        [
-          "blue"
-          null
-        ]
-      ];
-      # Summary snapshots avoid double-counting repeated per-node inventory rows.
-      expr = ''last_over_time({log_type="headscale_nodes", event="nodes_summary"} | json | unwrap online_count [10m])'';
     })
   ];
 }

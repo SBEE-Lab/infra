@@ -66,7 +66,7 @@ let
     };
     annotations = {
       summary = "Service access check failed";
-      description = "${service}: ${target.access} access check failed; inspect probe details and application logs. This is not a full functional test.";
+      description = "${service}: public access check failed; inspect probe details and application logs. This is not a full functional test.";
       runbook_url = runbook;
     };
   }) alertingTargets;
@@ -336,23 +336,9 @@ in
                 };
               }
               {
-                alert = "HeadscaleNodeAdded";
-                expr = newEvents null "headscale_nodes_added_total" "15m";
-                for = "0m";
-                # Members register their own devices, so a new node is a review item, not a page.
-                labels = opsWarning // {
-                  signal = "audit";
-                };
-                annotations = {
-                  summary = "A node joined the tailnet";
-                  description = "Confirm the new node in the Security & audit dashboard belongs to a known member and device.";
-                  runbook_url = runbook;
-                };
-              }
-              {
                 alert = "GatusCheckFailing";
                 # Blackbox or dedicated rules already cover the excluded names.
-                expr = ''gatus_results_endpoint_success{name!~"Nextcloud.*|Vaultwarden|Authentik|Headscale|Upterm|Gatus|Grafana|PostgreSQL.*"} == 0'';
+                expr = ''gatus_results_endpoint_success{name!~"Nextcloud.*|Vaultwarden.*|Authentik|Upterm|Gatus|Grafana|PostgreSQL.*"} == 0'';
                 for = "30m";
                 labels = opsWarning // {
                   signal = "gatus";

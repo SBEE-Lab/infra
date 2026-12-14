@@ -16,7 +16,6 @@ let
       "prometheus-postgres-exporter"
       "postgresql-replication-audit"
       "ssh-access-audit"
-      "tailnet-app-access-audit"
     ];
     tau = [
       "loki"
@@ -27,7 +26,6 @@ let
     rho = [
       "postgresql-replication-audit"
       "ssh-access-audit"
-      "tailnet-app-access-audit"
     ];
   };
   disableUnits =

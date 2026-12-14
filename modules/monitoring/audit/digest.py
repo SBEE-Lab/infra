@@ -102,16 +102,8 @@ class Digest:
         indicators = (
             "*Intrusion indicators — every value should be 0*\n"
             f"Unclassified SSH logins: *{self.total('unclassified logins', self.loki, f'sum(count_over_time({{log_type="access_audit", event="ssh_login", path="unknown"}}{week}))')}*\n"
-            f"New tailnet nodes: *{self.total('new nodes', self.loki, f'sum(count_over_time({{log_type="headscale_nodes", event="node_added"}}{week}))')}*\n"
             f"Sensitive paths served: *{self.total('sensitive paths', self.prom, 'sum(increase(nginx_public_sensitive_path_served_total[7d]))')}*\n"
             f"Exploit symptom alerts fired: *{self.total('exploit alerts', self.prom, 'count(max_over_time(ALERTS{alertname=~"ProcessCrashed|ProcessCrashLoop|PublicHttpServerErrorBurst", alertstate="firing"}[7d]))')}*"
-        )
-        new_nodes = "*New tailnet nodes*\n" + self.table(
-            "new node list",
-            self.loki,
-            f'sum by (node, user, tags) (count_over_time({{log_type="headscale_nodes", event="node_added"}} | json node, user, tags{week}))',
-            ("node", "user", "tags"),
-            15,
         )
         logins = "*Successful SSH logins by origin*\n" + self.table(
             "login origins",
@@ -144,7 +136,7 @@ class Digest:
             )
         )
         links = f"<{GRAFANA}/d/sjanglab-access-audit|Security & audit> · <{GRAFANA}/d/sjanglab-edge|Public edge>"
-        sections = [indicators, new_nodes, logins, pressure, links]
+        sections = [indicators, logins, pressure, links]
         if self.failures:
             sections.append(
                 "*:warning: Queries failed — numbers above may be incomplete*\n"

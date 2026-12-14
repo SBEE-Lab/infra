@@ -44,11 +44,10 @@
         ingestion_burst_size_mb = 16;
 
         # Audit, raw access, and Nextcloud streams keep 90 days so incident review can reach
-        # back past a disclosure; headscale_nodes snapshots are
-        # repetitive state and stay on the 7-day default.
+        # back past a disclosure.
         retention_stream = [
           {
-            selector = ''{log_type=~"ssh|ssh_bastion|access_audit|audit|authentik|headscale|postgresql_audit|nginx_access|nextcloud"}'';
+            selector = ''{log_type=~"ssh|ssh_bastion|access_audit|audit|authentik|postgresql_audit|nginx_access|nextcloud"}'';
             priority = 1;
             period = "2160h"; # 90 days
           }
