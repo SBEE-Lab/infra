@@ -76,7 +76,6 @@ in
       group = "storage";
       conditions = [
         "[STATUS] == 200"
-        "[CERTIFICATE_EXPIRATION] > 720h"
       ];
     }
   ];

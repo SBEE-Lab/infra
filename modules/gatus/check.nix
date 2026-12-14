@@ -108,10 +108,7 @@ let
       };
       conditions = lib.mkOption {
         type = lib.types.listOf lib.types.str;
-        default = [
-          "[STATUS] == 200"
-          "[CERTIFICATE_EXPIRATION] > 720h"
-        ];
+        default = [ "[STATUS] == 200" ];
       };
     };
   };

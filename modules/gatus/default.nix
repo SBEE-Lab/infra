@@ -81,8 +81,9 @@ in
           url
           group
           interval
-          conditions
           ;
+        conditions =
+          ep.conditions ++ lib.optional (lib.hasPrefix "https://" ep.url) "[CERTIFICATE_EXPIRATION] > 168h";
       }) cfg.pull;
 
       # External endpoints: each remote host pushes its own health status

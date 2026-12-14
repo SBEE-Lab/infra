@@ -96,7 +96,6 @@ in
       # Every repository requires a login, so a healthy registry challenges.
       conditions = [
         "[STATUS] == 401"
-        "[CERTIFICATE_EXPIRATION] > 720h"
       ];
     }
   ];

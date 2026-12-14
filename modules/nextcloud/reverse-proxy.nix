@@ -34,7 +34,6 @@ in
       group = "apps";
       conditions = [
         "[STATUS] == 200"
-        "[CERTIFICATE_EXPIRATION] > 720h"
         "[BODY].needsDbUpgrade == false"
       ];
     }
