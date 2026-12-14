@@ -93,7 +93,7 @@
     {
       "id": "apps",
       "type": "backend",
-      "label": "n8n · Grafana",
+      "label": "Grafana",
       "sublabel": "Forward Auth upstream",
       "pos": [
         1050,
@@ -347,7 +347,6 @@
       "items": [
         "Nextcloud·Grafana는 공개와 tailnet에서 같은 URL 사용",
         "Grafana 공개 경로는 인가 필수; Prometheus·Alertmanager는 내부",
-        "n8n 공개 edge는 webhook·health만 허용; UI는 tailnet",
         "Nixbot은 별도 GitHub OAuth"
       ]
     }

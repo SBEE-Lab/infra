@@ -279,7 +279,7 @@
       "id": "tau-apps",
       "type": "backend",
       "label": "tau 앱",
-      "sublabel": "Nextcloud · n8n",
+      "sublabel": "Nextcloud",
       "pos": [
         930,
         625
@@ -611,6 +611,7 @@
     },
     {
       "id": "psi-borg",
+      "labelDx": -16,
       "from": "psi-ci",
       "to": "local-borg",
       "label": "각 로컬 SSD·SQL",
@@ -683,7 +684,7 @@
       "items": [
         "psi: Nixbot, niks3, BioDB",
         "rho: PostgreSQL primary, Grafana, Loki",
-        "tau: Nextcloud, n8n, PostgreSQL standby; Vaultwarden proxy"
+        "tau: Nextcloud, PostgreSQL standby; Vaultwarden proxy"
       ]
     },
     {

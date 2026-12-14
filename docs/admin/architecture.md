@@ -17,7 +17,7 @@ graph LR
   eta["<b>eta</b><br/>게이트웨이 · 인증<br/>nginx · Authentik · Headscale · gitea-mq"]
   psi["<b>psi</b><br/>GPU · CI/CD<br/>Nixbot · Harmonia · BioDB · 로컬 Borg"]
   rho["<b>rho</b><br/>DB · 모니터링<br/>PostgreSQL primary · Grafana · Loki · 로컬 Borg"]
-  tau["<b>tau</b><br/>앱 · 로컬 DB<br/>Nextcloud · n8n · 로컬 Borg"]
+  tau["<b>tau</b><br/>앱 · 로컬 DB<br/>Nextcloud · 로컬 Borg"]
   r2["Cloudflare R2<br/>eta Restic 저장소"]
 
   eta -- "인증서 동기화" --> psi & rho & tau
@@ -30,7 +30,7 @@ graph LR
 | **eta** | Vultr VPS | nginx 리버스 프록시, Authentik SSO, Headscale VPN, gitea-mq, Vaultwarden, Gatus, Upterm relay, ACME 인증서 |
 | **psi** | KREN 베어메탈 | Nixbot+PostgreSQL+nginx/TLS, Harmonia 캐시, Apptainer, db-sync, 로컬 Borg; workspace 16TB RAID0, data 30TB usable RAID1 |
 | **rho** | 랩 내부 베어메탈 | PostgreSQL primary, Grafana, Prometheus, Loki, Vector, 로컬 Borg; `/srv` 2TB usable RAID1 |
-| **tau** | 랩 내부 베어메탈 | Nextcloud, Collabora, n8n, Vaultwarden tailnet proxy, Nextcloud·n8n용 로컬 PostgreSQL, 로컬 Borg; `/srv` 2TB usable RAID1 |
+| **tau** | 랩 내부 베어메탈 | Nextcloud, Collabora, Vaultwarden tailnet proxy, Nextcloud용 로컬 PostgreSQL, 로컬 Borg; `/srv` 2TB usable RAID1 |
 
 각 bare-metal 호스트의 Borg는 해당 시스템 SSD와 SQL 덤프를 같은 호스트의 HDD에 저장합니다. 홈·workspace·HDD data·live PGDATA는 제외되며 RAID1이 독립적인 백업을 대신하지 않습니다. eta는 R2 Restic으로 DB·Vaultwarden을 보호합니다. 상세 범위는 [백업](backup.md)을 따릅니다.
 
@@ -42,7 +42,7 @@ graph LR
 flowchart LR
   user["사용자"] --> vpn["Tailscale VPN · ACL"]
   vpn --> nginx["내부 nginx"]
-  nginx --> auth["Authentik Forward Auth<br/>n8n · Grafana 등"]
+  nginx --> auth["Authentik Forward Auth<br/>Grafana 등"]
   auth --> svc["허용된 upstream"]
   user --> oidc["앱의 OIDC 로그인<br/>Nextcloud · Vaultwarden"]
   oidc -. "인증" .-> authentik["Authentik"]

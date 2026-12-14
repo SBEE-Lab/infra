@@ -35,7 +35,7 @@ services.sbee.nginx.streamProxies.example = {
 };
 ```
 
-경로 allowlist, 인증 예외, 업로드 제한, buffering·timeout은 서비스 옆에 유지합니다. 예를 들어 n8n 공개 edge는 webhook·health 경로만 허용하며 UI 접근은 tailnet으로 제한합니다.
+경로 allowlist, 인증 예외, 업로드 제한, buffering·timeout은 서비스 옆에 유지합니다.
 
 ## 내부 endpoint
 

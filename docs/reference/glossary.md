@@ -23,12 +23,10 @@
 | **invoke** | Python 태스크 러너 (`tasks.py`) |
 | **Magic DNS** | Tailscale/Headscale의 자동 DNS 해석 기능 |
 | **MCP** | Model Context Protocol. AI 도구가 외부 서비스와 통신하는 프로토콜 |
-| **n8n** | 노코드 워크플로우 자동화 플랫폼 |
 | **Nextcloud** | 자체 호스팅 파일 동기화, 캘린더, 문서 협업 플랫폼 |
 | **NixOS** | 선언적 Linux 배포판 |
 | **nix-ld** | NixOS에서 동적 링크 라이브러리를 제공하는 호환성 레이어 |
 | **OIDC** | OpenID Connect. OAuth 2.0 기반 인증 프로토콜 |
-| **Ollama** | 로컬 LLM 추론 서버. 현재 운영 배포에서는 비활성 |
 | **sops-nix** | NixOS에서 sops 암호화 시크릿을 관리하는 도구 |
 | **Tailscale** | WireGuard 기반 메시 VPN 클라이언트 |
 | **Telegraf** | 호스트 메트릭 수집 에이전트. Prometheus가 scrape하는 엔드포인트를 노출 |

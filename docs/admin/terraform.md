@@ -43,7 +43,6 @@ Terraform은 Authentik의 구조(그룹, 앱 접근 binding, 앱, source, flow, 
 | Nextcloud | OIDC provider/client, group·quota claim mapping |
 | Vaultwarden | OIDC provider/client |
 | RustFS | admins 전용 OIDC provider/client, `rustfs_policy` claim mapping |
-| n8n | admins·researchers Forward Auth |
 | Grafana/logging | admins Forward Auth |
 | Gatus/status | 구성원 Forward Auth |
 

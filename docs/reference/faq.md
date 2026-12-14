@@ -36,10 +36,6 @@ eta는 공개키 인증만 허용합니다. 일반 `sshd` fail2ban jail은 10분
 
 A: `https://cloud.sjanglab.org` 도메인으로 접속해야 합니다. 직접 IP 접근은 지원하지 않습니다. VPN 연결 여부와 관계없이 같은 URL을 사용합니다.
 
-**Q: n8n에서 외부 웹훅이 작동하지 않습니다.**
-
-A: 외부에서 접근 가능한 웹훅 URL은 `https://n8n.sjanglab.org/webhook/...`입니다. eta를 통해 외부로 노출됩니다.
-
 ## 연구 환경
 
 **Q: GPU를 다른 사람이 사용 중입니다.**

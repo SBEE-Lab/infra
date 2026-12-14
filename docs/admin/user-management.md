@@ -127,14 +127,14 @@ ______________________________________________________________________
 
 ## Part 2: Authentik 사용자 관리 (SSO/ACL)
 
-Authentik은 웹 서비스(Nextcloud, Vaultwarden, n8n)의 SSO 인증과 Headscale VPN 접근 제어를 담당합니다. Headscale 사람 계정은 Terraform에서 사전 생성하지 않고, Authentik 그룹 인가를 통과한 사용자의 첫 VPN 로그인 때 OIDC identity로 생성됩니다.
+Authentik은 웹 서비스(Nextcloud, Vaultwarden)의 SSO 인증과 Headscale VPN 접근 제어를 담당합니다. Headscale 사람 계정은 Terraform에서 사전 생성하지 않고, Authentik 그룹 인가를 통과한 사용자의 첫 VPN 로그인 때 OIDC identity로 생성됩니다.
 
 ### 그룹 구조
 
 | Authentik 그룹 | Headscale ACL 접근 | 서비스 |
 |----------------|-------------------|--------|
 | `sjanglab-admins` | `tag:ai` + `tag:apps` + `tag:monitoring` | 전체 |
-| `sjanglab-researchers` | `tag:apps` (member) | Nextcloud, Vaultwarden, n8n |
+| `sjanglab-researchers` | `tag:apps` (member) | Nextcloud, Vaultwarden |
 | `sjanglab-students` | `tag:apps` (member) | Nextcloud, Vaultwarden |
 
 > Nextcloud는 public edge에서도 접근 가능하지만 OIDC 인증이 필요합니다. Vaultwarden은 tau의 tailnet proxy를 사용하므로 Headscale VPN과 Authentik 계정이 모두 필요합니다.

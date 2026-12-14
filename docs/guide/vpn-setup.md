@@ -1,6 +1,6 @@
 # VPN 설정
 
-Vaultwarden과 n8n UI 등 내부 웹 서비스는 Headscale(Tailscale 호환) VPN을 통해 접근합니다. Nextcloud와 Upterm relay는 VPN 없이도 접근할 수 있습니다.
+Vaultwarden 등 내부 웹 서비스는 Headscale(Tailscale 호환) VPN을 통해 접근합니다. Nextcloud와 Upterm relay는 VPN 없이도 접근할 수 있습니다.
 
 ## 1. Tailscale 설치
 
@@ -122,7 +122,7 @@ VPN 연결 후 Magic DNS로 내부 서비스에 접근할 수 있습니다. Next
 ```mermaid
 flowchart LR
   user["사용자<br/>Tailscale VPN"] -. "등록 · 제어" .-> hs["Headscale<br/>hs.sjanglab.org"]
-  user -- "tailnet 데이터 경로" --> tau["tau (100.64.0.3)<br/>Nextcloud · n8n · Vaultwarden proxy"]
+  user -- "tailnet 데이터 경로" --> tau["tau (100.64.0.3)<br/>Nextcloud · Vaultwarden proxy"]
   internet["VPN 없는 사용자"] --> eta_edge["eta public edge<br/>Nextcloud"]
   eta_edge --> tau
   internet --> upterm["eta<br/>Upterm relay"]
@@ -132,7 +132,6 @@ flowchart LR
 |--------|---------|--------|--------|
 | `cloud.sjanglab.org` | 100.64.0.3 | tau | Nextcloud |
 | `vault.sjanglab.org` | 100.64.0.3 | tau | Vaultwarden |
-| `n8n.sjanglab.org` | 100.64.0.3 | tau | n8n |
 | `upterm.sjanglab.org` | 141.164.53.203 | eta | Upterm relay |
 
 Vaultwarden의 실제 서비스는 eta에 있고 위 tau 주소는 tailnet reverse proxy입니다.
@@ -142,7 +141,7 @@ Vaultwarden의 실제 서비스는 eta에 있고 위 tau 주소는 tailnet rever
 | 대상 | 접근 가능 서비스 |
 |------|----------------|
 | 관리자 | 앱 + 모니터링 + AI 관리 포트 |
-| 그 외 VPN 사용자 | 앱 (Nextcloud, Vaultwarden, n8n) + 서버 SSH |
+| 그 외 VPN 사용자 | 앱 (Nextcloud, Vaultwarden) + 서버 SSH |
 
 ACL 권한은 서비스 활성화나 모든 AI API 접근을 보장하지 않습니다. 서비스별 제공 상태와 별도 source 제한도 확인합니다.
 

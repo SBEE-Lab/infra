@@ -32,7 +32,6 @@ sudo ak create_recovery_key 5 akadmin    # 유효 시간은 분 단위
 | Headscale | OIDC | VPN 로그인 시 그룹 기반 접근 제어 |
 | Nextcloud | OIDC (`user_oidc`) | SSO 로그인 |
 | Vaultwarden | OIDC (PKCE) | SSO 로그인 |
-| n8n | Forward Auth | 관리자/연구원용 워크플로우 UI (Headscale ACL + Forward Auth 이중 보호) |
 | Grafana | Forward Auth | 공개 HTTPS + `sjanglab-admins` 인가; 신규 Grafana 계정은 Viewer |
 | Gatus | Forward Auth | 공개 HTTPS + 구성원(admins·researchers·students) 인가 상태 페이지 |
 | Nixbot | GitHub OAuth | CI/CD 대시보드 접근 |
@@ -49,14 +48,14 @@ sudo ak create_recovery_key 5 akadmin    # 유효 시간은 분 단위
 
 ### Forward Auth 흐름
 
-n8n 등 Forward Auth를 사용하는 서비스의 인증 흐름:
+Forward Auth를 사용하는 서비스의 인증 흐름:
 
 ```mermaid
 sequenceDiagram
   participant U as 사용자
   participant N as nginx
   participant A as Authentik outpost<br/>(10.100.0.1:9000)
-  participant S as 서비스 (n8n 등)
+  participant S as 서비스
 
   U->>N: 요청
   N->>A: 인증 확인 (/outpost.goauthentik.io/auth)
@@ -79,7 +78,7 @@ Authentik outpost는 `wg-admin` 인터페이스(포트 9000)에서만 접근 가
 | 그룹 | 용도 | Headscale ACL 태그 |
 |------|------|-------------------|
 | `sjanglab-admins` | 전체 접근 권한 | `tag:ai`, `tag:apps`, `tag:monitoring` |
-| `sjanglab-researchers` | 앱 + n8n·Neko | `tag:apps` (member) |
+| `sjanglab-researchers` | 앱 + Neko | `tag:apps` (member) |
 | `sjanglab-students` | 앱 | `tag:apps` (member) |
 | `sjanglab-staff` | 행정 업무 | VPN 없음 |
 | `sjanglab-office` | Paperless 문서 업무. 역할 그룹에 더해 넣음 | 없음. 역할 그룹을 따름 |

@@ -19,7 +19,6 @@ nav = [
     { "첫 로그인" = "guide/first-login.md" },
     { "Nextcloud" = "guide/nextcloud.md" },
     { "Vaultwarden" = "guide/vaultwarden.md" },
-    { "n8n" = "guide/n8n.md" },
     { "Upterm" = "guide/upterm.md" },
   ] },
   { "연구·개발 환경" = [

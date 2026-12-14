@@ -47,7 +47,7 @@ ACL 그룹은 `sjanglab-admins` 하나이며, 관리자 계정 목록은 `terraf
 |------|----------|------|
 | `tag:server` | `sjanglab-admins` | 서버 노드 |
 | `tag:ai` | `sjanglab-admins` | AI 서비스용 정책 태그; 현재 서비스 endpoint 없음 |
-| `tag:apps` | `sjanglab-admins` | 앱 서비스 (Nextcloud, n8n, Vaultwarden) |
+| `tag:apps` | `sjanglab-admins` | 앱 서비스 (Nextcloud, Vaultwarden) |
 | `tag:monitoring` | `sjanglab-admins` | 모니터링 (Grafana) |
 
 ### ACL 정책 관리 { #acl-policy }
@@ -72,7 +72,7 @@ Headscale은 `policy.mode = "database"`로 동작합니다. ACL 변경 후 즉�
 | eta | 80, 443, 10022 (공개키 SSH), 2323 (Upterm relay) | 10022, 8000 (Vaultwarden), 8081 (Gatus) |
 | psi | — | 80/443 (Nixbot·캐시 upstream), 10022, 5432 (PostgreSQL) |
 | rho | — | 10022, 443 (인증 nginx; Grafana public edge의 upstream), 5432 (PostgreSQL), 3100/9090 (ingest만) |
-| tau | — | 10022, 5678 (n8n 웹훅) |
+| tau | — | 10022 |
 
 ## ACME 인증서
 

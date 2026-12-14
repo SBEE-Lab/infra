@@ -173,7 +173,6 @@ inv update-sops-files
 | `vault.sjanglab.org` | eta | eta |
 | `hs.sjanglab.org` | eta | eta |
 | `cloud.sjanglab.org` | eta | tau (동기화) |
-| `n8n.sjanglab.org` | eta | tau (동기화) |
 | `logging.sjanglab.org` | eta | eta (public edge), rho (동기화, 인증·Grafana) |
 | `status.sjanglab.org` | eta | eta |
 | `nixbot.sjanglab.org` | eta | eta (public edge), psi (동기화, service stack) |
