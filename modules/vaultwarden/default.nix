@@ -13,6 +13,7 @@
 
       # SSO/OIDC
       SSO_ENABLED = true;
+      SSO_ONLY = true;
       SSO_AUTHORITY = "https://auth.sjanglab.org/application/o/vaultwarden/";
       SSO_CLIENT_ID = "OfBSHOHF0txEZzpJgZAIahUAjfHSQQ18xNWGwyNV";
       SSO_SCOPES = "email profile openid offline_access";

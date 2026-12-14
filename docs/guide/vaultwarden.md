@@ -10,7 +10,7 @@
 
 ## 로그인
 
-Authentik SSO로 로그인합니다. "Enterprise SSO" 버튼을 사용합니다.
+Authentik SSO로만 로그인합니다. "Enterprise SSO" 버튼을 사용합니다. 마스터 비밀번호는 로그인 뒤 보관함을 여는 데만 씁니다.
 
 ## 사용 방법
 
