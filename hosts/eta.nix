@@ -36,7 +36,6 @@ in
     ../modules/neko/edge.nix
     ../modules/hardware/vultr-vms.nix
     ../modules/disko/ext4-root.nix
-    ../modules/headscale
     ../modules/authentik
     ../modules/stalwart
     ../modules/vaultwarden

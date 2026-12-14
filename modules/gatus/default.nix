@@ -3,7 +3,7 @@ let
   inherit (config.networking.sbee) hosts;
   authentikAuth = import ../authentik/nginx-locations.nix { inherit hosts; };
   domain = "status.sjanglab.org";
-  port = 8081; # 8080 is used by headscale
+  port = 8081;
   systemCollector = hosts.rho.wg-admin;
   cfg = config.gatusCheck;
   monitoringSecretsText = builtins.readFile ../monitoring/secrets.yaml;
@@ -18,7 +18,6 @@ in
     ../monitoring/audit/nginx-access-logs.nix
   ];
 
-  # Public so the status page stays reachable when the tailnet is down.
   services.sbee.nginx.edgeVhosts.${domain} = { };
 
   services.nginx.virtualHosts.${domain} = {

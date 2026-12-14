@@ -119,7 +119,6 @@ EOF
 while IFS='|' read -r key name; do
   import_if_missing "authentik_property_mapping_provider_scope.oidc_group[$(json_quote "$key")]" "$(scope_mapping_id_by_name "$name")"
 done <<'EOF'
-headscale|headscale-groups
 nextcloud|nextcloud-groups
 EOF
 
@@ -132,7 +131,6 @@ while IFS='|' read -r key name slug; do
     echo "skip application for $slug: no remote object"
   fi
 done <<'EOF'
-headscale|Headscale|headscale
 nextcloud|Nextcloud|nextcloud
 vaultwarden|Vaultwarden|vaultwarden
 EOF

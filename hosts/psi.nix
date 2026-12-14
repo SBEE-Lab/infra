@@ -31,7 +31,6 @@ in
     ../modules/disko/xfs-project-quota.nix
     ../modules/nvidia.nix
     ../modules/k3s.nix
-    ../modules/tailscale
     ../modules/buildbot/database.nix
     ../modules/buildbot/master.nix
     ../modules/buildbot/reverse-proxy.nix

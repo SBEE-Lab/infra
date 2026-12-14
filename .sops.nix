@@ -45,7 +45,6 @@ let
         "eta"
         "rho"
       ];
-      "modules/headscale/secrets.yaml" = [ "eta" ];
       "modules/gatus/secrets.yaml" = [
         "eta"
         "psi"
@@ -54,11 +53,6 @@ let
       ];
       "modules/gitea-mq/secrets.yaml" = [ "eta" ];
       "modules/vaultwarden/secrets.yaml" = [ "eta" ];
-      "modules/tailscale/secrets.yaml" = [
-        "psi"
-        "rho"
-        "tau"
-      ];
       "modules/borgbackup/psi/secrets.yaml" = [ "psi" ];
       "modules/buildbot/secrets.yaml" = [ "psi" ];
       "modules/container-registry/secrets.yaml" = [ "psi" ];
@@ -79,7 +73,6 @@ let
       "terraform/dns/secrets.yaml" = [ ];
       "terraform/r2/secrets.yaml" = [ ];
       "terraform/github/secrets.yaml" = [ ];
-      "terraform/headscale/secrets.yaml" = [ ];
       "terraform/healthchecksio/secrets.yaml" = [ ];
       "terraform/vultr/secrets.yaml" = [ ];
     }

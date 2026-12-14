@@ -11,7 +11,6 @@ locals {
     # Neko shares browser cookies and logged-in sites among everyone admitted.
     neko        = ["sjanglab_admins", "sjanglab_researchers"]
     status      = local.members
-    headscale   = local.members
     nextcloud   = local.lab
     vaultwarden = local.lab
     quorum      = local.lab

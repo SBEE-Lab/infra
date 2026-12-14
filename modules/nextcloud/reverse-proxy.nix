@@ -1,8 +1,3 @@
-# Public Nextcloud reverse proxy for eta.
-#
-# Tailnet users still resolve cloud.sjanglab.org to tau through Headscale split DNS;
-# this edge exists for non-tailnet users and as a fallback when client DNS caches
-# the public address.
 { config, ... }:
 let
   inherit (config.networking.sbee) hosts;

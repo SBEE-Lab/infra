@@ -5,7 +5,6 @@
     ../modules/disko/xfs-root.nix
     ../modules/disko/xfs-mdadm.nix
     ../modules/wake-on-lan.nix
-    ../modules/tailscale
     ../modules/postgresql
     ../modules/neko
     ../modules/backup/borg.nix

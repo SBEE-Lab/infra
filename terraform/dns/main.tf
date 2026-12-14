@@ -165,16 +165,6 @@ resource "cloudflare_dns_record" "merge_queue" {
   comment = "gitea-mq merge queue on eta"
 }
 
-resource "cloudflare_dns_record" "headscale" {
-  zone_id = data.sops_file.secrets.data["CLOUDFLARE_ZONE_ID"]
-  name    = "hs.sjanglab.org"
-  content = "141.164.53.203"
-  type    = "A"
-  ttl     = 300
-  proxied = false
-  comment = "Headscale coordination server"
-}
-
 resource "cloudflare_dns_record" "authentik" {
   zone_id = data.sops_file.secrets.data["CLOUDFLARE_ZONE_ID"]
   name    = "auth.sjanglab.org"
@@ -192,7 +182,7 @@ resource "cloudflare_dns_record" "nextcloud" {
   type    = "A"
   ttl     = 300
   proxied = false
-  comment = "Nextcloud public edge (eta -> tau; Headscale split DNS bypasses eta)"
+  comment = "Nextcloud public edge (eta -> tau)"
 }
 
 resource "cloudflare_dns_record" "grafana" {

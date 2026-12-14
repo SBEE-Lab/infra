@@ -1,14 +1,5 @@
 locals {
   oidc_group_property_mappings = {
-    headscale = {
-      name       = "headscale-groups"
-      scope_name = "groups"
-      expression = <<-EOF
-        return {
-              "groups": [g.name for g in request.user.ak_groups.all()]
-        }
-      EOF
-    }
     registry = {
       name       = "registry-groups"
       scope_name = "groups"
@@ -84,25 +75,6 @@ locals {
         local.oidc_default_property_mappings,
         [authentik_property_mapping_provider_scope.neko_role.id],
       )
-    }
-    headscale = {
-      name            = "Headscale"
-      slug            = "headscale"
-      client_id       = "4HgENmoHd0zxoqKYX6FgC2EtVKM1djT5lWEFacER"
-      client_secret   = data.sops_file.oidc_secrets.data["HEADSCALE_CLIENT_SECRET"]
-      client_type     = "confidential"
-      sub_mode        = "hashed_user_id"
-      meta_hide       = true
-      meta_launch_url = ""
-      allowed_redirect_uris = [
-        {
-          matching_mode     = "strict"
-          redirect_uri_type = "authorization"
-          url               = "https://hs.sjanglab.org/oidc/callback"
-        },
-      ]
-      group_property_mapping_keys = ["headscale"]
-      property_mappings           = local.oidc_default_property_mappings
     }
     nextcloud = {
       name            = "Nextcloud"
