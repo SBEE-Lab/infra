@@ -1,4 +1,4 @@
-# Public Grafana ingress; authentication remains on rho's local proxy.
+# Public ingress for Grafana, Prometheus, and Alertmanager; authentication remains on rho's local proxy.
 { config, pkgs, ... }:
 let
   inherit (config.networking.sbee) hosts;
@@ -35,12 +35,6 @@ in
           proxy_set_header X-authentik-email "";
         '';
       };
-
-      # These share rho's private vhost but are not public Grafana routes.
-      "= /prometheus".return = "404";
-      "^~ /prometheus/".return = "404";
-      "= /alertmanager".return = "404";
-      "^~ /alertmanager/".return = "404";
     };
   };
 }
