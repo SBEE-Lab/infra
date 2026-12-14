@@ -17,6 +17,7 @@ in
       totalcpu = true;
     };
     net = { };
+    kernel.collect = [ "psi" ];
   };
 
   networking.firewall = {
