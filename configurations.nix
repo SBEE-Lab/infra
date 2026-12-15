@@ -48,6 +48,7 @@ let
     ./modules/cleanup-usr.nix
     ./modules/hosts.nix
     ./modules/network.nix
+    ./modules/nginx/vhost.nix
     ./modules/monitoring
     ./modules/nix-daemon.nix
     ./modules/nix-index.nix
