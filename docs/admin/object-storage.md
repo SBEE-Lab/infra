@@ -23,7 +23,7 @@ flowchart LR
   local["psi 로컬 client"] -- "/etc/hosts" --> psi
 ```
 
-eta가 Let's Encrypt 인증서를 발급하고 `acme-sync-rustfs-to-psi`가 psi의 `acme-sync-rustfs` 계정으로 동기화합니다. psi는 `s3.sjanglab.org`를 자기 wg-admin 주소로 해석하므로 psi 안의 client는 eta를 거치지 않습니다.
+eta가 Let's Encrypt 인증서를 발급하고 `acme-sync-s3-to-psi`가 psi의 `acme-sync-s3` 계정으로 동기화합니다. psi는 `s3.sjanglab.org`를 자기 wg-admin 주소로 해석하므로 psi 안의 client는 eta를 거치지 않습니다.
 
 RustFS는 loopback에서만 listen합니다. S3 port `9000`과 console port `9001` 모두 어떤 인터페이스에도 열지 않습니다. Console port는 콘솔, S3 API, admin API, OIDC callback을 한 origin에서 제공하므로 두 nginx는 `9001`만 사용합니다.
 
@@ -82,8 +82,8 @@ Secret key는 R2의 Terraform state에 저장됩니다. Plan, state, output을 �
 psi nginx는 `enableReload`가 꺼져 있어 설정이 바뀌면 재시작하고, 시작 전 `nginx -t`가 인증서 파일을 읽습니다. vhost보다 인증서가 먼저 psi에 있어야 nginx 전체가 내려가지 않습니다. 그래서 수신 계정(`rustfs: receive the s3 certificate on psi`)과 eta 노출(`rustfs: expose s3.sjanglab.org through eta`)이 vhost(`rustfs: serve s3 storage on psi`)보다 앞선 커밋에 있습니다. 각 단계는 별도 승인이 필요합니다.
 
 1. `terraform/dns`와 `terraform/authentik`을 apply합니다.
-1. `rustfs: expose s3.sjanglab.org through eta` 커밋을 checkout하고 psi, eta 순서로 배포합니다. psi에는 `acme-sync-rustfs` 계정만 생기고 `nginx.conf`는 바뀌지 않습니다.
-1. eta가 인증서를 발급하면 `systemctl start acme-sync-rustfs-to-psi`로 동기화하고, psi에 `/var/lib/acme/s3.sjanglab.org/fullchain.pem`이 있는지 확인합니다.
+1. `rustfs: expose s3.sjanglab.org through eta` 커밋을 checkout하고 psi, eta 순서로 배포합니다. psi에는 `acme-sync-s3` 계정만 생기고 `nginx.conf`는 바뀌지 않습니다.
+1. eta가 인증서를 발급하면 `systemctl start acme-sync-s3-to-psi`로 동기화하고, psi에 `/var/lib/acme/s3.sjanglab.org/fullchain.pem`이 있는지 확인합니다.
 1. 최신 커밋으로 psi를 배포합니다. nginx가 `active`인지 확인합니다.
 1. `https://s3.sjanglab.org/health`가 200을 반환하는지 확인합니다. Gatus의 `storage` 그룹 `RustFS` check도 같은 URL을 사용합니다.
 1. `terraform/rustfs`를 plan하고 apply합니다.
