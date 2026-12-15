@@ -1,6 +1,6 @@
 { config, lib, ... }:
 let
-  inherit (config.networking.sbee) hosts;
+  inherit (config.infra) hosts;
   authentikAuth = import ../authentik/nginx-locations.nix { inherit hosts; };
   domain = "status.sjanglab.org";
   port = 8081;
@@ -128,7 +128,7 @@ in
       scrape_interval_secs = 60;
     };
     sinks.gatus_metrics_remote = lib.mkIf (config.networking.hostName != "rho") (
-      lib.sbee.monitoring.mkVectorRemoteWriteSink {
+      lib.infra.monitoring.mkVectorRemoteWriteSink {
         input = "gatus_metrics";
         endpoint = "http://${systemCollector}:9090/api/v1/write";
       }

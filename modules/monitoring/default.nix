@@ -8,7 +8,7 @@
     ./exporters/storage.nix
   ];
 
-  options.services.sbee.monitoring.mode = lib.mkOption {
+  options.infra.monitoring.mode = lib.mkOption {
     type = lib.types.enum [
       "paused"
       "observe"

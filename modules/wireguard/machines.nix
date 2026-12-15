@@ -1,7 +1,7 @@
 { config, lib, ... }:
 let
-  cfg = config.networking.sbee.currentHost;
-  inherit (config.networking.sbee) others;
+  cfg = config.infra.currentHost;
+  inherit (config.infra) others;
 
   hasTag = host: tag: builtins.elem tag (host.tags or [ ]);
   currentHasTag = tag: hasTag cfg tag;
@@ -22,7 +22,7 @@ let
     };
 in
 {
-  networking.sbee.wireguard.wg-admin = {
+  infra.wireguard.wg-admin = {
     interface = "wg-admin";
     port = 51820;
     address = "${cfg.wg-admin}/24";

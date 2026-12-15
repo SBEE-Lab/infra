@@ -6,13 +6,13 @@
 let
   contract = (import ./contracts.nix).vaultwarden;
   resticRepository = "s3:${contract.endpoint}/${contract.bucket}/${contract.prefix}";
-  inherit (lib.sbee.monitoring) mkSystemdJobSpec;
+  inherit (lib.infra.monitoring) mkSystemdJobSpec;
 in
 {
-  options.services.sbee.backups.vaultwarden.enable =
+  options.infra.backups.vaultwarden.enable =
     lib.mkEnableOption "Vaultwarden file backup to the S3 backup store";
 
-  config = lib.mkIf config.services.sbee.backups.vaultwarden.enable {
+  config = lib.mkIf config.infra.backups.vaultwarden.enable {
     sops.secrets.${contract.secretNames.repositoryPassword} = { };
 
     systemd.tmpfiles.rules = [
@@ -43,7 +43,7 @@ in
 
     systemd.services."restic-backups-${contract.repository}".after = [ "vaultwarden.service" ];
 
-    services.sbee.systemdStatusExporter.units = [
+    infra.systemdStatusExporter.units = [
       (mkSystemdJobSpec {
         unit = "restic-backups-${contract.repository}.service";
         jobClass = "backup";

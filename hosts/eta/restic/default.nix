@@ -28,7 +28,7 @@
     '';
   };
 
-  services.sbee.backups = {
+  infra.backups = {
     postgresql = {
       enable = true;
       databases = [

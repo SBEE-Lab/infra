@@ -10,7 +10,7 @@
 
   services.tincr.networks.naru = {
     # Campus TCP 655 dials time out
-    autoConnect = !(builtins.elem "nat-behind" config.networking.sbee.currentHost.tags);
+    autoConnect = !(builtins.elem "nat-behind" config.infra.currentHost.tags);
     extraConfig = "StrictSubnets = yes";
   };
 

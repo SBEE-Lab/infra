@@ -4,7 +4,7 @@
   ...
 }:
 let
-  tauWgAdmin = config.networking.sbee.hosts.tau.wg-admin;
+  tauWgAdmin = config.infra.hosts.tau.wg-admin;
   mirrorDir = "/backup/borg-mirror";
 in
 {

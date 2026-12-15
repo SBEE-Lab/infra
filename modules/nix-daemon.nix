@@ -1,6 +1,6 @@
 { lib, ... }:
 let
-  inherit (lib.sbee.units) asGB;
+  inherit (lib.infra.units) asGB;
   inherit (lib) mkDefault mkForce;
 in
 {

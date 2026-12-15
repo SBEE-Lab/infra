@@ -4,8 +4,8 @@
   ...
 }:
 let
-  cfg = config.networking.sbee.currentHost;
-  wg = config.networking.sbee.wireguard;
+  cfg = config.infra.currentHost;
+  wg = config.infra.wireguard;
 
   hasTag = tag: builtins.elem tag (cfg.tags or [ ]);
 
@@ -32,7 +32,7 @@ in
     networking.extraHosts = lib.concatStringsSep "\n" (
       lib.mapAttrsToList (name: host: ''
         ${host.ipv4} ${name}
-      '') config.networking.sbee.others
+      '') config.infra.others
     );
 
     boot.initrd.systemd.network.networks."10-ethernet" = config.systemd.network.networks."10-ethernet";

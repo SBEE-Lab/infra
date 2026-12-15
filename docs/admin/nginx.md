@@ -15,20 +15,20 @@
 HTTPS vhost의 서비스는 hostname을 등록하고 경로를 자신의 모듈에 둡니다.
 
 ```nix
-services.sbee.nginx.edgeVhosts.${domain} = { };
+infra.nginx.edgeVhosts.${domain} = { };
 services.nginx.virtualHosts.${domain}.locations."/".proxyPass = upstream;
 ```
 
 eta 공개 vhost 없이 인증서만 발급하는 경우:
 
 ```nix
-services.sbee.nginx.localCertificates.${domain}.group = "acme";
+infra.nginx.localCertificates.${domain}.group = "acme";
 ```
 
 TLS passthrough가 필요한 경우에만 해당 listener를 명시합니다.
 
 ```nix
-services.sbee.nginx.streamProxies.example = {
+infra.nginx.streamProxies.example = {
   listenPort = 1234;
   upstreamHost = hosts.backend.wg-admin;
   upstreamPort = 1234;

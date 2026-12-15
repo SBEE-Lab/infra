@@ -6,7 +6,7 @@
   ...
 }:
 let
-  inherit (config.networking.sbee) hosts;
+  inherit (config.infra) hosts;
   domain = "cloud.sjanglab.org";
   whiteboardPort = 3002;
   rhwp-nextcloud = inputs.rhwp.packages.${pkgs.stdenv.hostPlatform.system}.rhwp-nextcloud;
@@ -36,7 +36,7 @@ in
     }
   ];
 
-  services.sbee.nextcloudAppStoreApps = {
+  infra.nextcloudAppStoreApps = {
     enable = true;
     apps = [ "integration_slack" ];
   };
@@ -146,7 +146,7 @@ in
       '';
       # The app logs at info; warnings and above are enough for review.
     };
-    sinks.nextcloud_logs_loki = lib.sbee.monitoring.mkVectorLokiSink {
+    sinks.nextcloud_logs_loki = lib.infra.monitoring.mkVectorLokiSink {
       input = "parse_nextcloud_logs";
       endpoint = "http://${hosts.rho.wg-admin}:3100";
       labels = {
@@ -155,7 +155,7 @@ in
         source = "{{ source }}";
       };
       batch = {
-        max_bytes = lib.sbee.units.asMB 1;
+        max_bytes = lib.infra.units.asMB 1;
         timeout_secs = 10;
       };
     };

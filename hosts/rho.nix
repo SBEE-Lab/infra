@@ -37,7 +37,7 @@
 
   networking.hostName = "rho";
 
-  services.sbee.systemdStatusExporter = {
+  infra.systemdStatusExporter = {
     enable = true;
     lokiEndpoint = "http://127.0.0.1:3100";
   };

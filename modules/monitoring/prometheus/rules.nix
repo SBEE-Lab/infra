@@ -1,7 +1,7 @@
 { config, lib, ... }:
 let
   monitoredHosts = lib.attrNames (
-    lib.filterAttrs (_: host: host.wg-admin != null) config.networking.sbee.hosts
+    lib.filterAttrs (_: host: host.wg-admin != null) config.infra.hosts
   );
   targets = import ../targets.nix;
   backupHosts = [
@@ -129,7 +129,7 @@ in
                     disk_total{path=~"/|/srv|/data"}
                   ) < 0.10
                   and
-                  disk_free{path=~"/|/srv|/data"} < ${toString (lib.sbee.units.asGB 100)}
+                  disk_free{path=~"/|/srv|/data"} < ${toString (lib.infra.units.asGB 100)}
                 '';
                 for = "30m";
                 labels = opsWarning;
@@ -140,7 +140,7 @@ in
               }
               {
                 alert = "DiskSpaceCritical";
-                expr = ''disk_free{path=~"/|/srv|/data"} < ${toString (lib.sbee.units.asGB 10)}'';
+                expr = ''disk_free{path=~"/|/srv|/data"} < ${toString (lib.infra.units.asGB 10)}'';
                 for = "5m";
                 labels = opsCritical;
                 annotations = hostAlertAnnotations // {

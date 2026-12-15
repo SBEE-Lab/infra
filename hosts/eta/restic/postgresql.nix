@@ -5,7 +5,7 @@
   ...
 }:
 let
-  cfg = config.services.sbee.backups.postgresql;
+  cfg = config.infra.backups.postgresql;
   contract = (import ./contracts.nix).postgresql;
   resticRepository = "s3:${contract.endpoint}/${contract.bucket}/${contract.prefix}";
   dumpService = "postgresql-dump-${contract.repository}.service";
@@ -16,10 +16,10 @@ let
   restoreIncludeArgs = lib.concatMapStringsSep " " (
     path: "--include ${lib.escapeShellArg path}"
   ) restoreIncludes;
-  inherit (lib.sbee.monitoring) mkSystemdJobSpec;
+  inherit (lib.infra.monitoring) mkSystemdJobSpec;
 in
 {
-  options.services.sbee.backups.postgresql = {
+  options.infra.backups.postgresql = {
     enable = lib.mkEnableOption "PostgreSQL logical dumps to the S3 backup store";
 
     databases = lib.mkOption {
@@ -45,7 +45,7 @@ in
     assertions = [
       {
         assertion = cfg.databases != [ ];
-        message = "services.sbee.backups.postgresql.databases must list at least one database";
+        message = "infra.backups.postgresql.databases must list at least one database";
       }
     ];
 
@@ -186,7 +186,7 @@ in
       };
     };
 
-    services.sbee.systemdStatusExporter.units = [
+    infra.systemdStatusExporter.units = [
       (mkSystemdJobSpec {
         unit = dumpService;
         jobClass = "backup";

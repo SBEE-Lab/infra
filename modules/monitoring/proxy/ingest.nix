@@ -8,7 +8,7 @@
 # rho-local consumers (Grafana, the ruler, the correlators) over 127.0.0.1.
 { config, ... }:
 let
-  wgAdminAddr = config.networking.sbee.currentHost.wg-admin;
+  wgAdminAddr = config.infra.currentHost.wg-admin;
 in
 {
   services.nginx = {

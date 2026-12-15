@@ -161,12 +161,12 @@ def load_data(root: Path) -> dict[str, Any]:
         raise RuntimeError("host inventory is empty")
     hosts = nix_eval(
         root,
-        f".#nixosConfigurations.{hostnames[0]}.config.networking.sbee.hosts",
+        f".#nixosConfigurations.{hostnames[0]}.config.infra.hosts",
     )
     wireguard = {
         host: nix_eval(
             root,
-            f".#nixosConfigurations.{host}.config.networking.sbee.wireguard",
+            f".#nixosConfigurations.{host}.config.infra.wireguard",
         )
         for host in hostnames
     }

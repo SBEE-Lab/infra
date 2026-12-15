@@ -1,6 +1,6 @@
 { config, lib, ... }:
 let
-  hosts = config.networking.sbee.hosts;
+  hosts = config.infra.hosts;
   monitoringSecretsText = builtins.readFile ../secrets.yaml;
   hasAlertmanagerSecrets = lib.all (name: lib.hasInfix "${name}:" monitoringSecretsText) [
     "alertmanager-bridge-token"

@@ -6,11 +6,11 @@
 let
   inherit (config.networking) hostName;
 
-  systemCollector = config.networking.sbee.hosts.rho.wg-admin;
+  systemCollector = config.infra.hosts.rho.wg-admin;
   isSystemCollector = hostName == "rho";
   nginxExporter = config.services.prometheus.exporters.nginx;
 
-  monitoring = lib.sbee.monitoring;
+  monitoring = lib.infra.monitoring;
   sshEvents = [
     "login_success"
     "login_failed"
@@ -33,7 +33,7 @@ let
   lokiEndpoint =
     if isSystemCollector then "http://127.0.0.1:3100" else "http://${systemCollector}:3100";
   lokiBatch = {
-    max_bytes = lib.sbee.units.asMB 1;
+    max_bytes = lib.infra.units.asMB 1;
     timeout_secs = 10;
   };
 in

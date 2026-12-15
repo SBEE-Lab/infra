@@ -10,7 +10,7 @@ in
     ../monitoring/audit/nginx-access-logs.nix
   ];
 
-  services.sbee.nginxAccessLogs.services.${domain} = "container-registry";
+  infra.nginxAccessLogs.services.${domain} = "container-registry";
 
   services.nginx = {
     recommendedTlsSettings = true;

@@ -1,6 +1,6 @@
 { config, lib, ... }:
 let
-  cfg = config.services.sbee.nginxAccessLogs;
+  cfg = config.infra.nginxAccessLogs;
   defaultServices = {
     "cloud.sjanglab.org" = "nextcloud";
     "logging.sjanglab.org" = "grafana";
@@ -12,14 +12,14 @@ let
   );
 in
 {
-  options.services.sbee.nginxAccessLogs.services = lib.mkOption {
+  options.infra.nginxAccessLogs.services = lib.mkOption {
     type = lib.types.attrsOf lib.types.str;
     default = { };
     description = "Map nginx virtual-host domains to access-audit service names.";
   };
 
   config = {
-    services.sbee.nginxAccessLogs.services = defaultServices;
+    infra.nginxAccessLogs.services = defaultServices;
 
     services.nginx.commonHttpConfig = ''
       map $server_name $nginx_access_audit_service {

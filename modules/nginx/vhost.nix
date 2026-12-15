@@ -5,7 +5,7 @@
   ...
 }:
 let
-  inherit (config.networking.sbee) hosts currentHost others;
+  inherit (config.infra) hosts currentHost others;
 
   label = domain: builtins.head (lib.splitString "." domain);
   syncUser = domain: "acme-sync-${label domain}";

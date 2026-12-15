@@ -8,7 +8,7 @@ let
   r2Endpoint = "https://0572d3fa726276fa78f433d5ba90048e.r2.cloudflarestorage.com";
   primaryBlobBucket = "stalwart-mail-blobs";
   backupBlobBucket = "stalwart-mail-blobs-backup";
-  inherit (lib.sbee.monitoring) mkSystemdJobSpec;
+  inherit (lib.infra.monitoring) mkSystemdJobSpec;
 in
 {
   sops.secrets = {
@@ -122,7 +122,7 @@ in
     };
   };
 
-  services.sbee.systemdStatusExporter.units = [
+  infra.systemdStatusExporter.units = [
     (mkSystemdJobSpec {
       unit = "stalwart-r2-blob-backup.service";
       jobClass = "backup";

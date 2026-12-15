@@ -9,7 +9,7 @@ let
   bridgeUrl = "https://infra-alert-bridge.sjang-bioe.workers.dev/digest";
   # Same delivery gate as Alertmanager: only active mode talks to Slack.
   enabled =
-    config.services.sbee.monitoring.mode == "active" && config.sops.secrets ? alertmanager-bridge-token;
+    config.infra.monitoring.mode == "active" && config.sops.secrets ? alertmanager-bridge-token;
 in
 lib.mkIf enabled {
   systemd.services.infra-audit-digest = {
@@ -51,5 +51,5 @@ lib.mkIf enabled {
     };
   };
 
-  services.sbee.jobResults.extraJobs.infra-audit-digest.scheduled = true;
+  infra.jobResults.extraJobs.infra-audit-digest.scheduled = true;
 }

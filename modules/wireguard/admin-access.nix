@@ -1,6 +1,6 @@
 { config, lib, ... }:
 let
-  cfg = config.networking.sbee;
+  cfg = config.infra;
 
   adminPeers = cfg.adminWireguardPeers;
   adminUsers = lib.filterAttrs (
@@ -14,7 +14,7 @@ let
   );
 in
 {
-  options.networking.sbee.adminWireguardPeers = lib.mkOption {
+  options.infra.adminWireguardPeers = lib.mkOption {
     type = lib.types.attrsOf (
       lib.types.submodule {
         options = {
@@ -38,7 +38,7 @@ in
   };
 
   config = {
-    networking.sbee.adminWireguardPeers = {
+    infra.adminWireguardPeers = {
       seungwon-rhesus = {
         owner = "seungwon";
         address = "10.100.0.200";
@@ -51,7 +51,7 @@ in
       };
     };
 
-    networking.sbee.wireguard.wg-admin.peers = lib.mapAttrsToList (_name: peer: {
+    infra.wireguard.wg-admin.peers = lib.mapAttrsToList (_name: peer: {
       PublicKey = peer.publicKey;
       AllowedIPs = [ "${peer.address}/32" ];
     }) adminPeers;
@@ -59,7 +59,7 @@ in
     assertions = [
       {
         assertion = lib.all (name: builtins.elem name peerOwners) adminUserNames;
-        message = "Every admin user must own at least one networking.sbee.adminWireguardPeers entry.";
+        message = "Every admin user must own at least one infra.adminWireguardPeers entry.";
       }
       {
         assertion = lib.all (owner: builtins.hasAttr owner adminUsers) peerOwners;

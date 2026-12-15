@@ -7,8 +7,8 @@
 let
   host = config.networking.hostName;
   isPrimary = host == "rho";
-  monitoring = lib.sbee.monitoring;
-  systemCollector = config.networking.sbee.hosts.rho.wg-admin;
+  monitoring = lib.infra.monitoring;
+  systemCollector = config.infra.hosts.rho.wg-admin;
   auditEvents = [
     "replication_snapshot"
     "replica_configuration_refreshed"

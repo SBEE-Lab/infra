@@ -17,7 +17,7 @@ let
 
   lib = nixpkgs.lib.extend (
     _: _: {
-      sbee = self.lib.sbee;
+      infra = self.lib.infra;
     }
   );
 
@@ -76,7 +76,7 @@ let
     ./modules/sops
     ({ lib, ... }: {
       time.timeZone = lib.mkForce "Asia/Seoul";
-      services.sbee.monitoring.mode = lib.mkDefault "active";
+      infra.monitoring.mode = lib.mkDefault "active";
     })
   ];
 

@@ -1,7 +1,7 @@
 { config, pkgs, ... }:
 let
-  inherit (config.networking.sbee) hosts;
-  wgAdminAddr = config.networking.sbee.currentHost.wg-admin;
+  inherit (config.infra) hosts;
+  wgAdminAddr = config.infra.currentHost.wg-admin;
 
   blackboxConfig = pkgs.writeText "blackbox.yml" (
     builtins.toJSON {
@@ -68,7 +68,7 @@ in
 
   networking.firewall.allowedTCPPorts = [ 6443 ];
 
-  services.sbee.systemdStatusExporter.enable = true;
+  infra.systemdStatusExporter.enable = true;
 
   services.prometheus.exporters.blackbox = {
     enable = true;

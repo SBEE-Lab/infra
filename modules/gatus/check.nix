@@ -6,7 +6,7 @@
 }:
 let
   cfg = config.gatusCheck;
-  gatusApi = "http://${config.networking.sbee.hosts.eta.wg-admin}:8081";
+  gatusApi = "http://${config.infra.hosts.eta.wg-admin}:8081";
 
   # Gatus external endpoint key: "${group}_${name}" with spaces/special chars → hyphens
   mkKey =

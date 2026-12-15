@@ -58,20 +58,18 @@ let
 in
 {
   options = {
-    networking.sbee.hosts = lib.mkOption {
+    infra.hosts = lib.mkOption {
       type = lib.types.attrsOf (lib.types.submodule [ { options = hostOptions; } ]);
       description = "A host in our cluster";
     };
-    networking.sbee.currentHost = lib.mkOption {
+    infra.currentHost = lib.mkOption {
       type = lib.types.submodule [ { options = hostOptions; } ];
-      default = config.networking.sbee.hosts.${config.networking.hostName};
+      default = config.infra.hosts.${config.networking.hostName};
       description = "The host that is described by this configuration";
     };
-    networking.sbee.others = lib.mkOption {
+    infra.others = lib.mkOption {
       type = lib.types.attrsOf (lib.types.submodule [ { options = hostOptions; } ]);
-      default = lib.filterAttrs (
-        name: _: name != config.networking.hostName
-      ) config.networking.sbee.hosts;
+      default = lib.filterAttrs (name: _: name != config.networking.hostName) config.infra.hosts;
       description = "All hosts except the current one";
     };
   };
@@ -85,18 +83,17 @@ in
             "${name}.sjanglab.org"
           ];
         }
-      ) config.networking.sbee.hosts
+      ) config.infra.hosts
     );
 
     warnings =
       lib.optional
         (
-          !(config.networking.sbee.hosts ? ${config.networking.hostName})
-          && config.networking.hostName != "nixos" # we dont care about nixos netboot/installer images
+          !(config.infra.hosts ? ${config.networking.hostName}) && config.networking.hostName != "nixos" # we dont care about nixos netboot/installer images
         )
         "Please add network configuration for ${config.networking.hostName}. None found in ${./hosts.nix}";
 
-    networking.sbee.hosts = {
+    infra.hosts = {
       eta = {
         ipv4 = "141.164.53.203";
         gateway = "141.164.52.1";

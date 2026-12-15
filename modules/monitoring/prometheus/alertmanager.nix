@@ -4,7 +4,7 @@
   ...
 }:
 let
-  deliveryEnabled = config.services.sbee.monitoring.mode == "active";
+  deliveryEnabled = config.infra.monitoring.mode == "active";
   secretsFile = ../secrets.yaml;
   secretsText = builtins.readFile secretsFile;
   alertBridgeUrl = "https://infra-alert-bridge.sjang-bioe.workers.dev/alertmanager";

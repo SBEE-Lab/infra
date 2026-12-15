@@ -1,7 +1,7 @@
 { config, ... }:
 let
   domain = "cache.sjanglab.org";
-  inherit (config.networking.sbee) hosts;
+  inherit (config.infra) hosts;
 in
 {
   services.nginx.virtualHosts.${domain} = {

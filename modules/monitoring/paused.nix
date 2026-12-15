@@ -43,9 +43,9 @@ in
   config = lib.mkMerge [
     {
       # Persistent job results replace repeated snapshots as the alert input.
-      services.sbee.systemdStatusExporter.enable = lib.mkForce false;
+      infra.systemdStatusExporter.enable = lib.mkForce false;
     }
-    (lib.mkIf (config.services.sbee.monitoring.mode == "paused") {
+    (lib.mkIf (config.infra.monitoring.mode == "paused") {
       gatusCheck.push = lib.mkForce [ ];
       systemd.services = disableUnits (
         [

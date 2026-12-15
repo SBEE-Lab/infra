@@ -37,17 +37,17 @@ let
     // lib.optionalAttrs (config.services.borgbackup.jobs ? local) {
       borgbackup-verify-local.scheduled = true;
     }
-    // config.services.sbee.jobResults.extraJobs;
+    // config.infra.jobResults.extraJobs;
   statePath = unit: "/var/lib/infra-job-results/${unit}/state.json";
-  sourceName = unit: "job_${lib.sbee.monitoring.componentId unit}_source";
-  metricName = unit: "job_${lib.sbee.monitoring.componentId unit}_metrics";
+  sourceName = unit: "job_${lib.infra.monitoring.componentId unit}_source";
+  metricName = unit: "job_${lib.infra.monitoring.componentId unit}_metrics";
   fields = [
     "last_completion_timestamp_seconds"
     "last_result"
   ];
 in
 {
-  options.services.sbee.jobResults.extraJobs = lib.mkOption {
+  options.infra.jobResults.extraJobs = lib.mkOption {
     type = lib.types.attrsOf (
       lib.types.submodule {
         options.scheduled = lib.mkOption {

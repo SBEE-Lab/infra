@@ -5,13 +5,13 @@
   ...
 }:
 let
-  cfg = config.services.sbee.nextcloudAppStoreApps;
+  cfg = config.infra.nextcloudAppStoreApps;
   occ = lib.getExe config.services.nextcloud.occ;
   jq = lib.getExe pkgs.jq;
   appArgs = lib.escapeShellArgs (lib.unique cfg.apps);
 in
 {
-  options.services.sbee.nextcloudAppStoreApps = {
+  options.infra.nextcloudAppStoreApps = {
     enable = lib.mkEnableOption "declarative Nextcloud App Store apps";
 
     apps = lib.mkOption {
@@ -45,7 +45,7 @@ in
     assertions = [
       {
         assertion = config.services.nextcloud.enable;
-        message = "services.sbee.nextcloudAppStoreApps requires services.nextcloud.enable = true";
+        message = "infra.nextcloudAppStoreApps requires services.nextcloud.enable = true";
       }
     ];
 

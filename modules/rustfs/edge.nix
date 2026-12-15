@@ -8,7 +8,7 @@ in
     ../monitoring/audit/nginx-access-logs.nix
   ];
 
-  services.sbee.nginxAccessLogs.services.${domain} = "rustfs";
+  infra.nginxAccessLogs.services.${domain} = "rustfs";
 
   services.nginx = {
     commonHttpConfig = ''

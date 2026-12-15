@@ -6,7 +6,7 @@
 }:
 let
   hosts = lib.mapAttrs (_name: host: host.wg-admin) (
-    lib.filterAttrs (_name: host: host ? wg-admin && host.wg-admin != null) config.networking.sbee.hosts
+    lib.filterAttrs (_name: host: host ? wg-admin && host.wg-admin != null) config.infra.hosts
   );
 
   adminPeers = lib.mapAttrs' (
@@ -15,7 +15,7 @@ let
       inherit device;
       inherit (peer) owner;
     }
-  ) config.networking.sbee.adminWireguardPeers;
+  ) config.infra.adminWireguardPeers;
 
   # Naru host files carry "Subnet = <ip>" lines; map each IPv4 subnet to its node.
   naruPeers = lib.listToAttrs (
@@ -34,7 +34,7 @@ let
       inherit hosts;
       admin_peers = adminPeers;
       bastion_host = "eta";
-      bastion_ip = config.networking.sbee.hosts.eta.wg-admin;
+      bastion_ip = config.infra.hosts.eta.wg-admin;
       emergency_lan_ranges = [ "10.80.169.38-10.80.169.40" ];
       naru_peers = naruPeers;
     }
@@ -97,7 +97,7 @@ in
     };
   };
 
-  services.sbee.systemdStatusExporter.units = [
+  infra.systemdStatusExporter.units = [
     {
       unit = "ssh-access-audit.service";
       jobClass = "audit";

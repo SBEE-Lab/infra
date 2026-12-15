@@ -2,7 +2,7 @@
 # clients reach it directly so pulls on psi never leave the host.
 { config, ... }:
 let
-  inherit (config.networking.sbee) currentHost;
+  inherit (config.infra) currentHost;
   domain = "registry.sjanglab.org";
 in
 {

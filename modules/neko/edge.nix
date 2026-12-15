@@ -6,7 +6,7 @@ in
 {
   imports = [ ../monitoring/audit/nginx-access-logs.nix ];
 
-  services.sbee.nginxAccessLogs.services.${domain} = "neko";
+  infra.nginxAccessLogs.services.${domain} = "neko";
 
   services.nginx = {
     commonHttpConfig = ''

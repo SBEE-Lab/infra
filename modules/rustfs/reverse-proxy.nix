@@ -1,6 +1,6 @@
 { config, ... }:
 let
-  inherit (config.networking.sbee) currentHost;
+  inherit (config.infra) currentHost;
   domain = "s3.sjanglab.org";
 in
 {

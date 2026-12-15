@@ -5,8 +5,8 @@
   ...
 }:
 let
-  cfg = config.services.sbee.systemdStatusExporter;
-  monitoring = lib.sbee.monitoring;
+  cfg = config.infra.systemdStatusExporter;
+  monitoring = lib.infra.monitoring;
   sourceName = "${cfg.host}_systemd_status_source";
   sinkName = "${cfg.host}_systemd_status_loki";
 
@@ -71,7 +71,7 @@ let
   '';
 in
 {
-  options.services.sbee.systemdStatusExporter = {
+  options.infra.systemdStatusExporter = {
     enable = lib.mkEnableOption "scheduled systemd unit status snapshots via Vector";
 
     host = lib.mkOption {
@@ -100,7 +100,7 @@ in
 
     lokiEndpoint = lib.mkOption {
       type = lib.types.str;
-      default = "http://${config.networking.sbee.hosts.rho.wg-admin}:3100";
+      default = "http://${config.infra.hosts.rho.wg-admin}:3100";
       description = "Loki endpoint receiving systemd status events.";
     };
   };
@@ -109,7 +109,7 @@ in
     assertions = [
       {
         assertion = config.services.vector.enable;
-        message = "services.sbee.systemdStatusExporter requires services.vector.enable = true";
+        message = "infra.systemdStatusExporter requires services.vector.enable = true";
       }
     ];
 

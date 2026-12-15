@@ -23,5 +23,5 @@
     };
   };
 
-  services.sbee.jobResults.extraJobs.update-prefetch.scheduled = true;
+  infra.jobResults.extraJobs.update-prefetch.scheduled = true;
 }

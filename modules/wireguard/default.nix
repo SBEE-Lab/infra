@@ -10,7 +10,7 @@
   ];
 
   options = with lib; {
-    networking.sbee.wireguard = mkOption {
+    infra.wireguard = mkOption {
       type =
         with types;
         attrsOf (submodule {

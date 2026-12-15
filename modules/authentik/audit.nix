@@ -14,8 +14,8 @@
 }:
 let
   inherit (config.networking) hostName;
-  monitoring = lib.sbee.monitoring;
-  lokiEndpoint = "http://${config.networking.sbee.hosts.rho.wg-admin}:3100";
+  monitoring = lib.infra.monitoring;
+  lokiEndpoint = "http://${config.infra.hosts.rho.wg-admin}:3100";
   events = [
     "login"
     "login_failed"

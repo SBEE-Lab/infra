@@ -11,7 +11,7 @@ let
   isBastion = config.networking.hostName == "eta";
 
   otherPublicIPs = lib.mapAttrsToList (_name: host: host.ipv4) (
-    lib.filterAttrs (_name: host: builtins.elem "public-ip" host.tags) config.networking.sbee.others
+    lib.filterAttrs (_name: host: builtins.elem "public-ip" host.tags) config.infra.others
   );
 
   ssh = {
@@ -31,11 +31,11 @@ let
   };
 
   bastionTargets = lib.mapAttrs (_name: host: host.wg-admin) (
-    lib.filterAttrs (_name: host: host ? wg-admin && host.wg-admin != null) config.networking.sbee.hosts
+    lib.filterAttrs (_name: host: host ? wg-admin && host.wg-admin != null) config.infra.hosts
   );
 
   bastionTargetsFile = pkgs.writeText "ssh-bastion-targets.json" (builtins.toJSON bastionTargets);
-  lokiUrl = "http://${config.networking.sbee.hosts.rho.wg-admin}:3100";
+  lokiUrl = "http://${config.infra.hosts.rho.wg-admin}:3100";
 
   pamBastionSessionScript = pkgs.writeShellScript "ssh-bastion-pam-session" ''
     exec ${pkgs.python3}/bin/python3 - <<'PY'
@@ -369,7 +369,7 @@ in
       PerSourcePenaltyExemptList =
         # ProxyJump makes every internal connection appear to come from eta. Exempt only
         # that authenticated WireGuard peer so one stale connection cannot block all users.
-        if isBastion then "none" else "${config.networking.sbee.hosts.eta.wg-admin}/32";
+        if isBastion then "none" else "${config.infra.hosts.eta.wg-admin}/32";
 
       Ciphers = [
         "chacha20-poly1305@openssh.com"
@@ -458,7 +458,7 @@ in
       "${name}.r"
       "${name}.l"
       "${name}.n"
-    ]) (lib.attrNames config.networking.sbee.hosts);
+    ]) (lib.attrNames config.infra.hosts);
     publicKeyFile = ./certs/ssh-ca.pub;
   };
 

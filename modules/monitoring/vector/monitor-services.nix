@@ -8,8 +8,8 @@
   ...
 }:
 let
-  wgAdminAddr = config.networking.sbee.currentHost.wg-admin;
-  monitoring = lib.sbee.monitoring;
+  wgAdminAddr = config.infra.currentHost.wg-admin;
+  monitoring = lib.infra.monitoring;
 in
 {
   imports = [

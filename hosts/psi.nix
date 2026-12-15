@@ -5,7 +5,7 @@
   ...
 }:
 let
-  inherit (lib.sbee.monitoring) mkSystemdJobSpec;
+  inherit (lib.infra.monitoring) mkSystemdJobSpec;
 
   biodbDatabases = {
     blast-nr.enable = true;
@@ -138,7 +138,7 @@ in
     after = [ "docker.service" ];
   };
 
-  services.sbee.systemdStatusExporter = {
+  infra.systemdStatusExporter = {
     enable = true;
     units = map (
       name:
@@ -160,7 +160,7 @@ in
 
   services.prometheus.exporters.nvidia-gpu = {
     enable = true;
-    listenAddress = config.networking.sbee.currentHost.wg-admin;
+    listenAddress = config.infra.currentHost.wg-admin;
     port = 9835;
     extraFlags = [ "--no-shutdown-on-error" ];
   };

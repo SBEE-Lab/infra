@@ -4,7 +4,7 @@
   # NATed builder reachable while forwarding over wg-admin.
   services.nginx.streamConfig = ''
     upstream nix_grpc_psi {
-      server ${config.networking.sbee.hosts.psi.wg-admin}:50051;
+      server ${config.infra.hosts.psi.wg-admin}:50051;
     }
 
     server {

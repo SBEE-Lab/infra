@@ -3,7 +3,7 @@
   ...
 }:
 let
-  inherit (config.networking.sbee) hosts;
+  inherit (config.infra) hosts;
   authentikAuth = import ../../authentik/nginx-locations.nix { inherit hosts; };
   loggingDomain = "logging.sjanglab.org";
 in

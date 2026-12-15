@@ -346,7 +346,7 @@ def generate_admin_wireguard_key(
 
     hosts = json.loads(
         c.run(
-            "nix eval --json .#nixosConfigurations.eta.config.networking.sbee.hosts",
+            "nix eval --json .#nixosConfigurations.eta.config.infra.hosts",
             hide=True,
         ).stdout
     )
@@ -434,7 +434,7 @@ def wake(c: Any, host: str) -> None:
 
     try:
         mac_result = c.run(
-            f"nix eval {ROOT}#nixosConfigurations.{host}.config.networking.sbee.currentHost.mac --raw",
+            f"nix eval {ROOT}#nixosConfigurations.{host}.config.infra.currentHost.mac --raw",
             hide=True,
         )
 

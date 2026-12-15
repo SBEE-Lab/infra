@@ -2,11 +2,11 @@
 {
   imports = [ ../monitoring/exporters/systemd-status.nix ];
 
-  services.sbee.systemdStatusExporter = {
+  infra.systemdStatusExporter = {
     enable = lib.mkDefault config.services.vector.enable;
     units = map (
       name:
-      lib.sbee.monitoring.mkSystemdJobSpec {
+      lib.infra.monitoring.mkSystemdJobSpec {
         unit = "acme-order-renew-${name}.service";
         jobClass = "acme";
         triggerKind = "timer";

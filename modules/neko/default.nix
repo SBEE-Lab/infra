@@ -301,7 +301,7 @@ in
         NEKO_SESSION_COOKIE_SECURE = "true";
         NEKO_WEBRTC_ICELITE = "true";
         # Keep direct Naru access while eta forwards the public IPv4 candidate.
-        NEKO_WEBRTC_NAT1TO1 = "${config.networking.sbee.hosts.eta.ipv4} ${config.networking.naru.ipv6}";
+        NEKO_WEBRTC_NAT1TO1 = "${config.infra.hosts.eta.ipv4} ${config.networking.naru.ipv6}";
         NEKO_WEBRTC_TCPMUX = toString ports.media;
         NEKO_WEBRTC_UDPMUX = toString ports.media;
         TZ = "Asia/Seoul";

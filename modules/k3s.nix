@@ -9,10 +9,10 @@
     ];
     # Keep the certificate-authenticated API on the administrative WireGuard network.
     extraFlags = [
-      "--bind-address=${config.networking.sbee.currentHost.wg-admin}"
-      "--advertise-address=${config.networking.sbee.currentHost.wg-admin}"
-      "--node-ip=${config.networking.sbee.currentHost.wg-admin}"
-      "--tls-san=${config.networking.sbee.currentHost.wg-admin}"
+      "--bind-address=${config.infra.currentHost.wg-admin}"
+      "--advertise-address=${config.infra.currentHost.wg-admin}"
+      "--node-ip=${config.infra.currentHost.wg-admin}"
+      "--tls-san=${config.infra.currentHost.wg-admin}"
       "--tls-san=k3s.sjanglab.org"
     ];
   };

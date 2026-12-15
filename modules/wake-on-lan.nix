@@ -5,8 +5,8 @@
   ...
 }:
 {
-  systemd.network.links."10-wol" = lib.mkIf (config.networking.sbee.currentHost.mac != null) {
-    matchConfig.MACAddress = config.networking.sbee.currentHost.mac;
+  systemd.network.links."10-wol" = lib.mkIf (config.infra.currentHost.mac != null) {
+    matchConfig.MACAddress = config.infra.currentHost.mac;
     linkConfig = {
       WakeOnLan = "magic";
     };

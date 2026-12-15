@@ -16,7 +16,7 @@
 
     usersConfig = {
       profiles.default = {
-        max_memory_usage = lib.sbee.units.asGB 48;
+        max_memory_usage = lib.infra.units.asGB 48;
       };
     };
   };
