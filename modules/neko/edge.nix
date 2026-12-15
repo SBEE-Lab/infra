@@ -1,4 +1,3 @@
-_:
 let
   domain = "neko.sjanglab.org";
   mediaPort = 59000;

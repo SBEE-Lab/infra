@@ -1,4 +1,3 @@
-_:
 let
   publicDomain = "mail.sjanglab.org";
   httpPort = 8082;

@@ -1,6 +1,5 @@
 # Nixbot reverse proxy/TLS endpoint on psi.
 # eta provides public ingress; this vhost is the wg-admin upstream.
-_:
 let
   nixbotDomain = "nixbot.sjanglab.org";
 in

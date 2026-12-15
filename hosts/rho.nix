@@ -1,4 +1,3 @@
-{ ... }:
 {
   imports = [
     ../modules/hardware/asrock-deskmini-x600.nix
