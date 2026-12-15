@@ -1,8 +1,5 @@
 _final: prev: {
-  # rust-s3 0.35 signs empty body headers on ranged GET and DELETE.
-  # Cloudflare R2 rejects those signatures, breaking JMAP attachment
-  # downloads and blob garbage collection. Keep this until rust-s3 merges
-  # PRs #459/#467 and Stalwart bumps the crate.
+  # R2 rejects rust-s3 0.35 empty-body signatures on ranged GET and DELETE; drop after rust-s3 #459/#467 reach Stalwart.
   stalwart = prev.stalwart_0_15.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [
       ./return-empty-s3-blob-for-empty-range.patch

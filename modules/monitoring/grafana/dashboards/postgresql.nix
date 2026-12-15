@@ -1,4 +1,3 @@
-# PostgreSQL primary/replica health and replication audit history.
 { datasources }:
 let
   inherit (datasources) prometheus loki;

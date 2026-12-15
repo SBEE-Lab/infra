@@ -1,5 +1,3 @@
-# Small constructors for the panels the overview, audit, and edge dashboards share.
-# Older dashboards still spell their panels out in full.
 { datasources }:
 let
   inherit (datasources) prometheus loki;
@@ -79,7 +77,6 @@ rec {
     }) list;
   };
 
-  # 0 is good, anything above is a finding.
   zeroIsGood = steps [
     [
       "green"

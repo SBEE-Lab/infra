@@ -89,7 +89,6 @@ export class Authentik {
     };
   }
 
-  /** Primary keys of the members of one group. */
   async members(groupName: string): Promise<number[]> {
     const rows = await this.all(
       `core/users/?include_groups=false&groups_by_name=${encodeURIComponent(groupName)}`,
@@ -112,8 +111,7 @@ export class Authentik {
       });
       return;
     }
-    // PATCH replaces the attributes object; authentik keeps its own user
-    // settings there, so send the current one with only the mark changed.
+    // authentik PATCH replaces attributes wholesale, including its own user settings.
     const attributes = { ...user.attributes };
     if (action.kind === "deactivate") {
       attributes[DEACTIVATED_MARK] = true;

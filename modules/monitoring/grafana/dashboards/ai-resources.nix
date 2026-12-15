@@ -1,5 +1,3 @@
-# SjangLab AI Resources dashboard
-# GPU/AI-service view. GPU metrics come from prometheus-nvidia-gpu-exporter on psi.
 { datasources }:
 let
   inherit (datasources) prometheus;

@@ -91,7 +91,6 @@ in
     };
   };
 
-  # Whiteboard real-time collaboration server
   services.nextcloud-whiteboard-server = {
     enable = true;
     settings = {
@@ -100,7 +99,6 @@ in
     secrets = [ config.sops.secrets.whiteboard-jwt.path ];
   };
 
-  # Nginx with certificate from eta (synced via rsync)
   services.nginx = {
     enable = true;
     virtualHosts.${domain} = {
@@ -111,9 +109,9 @@ in
         access_log /var/log/nginx/access-audit/nextcloud.log nginx_access_json;
       '';
 
-      # Nextcloud serves its dependency manifests as static files; dotfiles are already denied.
       locations."~ ^/(?:composer\\.(?:json|lock)|package(?:-lock)?\\.json)$" = {
         priority = 100;
+        # Nextcloud serves its dependency manifests as static files; dotfiles are already denied.
         return = "404";
       };
 
@@ -128,9 +126,9 @@ in
     };
   };
 
-  # App and PHP-FPM logs otherwise stay in tau's journal, out of reach of Loki and alerts.
   services.vector.settings = {
     sources = {
+      # App and PHP-FPM logs otherwise stay in tau's journal, out of reach of Loki and alerts.
       nextcloud_app_journal = {
         type = "journald";
         include_matches.SYSLOG_IDENTIFIER = [ "Nextcloud" ];
@@ -152,9 +150,9 @@ in
         .source = if (string(.SYSLOG_IDENTIFIER) ?? "") == "Nextcloud" { "app" } else { "php-fpm" }
         parsed = object(parse_json(string(.message) ?? "") ?? {}) ?? {}
         .level = to_int(parsed.level) ?? -1
-        # The app logs at info; warnings and above are enough for review.
         if .source == "app" && .level < 2 { abort }
       '';
+      # The app logs at info; warnings and above are enough for review.
     };
     sinks.nextcloud_logs_loki = lib.sbee.monitoring.mkVectorLokiSink {
       input = "parse_nextcloud_logs";

@@ -1,4 +1,3 @@
-# https://github.com/TUM-DSE/doctor-cluster-config/tree/4702b65ba00ccaf932fa87c71eee5a5b584896ab/modules/hosts.nix
 {
   lib,
   config,
@@ -77,8 +76,6 @@ in
     };
   };
   config = {
-    # Generate /etc/hosts entries for all hosts using WireGuard admin IPs
-    # This allows servers to resolve each other by hostname (e.g., ssh psi)
     networking.hosts = lib.mkMerge (
       lib.mapAttrsToList (
         name: host:

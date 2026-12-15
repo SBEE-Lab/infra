@@ -1,5 +1,3 @@
-# SjangLab Infrastructure overview dashboard (Grafana home)
-# Answers "does anything need action now"; detail lives in the linked dashboards.
 { datasources }:
 let
   p = import ./panels.nix { inherit datasources; };

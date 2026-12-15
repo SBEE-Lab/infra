@@ -1,4 +1,3 @@
-# https://github.com/TUM-DSE/doctor-cluster-config/tree/4702b65ba00ccaf932fa87c71eee5a5b584896ab/modules/users/default.nix
 {
   lib,
   config,
@@ -6,11 +5,8 @@
 }:
 {
   imports = [
-    # system monitoring / backup infra
     ./admins.nix
-    # Ph.D./MS who use GPU Compute Node (psi)
     ./researchers.nix
-    # BS who use tau/rho
     ./students.nix
 
     ./extra-user-options.nix

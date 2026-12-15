@@ -16,7 +16,6 @@
       ...
     }:
     let
-      # the system & architecture you use
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
       username = "jdoe";

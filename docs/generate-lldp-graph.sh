@@ -49,7 +49,6 @@ declare -A interfaces
   echo '```'
 } >"$report"
 
-# Remove inverse duplicate links.
 while true; do
   duplicate=""
   while read -r link; do

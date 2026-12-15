@@ -1,4 +1,3 @@
-# https://github.com/nix-community/infra/tree/e25c9f72a56641d5b4646d2711e59ccc63e171b8/dev/sops.nix
 { self, ... }:
 {
   perSystem =

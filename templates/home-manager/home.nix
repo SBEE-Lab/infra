@@ -1,5 +1,3 @@
-# docs: find home manager options here:
-# https://nix-community.github.io/home-manager/options.html
 {
   pkgs,
   username,

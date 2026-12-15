@@ -1,4 +1,3 @@
-# Shared nginx access-log format for raw application access audit.
 { config, lib, ... }:
 let
   cfg = config.services.sbee.nginxAccessLogs;

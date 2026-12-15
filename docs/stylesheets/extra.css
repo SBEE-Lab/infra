@@ -1,7 +1,5 @@
-/* === Font: Pretendard (Korean-optimized sans-serif) === */
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 
-/* === Typography === */
 :root {
   --md-text-font: "Pretendard Variable", "Pretendard", -apple-system,
     BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
@@ -13,7 +11,6 @@
   line-height: 1.8;
 }
 
-/* === Headings === */
 .md-typeset h1 {
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -37,7 +34,6 @@
   font-weight: 600;
 }
 
-/* === Tables === */
 .md-typeset table:not([class]) {
   width: 100%;
   border: 1px solid var(--md-default-fg-color--lightest);
@@ -70,7 +66,6 @@
   background: color-mix(in srgb, var(--md-accent-fg-color) 5%, transparent);
 }
 
-/* === Links === */
 .md-typeset a {
   transition: color 0.15s ease, border-color 0.15s ease;
 }
@@ -80,13 +75,11 @@
   text-underline-offset: 0.15em;
 }
 
-/* === Lists === */
 .md-typeset ol,
 .md-typeset ul {
   line-height: 1.9;
 }
 
-/* === Code blocks === */
 .md-typeset code {
   font-size: 0.82em;
   padding: 0.15em 0.4em;
@@ -97,20 +90,17 @@
   border-radius: 0.5rem;
 }
 
-/* === Content area spacing === */
 .md-content__inner {
   padding-top: 1.6rem;
   padding-bottom: 3rem;
 }
 
-/* === Admonitions refinement === */
 .md-typeset .admonition,
 .md-typeset details {
   border-radius: 0.4rem;
   font-size: 0.8rem;
 }
 
-/* === Dark mode adjustments === */
 [data-md-color-scheme="slate"] .md-typeset table:not([class]) th {
   background: var(--md-default-fg-color--lighter);
 }

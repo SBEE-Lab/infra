@@ -45,8 +45,7 @@ locals {
     }
   }
 
-  # Provider 2026.8 stores an empty grant list when grant_types is null, and
-  # Authentik then rejects every authorization request.
+  # Provider 2026.8 stores null grant_types as empty, and authentik then rejects every authorization.
   oidc_default_grant_types = ["authorization_code", "refresh_token"]
 
   oidc_default_property_mappings = [
@@ -202,10 +201,10 @@ resource "authentik_property_mapping_provider_scope" "oidc_group" {
   expression = each.value.expression
 }
 
-# The Slack member id is the identifier of the user's Slack source
-# connection, which every account that can sign in has. Without one the claim
-# is absent and quorum shows no channels.
 resource "authentik_property_mapping_provider_scope" "quorum_slack" {
+  # The Slack member id is the identifier of the user's Slack source
+  # connection, which every account that can sign in has. Without one the claim
+  # is absent and quorum shows no channels.
   name       = "quorum-slack"
   scope_name = "slack"
   expression = <<-EOF
@@ -214,8 +213,8 @@ resource "authentik_property_mapping_provider_scope" "quorum_slack" {
   EOF
 }
 
-# RustFS takes policy names only from this claim; without it a login gets none.
 resource "authentik_property_mapping_provider_scope" "rustfs_policy" {
+  # RustFS takes policy names only from this claim; without it a login gets none.
   name       = "rustfs-policy"
   scope_name = "rustfs"
   expression = <<-EOF

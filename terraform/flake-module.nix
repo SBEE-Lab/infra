@@ -1,4 +1,3 @@
-# https://github.com/nix-community/infra/tree/e25c9f72a56641d5b4646d2711e59ccc63e171b8/dev/terraform.nix
 {
   perSystem =
     {
@@ -29,8 +28,8 @@
     in
     {
       devShells.terraform = pkgs.mkShellNoCC {
-        # Keep direnv and non-interactive commands on the same Nix provider set.
         TG_NON_INTERACTIVE = "true";
+        # Keep direnv and non-interactive commands on the same Nix provider set.
         TG_NO_AUTO_PROVIDER_CACHE_DIR = "1";
         TG_PROVIDER_CACHE = "false";
         TG_NO_AUTO_INIT = "false";

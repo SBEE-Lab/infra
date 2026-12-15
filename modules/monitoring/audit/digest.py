@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""Post a weekly audit digest to Slack #infra-audit through the alert bridge.
-
-Queries rho-local Loki and Prometheus with the same expressions the Security &
-audit dashboard uses. It posts even when everything is zero, so a missing
-digest itself means the pipeline broke. Failed queries are reported in the
-digest and make the run exit non-zero so ScheduledJobFailed fires.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -34,7 +26,6 @@ def public_404(field: str) -> str:
     )
 
 
-# Scanners request thousands of distinct paths; bucket them by what they probe for.
 PATH_CATEGORY = (
     '{{ if hasPrefix "/." .request_path }}dotfiles and VCS'
     '{{ else if or (contains "wp-" .request_path) (contains "xmlrpc" .request_path) }}WordPress'
@@ -43,6 +34,7 @@ PATH_CATEGORY = (
     ' (contains "actuator" .request_path) (contains "/api/" .request_path)'
     ' (contains "/vendor/" .request_path) }}admin, API, frameworks'
     "{{ else }}other{{ end }}"
+    # Scanners request thousands of distinct paths; bucket them by what they probe for.
 )
 
 Sample = tuple[dict[str, str], float]
@@ -51,7 +43,7 @@ Query = Callable[[str], list[Sample]]
 
 def http_json(url: str) -> dict[str, object]:
     with urllib.request.urlopen(url, timeout=60) as response:
-        return json.load(response)  # type: ignore[no-any-return]
+        return json.load(response)
 
 
 def instant(base: str, path: str, expr: str) -> list[Sample]:
@@ -78,7 +70,7 @@ class Digest:
     def rows(self, name: str, query: Query, expr: str) -> list[Sample]:
         try:
             return sorted(query(expr), key=lambda row: -row[1])
-        except Exception as error:  # noqa: BLE001 - every failure is reported in the digest
+        except Exception as error:
             self.failures.append(f"{name}: {error}")
             return []
 

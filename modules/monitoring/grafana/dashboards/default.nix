@@ -1,12 +1,3 @@
-# Provisioned Grafana dashboards
-# - infra.nix: high-level overview (Grafana home)
-# - hosts.nix: host/resource health
-# - apps.nix: user-facing app smoke/access status
-# - jobs.nix: batch/sync/backup status
-# - access-audit.nix: intrusion indicators, logins, attack pressure, audit drilldown
-# - edge.nix: public edge traffic, scanners, and exploit symptoms
-# - ai-resources.nix: AI/GPU-facing service status
-# - postgresql.nix: primary/replica health and replication audit history
 {
   pkgs,
   lib,

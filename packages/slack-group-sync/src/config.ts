@@ -22,7 +22,6 @@ export interface Config {
   readonly times: readonly string[];
   readonly timezone: string;
   readonly healthPort: number;
-  /** Health turns bad when no reconcile succeeded for this long. */
   readonly maxQuietMs: number;
   readonly debounceMs: number;
 }
@@ -32,7 +31,6 @@ export class ConfigError extends Error {}
 const env = z.object({
   AUTHENTIK_URL: z.url().default("https://auth.sjanglab.org"),
   SOURCE_SLUG: z.string().min(1).default("slack"),
-  // researchers=sjanglab-researchers,students=sjanglab-students
   SYNC_GROUPS: z.string().regex(/^[a-z0-9_-]+=[a-z0-9_-]+(,[a-z0-9_-]+=[a-z0-9_-]+)*$/),
   PENDING_GROUP: z.string().min(1),
   PROTECTED_GROUPS: z.string().min(1),
@@ -58,19 +56,17 @@ function secret(spec: (typeof secrets)[keyof typeof secrets], source: NodeJS.Pro
   if (dir) {
     try {
       value = readFileSync(join(dir, spec.name), "utf8");
-    } catch {
-      // Fall back to the variable.
-    }
+    } catch {}
   }
   value = value?.trim();
   if (!value) {
     throw new ConfigError(`${spec.name} is missing`);
   }
-  // Name the secret, never its value.
   if (!value.startsWith(spec.prefix)) {
     throw new ConfigError(`${spec.name} does not start with ${spec.prefix}`);
   }
   return value;
+  // Name the secret, never its value.
 }
 
 export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {

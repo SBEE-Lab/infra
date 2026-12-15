@@ -28,7 +28,6 @@ let
     ];
   };
 
-  # CUDA-enabled pkgs for GPU hosts (psi)
   pkgsCuda = import nixpkgs {
     inherit system;
     config.cudaSupport = true;

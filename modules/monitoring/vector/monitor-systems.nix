@@ -1,7 +1,3 @@
-# Vector collector configuration for rho
-# - Local Loki sink for logs
-# - Prometheus server with remote write receiver
-# - Vector exporter for local metrics
 { config, lib, ... }:
 let
   hosts = config.networking.sbee.hosts;
@@ -70,29 +66,27 @@ in
     }
   ];
 
-  # Prometheus server
   services.prometheus = {
     enable = true;
-    # Query API is rho-local; remote-write ingest is re-exposed on wg-admin
-    # by modules/monitoring/proxy/ingest.nix.
     listenAddress = "127.0.0.1";
 
-    # Alertmanager generator URLs must be reachable from browsers, so point
-    # them at the authenticated reverse proxy instead of the wg-admin address.
     webExternalUrl = "https://logging.sjanglab.org/prometheus";
 
-    # enable remote write receiver
     extraFlags = [
+      # Query API is rho-local; remote-write ingest is re-exposed on wg-admin
+      # by modules/monitoring/proxy/ingest.nix.
       "--web.enable-remote-write-receiver"
       "--storage.tsdb.retention.time=30d"
-      # Keep internal API paths stable for Grafana and remote-write while source
-      # links point at the authenticated reverse proxy path.
+      # Alertmanager generator URLs must be reachable from browsers, so point
+      # them at the authenticated reverse proxy instead of the wg-admin address.
       "--web.route-prefix=/"
     ];
 
     scrapeConfigs = [
       {
         job_name = "vector";
+        # Keep internal API paths stable for Grafana and remote-write while source
+        # links point at the authenticated reverse proxy path.
         scrape_interval = "60s";
         static_configs = [
           {
@@ -161,11 +155,10 @@ in
     ];
   };
 
-  # Prometheus (9090) is re-exposed for remote-write only by
-  # modules/monitoring/proxy/ingest.nix; the vector exporter (9598) has no
-  # remote consumer and stays bound to localhost.
-
   systemd.tmpfiles.rules = [
     "d /var/lib/prometheus2 0700 prometheus prometheus - -"
   ];
 }
+# Prometheus (9090) is re-exposed for remote-write only by
+# modules/monitoring/proxy/ingest.nix; the vector exporter (9598) has no
+# remote consumer and stays bound to localhost.

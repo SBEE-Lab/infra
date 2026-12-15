@@ -18,7 +18,6 @@ let
     rnacentral.enable = true;
     pfam.enable = true;
     rfam.enable = true;
-    # alphafold.enable = true;  # Very large, enable when needed
   };
 
 in
@@ -50,8 +49,8 @@ in
   disko.xfsMdadm = {
     enable = true;
     arrays = {
-      # SSD RAID0 for workspace (16TB total)
       workspace = {
+        # SSD RAID0 for workspace (16TB total)
         level = 0;
         disks.ssd1 = "/dev/disk/by-id/nvme-Samsung_SSD_9100_PRO_8TB_S7YHNJ0YA05025J";
         disks.ssd2 = "/dev/disk/by-id/nvme-Samsung_SSD_9100_PRO_8TB_S7YHNJ0YA02750H";
@@ -60,8 +59,8 @@ in
           "allocsize=16m"
         ];
       };
-      # HDD RAID1 for data (30TB usable)
       data = {
+        # HDD RAID1 for data (30TB usable)
         level = 1;
         disks.hdd1 = "/dev/disk/by-id/ata-ST30000NT011-3V2103_K1S0HG8X";
         disks.hdd2 = "/dev/disk/by-id/ata-ST30000NT011-3V2103_K1S0H1A7";
@@ -84,14 +83,13 @@ in
     };
   };
 
-  # Enable periodic TRIM for SSD health
   services.fstrim.enable = true;
 
   networking.hostName = "psi";
 
-  # Avoid repeating cold binary-cache misses between daily Nixbot builds.
   nix.settings.narinfo-cache-negative-ttl = 24 * 60 * 60;
 
+  # Avoid repeating cold binary-cache misses between daily Nixbot builds.
   sops.secrets.github-actions-runner-token = {
     mode = "0400";
     restartUnits = [ "github-runner-release-runner.service" ];
@@ -128,10 +126,10 @@ in
       DOCKER_CLI_PLUGIN_EXTRA_DIRS = "${pkgs.docker-buildx}/libexec/docker/cli-plugins";
     };
     serviceOverrides = {
-      # Docker socket access is equivalent to root on psi. Restrict this runner
-      # group to trusted release workflows and never run fork or PR code here.
       PrivateUsers = false;
       SupplementaryGroups = [ "docker" ];
+      # Docker socket access is equivalent to root on psi. Restrict this runner
+      # group to trusted release workflows and never run fork or PR code here.
     };
   };
 
@@ -153,12 +151,10 @@ in
     ) (builtins.attrNames biodbDatabases);
   };
 
-  # Bioinformatics database sync management
   services.biodb = {
     enable = true;
     root = "/data/databases";
 
-    # Enable databases needed for research
     databases = biodbDatabases;
   };
 
@@ -171,7 +167,7 @@ in
 
   networking.firewall = {
     interfaces."wg-admin".allowedTCPPorts = [
-      9835 # nvidia-gpu exporter
+      config.services.prometheus.exporters.nvidia-gpu.port
     ];
   };
 

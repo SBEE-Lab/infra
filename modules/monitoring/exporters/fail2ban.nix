@@ -1,4 +1,3 @@
-# fail2ban ban counts, so SSH brute-force pressure is visible without parsing its log.
 { config, lib, ... }:
 let
   host = config.networking.hostName;

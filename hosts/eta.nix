@@ -84,7 +84,7 @@ in
   };
 
   networking.firewall.interfaces."wg-admin".allowedTCPPorts = [
-    9115 # blackbox exporter
+    config.services.prometheus.exporters.blackbox.port
   ];
 
   system.stateVersion = "25.05";

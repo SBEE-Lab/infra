@@ -69,8 +69,6 @@ in
     };
   };
 
-  # The service reports unhealthy when no reconcile succeeded recently, a
-  # reconcile halted, or no Socket Mode connection is open.
   gatusCheck.push = [
     {
       name = "Slack group sync";

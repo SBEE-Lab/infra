@@ -11,7 +11,6 @@ in
   environment.systemPackages = with pkgs; [
     bashInteractive
 
-    # monitoring
     nvme-cli
     pciutils
     lsof
@@ -22,7 +21,6 @@ in
     ookla-speedtest
     somo
 
-    # core tools
     git
     openssl
     (lib.hiPrio uutils-coreutils-noprefix)

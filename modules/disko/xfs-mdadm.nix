@@ -1,12 +1,3 @@
-# XFS storage arrays with per-array RAID0 or RAID1.
-#
-# Usage in host config:
-#   disko.xfsMdadm.arrays.workspace = {
-#     disks.ssd1 = "/dev/disk/by-id/nvme-...";
-#     disks.ssd2 = "/dev/disk/by-id/nvme-...";
-#     mountpoint = "/workspace";
-#     xfsOptions = [ "defaults" "noatime" ... ];
-#   };
 {
   lib,
   config,
@@ -68,7 +59,6 @@ let
     };
   };
 
-  # Generate disk configurations for an array
   mkArrayDisks =
     arrayName: arrayCfg:
     builtins.mapAttrs (_diskName: diskPath: {
@@ -88,7 +78,6 @@ let
       };
     }) arrayCfg.disks;
 
-  # Generate mdadm configuration for an array
   mkArrayMdadm = arrayName: arrayCfg: {
     ${arrayName} = {
       type = "mdadm";
@@ -102,12 +91,10 @@ let
     };
   };
 
-  # Merge all disk configs from all arrays
   allDisks = lib.foldl' (acc: name: acc // mkArrayDisks name cfg.arrays.${name}) { } (
     builtins.attrNames cfg.arrays
   );
 
-  # Merge all mdadm configs
   allMdadm = lib.foldl' (acc: name: acc // mkArrayMdadm name cfg.arrays.${name}) { } (
     builtins.attrNames cfg.arrays
   );
@@ -124,7 +111,6 @@ in
   };
 
   config = mkIf (cfg.enable && cfg.arrays != { }) {
-    # Enable mdadm RAID support
     boot.swraid = {
       enable = true;
       mdadmConf = "MAILADDR root";

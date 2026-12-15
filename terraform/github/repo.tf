@@ -63,13 +63,13 @@ resource "github_repository_ruleset" "nixpkgs" {
   }
 
   bypass_actors {
-    actor_id    = 5 # Rpository admin role
+    actor_id    = local.repository_admin_role_id
     actor_type  = "RepositoryRole"
     bypass_mode = "always"
   }
 
   bypass_actors {
-    actor_id    = 4239835 # SBEE-Lab nixpkgs rebase app
+    actor_id    = local.nixpkgs_rebase_app_id
     actor_type  = "Integration"
     bypass_mode = "always"
   }
@@ -123,7 +123,7 @@ resource "github_repository_ruleset" "infra" {
   }
 
   bypass_actors {
-    actor_id    = 5 # Rpository admin role
+    actor_id    = local.repository_admin_role_id
     actor_type  = "RepositoryRole"
     bypass_mode = "always"
   }
@@ -187,7 +187,9 @@ resource "github_repository_ruleset" "user_branches" {
 }
 
 locals {
-  sbee_mq_app_id = 4495517
+  nixpkgs_rebase_app_id    = 4239835
+  repository_admin_role_id = 5
+  sbee_mq_app_id           = 4495517
 
   labels = {
     bug = {

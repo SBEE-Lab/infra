@@ -19,12 +19,13 @@ import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 
 @dataclass
 class Package:
     name: str
-    method: str  # "nix-update" or "custom"
+    method: Literal["nix-update", "custom"]
     path: Path
     extra_args: list[str] | None = None
 
@@ -97,7 +98,6 @@ def discover_packages(pkgs_dir: Path) -> list[Package]:
         if not pkg_dir.is_dir():
             continue
 
-        # Check for nix-update-args file
         nix_update_args_file = pkg_dir / "nix-update-args"
         if nix_update_args_file.exists():
             args = nix_update_args_file.read_text().strip().split()
@@ -111,7 +111,6 @@ def discover_packages(pkgs_dir: Path) -> list[Package]:
             )
             continue
 
-        # Check for update.py file
         update_script = pkg_dir / "update.py"
         if update_script.exists():
             packages.append(
@@ -164,7 +163,7 @@ def run_nix_update(pkg: Package, flake_root: Path, dry_run: bool = False) -> boo
 
     if not package_available(pkg.name, flake_root):
         print(f"  Skipping: not available for {system}")
-        return True  # Not a failure, just not applicable
+        return True
 
     cmd = [
         "nix-update",
@@ -226,7 +225,6 @@ def update_package(pkg: Package, flake_root: Path, dry_run: bool = False) -> Upd
 
     old_version = get_current_version(pkg)
 
-    # Check for existing changes before update
     had_changes_before = git_has_changes(flake_root)
 
     if pkg.method == "nix-update":
@@ -255,7 +253,6 @@ def create_pr_for_package(pkg: Package, flake_root: Path, dry_run: bool = False)
 
     print(f"\nCreating PR for {pkg.name}...")
 
-    # Check if branch already exists on remote
     check_branch = run_cmd(
         ["git", "ls-remote", "--heads", "origin", branch_name],
         cwd=flake_root,
@@ -277,7 +274,6 @@ def _create_pr_in_worktree(pkg: Package, flake_root: Path, branch_name: str) -> 
     with tempfile.TemporaryDirectory() as tmpdir:
         worktree_path = Path(tmpdir) / "worktree"
 
-        # Create worktree with new branch
         result = run_cmd(
             ["git", "worktree", "add", "-b", branch_name, str(worktree_path)],
             cwd=flake_root,
@@ -290,7 +286,6 @@ def _create_pr_in_worktree(pkg: Package, flake_root: Path, branch_name: str) -> 
         try:
             return _run_update_and_create_pr(pkg, flake_root, worktree_path, branch_name)
         finally:
-            # Clean up worktree and branch
             run_cmd(
                 ["git", "worktree", "remove", "--force", str(worktree_path)],
                 cwd=flake_root,
@@ -305,7 +300,6 @@ def _run_update_and_create_pr(
     """Run update in worktree and create PR."""
     old_version = get_current_version(pkg)
 
-    # Run the update in the worktree
     worktree_pkg = Package(
         name=pkg.name,
         method=pkg.method,
@@ -326,13 +320,12 @@ def _run_update_and_create_pr(
 
     if not git_has_changes(worktree_path):
         print("  No changes, already up to date")
-        return True  # Not a failure, just nothing to do
+        return True
 
     new_version = get_current_version(worktree_pkg)
     old_ver = old_version or "unknown"
     new_ver = new_version or "unknown"
 
-    # Commit and push
     run_cmd(["git", "add", "-A"], cwd=worktree_path)
     commit_msg = f"{pkg.name}: {old_ver} -> {new_ver}"
     commit_result = run_cmd(
@@ -360,7 +353,6 @@ def _run_update_and_create_pr(
         print(f"  Error pushing: {push_result.stderr}")
         return False
 
-    # Create PR
     pr_body = f"Automated update of {pkg.name} from {old_ver} to {new_ver}."
     pr_result = run_cmd(
         [
@@ -446,13 +438,11 @@ def main() -> int:
 
     for pkg in packages:
         if args.pr:
-            # PR mode: use worktree to create PR without touching current checkout
             if create_pr_for_package(pkg, flake_root, args.dry_run):
                 success_count += 1
             else:
                 failure_count += 1
         else:
-            # Normal mode: update in place
             result = update_package(pkg, flake_root, args.dry_run)
             if result.success:
                 success_count += 1

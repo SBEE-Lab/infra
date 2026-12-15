@@ -334,7 +334,6 @@ let
   '';
 in
 {
-  # ========== SSH server ==========
   services.openssh = {
     enable = true;
     ports = [ ssh.port ];
@@ -363,13 +362,13 @@ in
       ClientAliveInterval = ssh.clientAliveInterval;
       ClientAliveCountMax = ssh.clientAliveCountMax;
 
-      # Parallel deployments need capacity without rate-limiting sequential admin connections.
       MaxStartups = "64:30:256";
+      # Parallel deployments need capacity without rate-limiting sequential admin connections.
       MaxSessions = 64;
 
-      # ProxyJump makes every internal connection appear to come from eta. Exempt only
-      # that authenticated WireGuard peer so one stale connection cannot block all users.
       PerSourcePenaltyExemptList =
+        # ProxyJump makes every internal connection appear to come from eta. Exempt only
+        # that authenticated WireGuard peer so one stale connection cannot block all users.
         if isBastion then "none" else "${config.networking.sbee.hosts.eta.wg-admin}/32";
 
       Ciphers = [
@@ -448,7 +447,6 @@ in
     };
   };
 
-  # ========== SSH CA ==========
   warnings = lib.optional (
     !builtins.pathExists cert && config.networking.hostName != "nixos"
   ) "No ssh certificate found at ${toString cert}";
@@ -464,7 +462,6 @@ in
     publicKeyFile = ./certs/ssh-ca.pub;
   };
 
-  # ========== fail2ban (bastion only) ==========
   services.fail2ban = lib.mkIf isBastion {
     enable = true;
     maxretry = fail2ban.maxRetry;
@@ -473,7 +470,7 @@ in
     bantime-increment = {
       enable = true;
       maxtime = toString fail2ban.maxBanTime;
-      rndtime = "60"; # jitter to avoid synchronized ban expiry
+      rndtime = "60";
       overalljails = true;
     };
 
@@ -502,12 +499,12 @@ in
     };
   };
 
-  # ========== firewall ==========
-  # Bastion: SSH exposed to internet and protected by public-key authentication.
-  # Non-bastion: SSH only via WireGuard (wg-admin).
   networking.firewall = {
     enable = true;
   }
+  # ========== firewall ==========
+  # Bastion: SSH exposed to internet and protected by public-key authentication.
+  # Non-bastion: SSH only via WireGuard (wg-admin).
   // (
     if isBastion then
       {
@@ -517,10 +514,10 @@ in
       {
         interfaces.wg-admin.allowedTCPPorts = [ ssh.port ];
 
-        # Emergency LAN access when bastion (eta) is down — whitelisted IPs only
         extraInputRules = lib.mkIf config.networking.nftables.enable ''
           ip saddr 10.80.169.38-10.80.169.40 tcp dport ${toString ssh.port} accept
         '';
+        # Emergency LAN access when bastion (eta) is down — whitelisted IPs only
         extraCommands = lib.mkIf (!config.networking.nftables.enable) ''
           iptables -A INPUT -p tcp --dport ${toString ssh.port} \
             -m iprange --src-range 10.80.169.38-10.80.169.40 -j ACCEPT

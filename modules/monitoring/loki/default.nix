@@ -40,7 +40,7 @@
       };
 
       limits_config = {
-        retention_period = "168h"; # 7 days
+        retention_period = "168h";
         ingestion_burst_size_mb = 16;
 
         # Audit, raw access, and Nextcloud streams keep 90 days so incident review can reach
@@ -49,7 +49,7 @@
           {
             selector = ''{log_type=~"ssh|ssh_bastion|access_audit|audit|authentik|postgresql_audit|nginx_access|nextcloud"}'';
             priority = 1;
-            period = "2160h"; # 90 days
+            period = "2160h";
           }
         ];
       };

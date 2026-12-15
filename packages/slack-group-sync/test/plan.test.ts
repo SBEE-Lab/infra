@@ -1,9 +1,3 @@
-/**
- * The plan turns Slack's user groups into authentik group changes. It is the
- * only place that decides who gains or loses access, so these cases pin what
- * it may and may not touch.
- */
-
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 

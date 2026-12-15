@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Small state/publish helper for biodb shell recipes."""
-
 from __future__ import annotations
 
 import argparse

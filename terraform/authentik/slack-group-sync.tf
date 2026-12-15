@@ -51,8 +51,6 @@ resource "authentik_user" "slack_group_sync" {
   roles    = [authentik_rbac_role.slack_group_sync.id]
 }
 
-# The key is copied once into modules/authentik/secrets.yaml:
-#   terragrunt output -raw slack_group_sync_token
 resource "authentik_token" "slack_group_sync" {
   identifier   = "slack-group-sync"
   user         = authentik_user.slack_group_sync.id

@@ -11,7 +11,6 @@
       INVITATIONS_ALLOWED = true;
       SHOW_PASSWORD_HINT = false;
 
-      # SSO/OIDC
       SSO_ENABLED = true;
       SSO_ONLY = true;
       SSO_AUTHORITY = "https://auth.sjanglab.org/application/o/vaultwarden/";
@@ -20,7 +19,6 @@
       SSO_PKCE = true;
       SSO_ALLOW_UNKNOWN_EMAIL_VERIFICATION = true;
 
-      # Organization
       ORG_CREATION_USERS = "sjang.bioe@gmail.com,admin@sjanglab.org";
 
       ROCKET_ADDRESS = "127.0.0.1";
