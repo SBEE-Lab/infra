@@ -11,6 +11,7 @@
       self',
       system,
       lib,
+      pkgs,
       ...
     }:
     let
@@ -20,6 +21,9 @@
         lib.mapAttrs' (name: lib.nameValuePair "nixos-${name}") (
           lib.mapAttrs (_: config: config.config.system.build.toplevel) self.nixosConfigurations
         )
+        // {
+          edge-pairs = pkgs.callPackage ./edge-pairs.nix { inherit (self) nixosConfigurations; };
+        }
       );
     in
     {
