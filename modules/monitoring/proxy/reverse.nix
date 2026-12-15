@@ -6,25 +6,13 @@ let
   inherit (config.networking.sbee) hosts;
   authentikAuth = import ../../authentik/nginx-locations.nix { inherit hosts; };
   loggingDomain = "logging.sjanglab.org";
-  certDir = "/var/lib/acme/${loggingDomain}";
 in
 {
-  imports = [ ../../acme/sync.nix ];
-
-  acmeSyncer.mkReceiver = [
-    {
-      domain = loggingDomain;
-      user = "acme-sync-logging";
-    }
-  ];
-
   services.nginx = {
     enable = true;
 
     virtualHosts.${loggingDomain} = {
-      forceSSL = true;
-      sslCertificate = "${certDir}/fullchain.pem";
-      sslCertificateKey = "${certDir}/key.pem";
+      fromEdge = true;
       extraConfig = ''
         # Preserve client attribution only for the authenticated wg-admin peer.
         set_real_ip_from ${hosts.eta.wg-admin};

@@ -10,7 +10,6 @@ let
   githubAppId = 4495517;
 in
 {
-  services.sbee.nginx.edgeVhosts.${domain} = { };
   imports = [
     inputs.gitea-mq.nixosModules.default
     ../gatus/check.nix
@@ -46,6 +45,7 @@ in
   };
 
   services.nginx.virtualHosts.${domain} = {
+    edge = { };
     locations."/" = {
       proxyPass = "http://127.0.0.1:${toString port}";
       extraConfig = ''

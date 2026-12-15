@@ -6,7 +6,6 @@ in
 {
   imports = [ ../monitoring/audit/nginx-access-logs.nix ];
 
-  services.sbee.nginx.edgeVhosts.${domain} = { };
   services.sbee.nginxAccessLogs.services.${domain} = "neko";
 
   services.nginx = {
@@ -16,6 +15,7 @@ in
     '';
 
     virtualHosts.${domain} = {
+      edge = { };
       extraConfig = ''
         access_log /var/log/nginx/access-audit/neko.log nginx_access_json;
         client_header_timeout 15s;

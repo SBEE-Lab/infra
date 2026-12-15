@@ -6,24 +6,13 @@ let
   domain = "registry.sjanglab.org";
 in
 {
-  imports = [ ../acme/sync.nix ];
-
-  acmeSyncer.mkReceiver = [
-    {
-      inherit domain;
-      user = "acme-sync-registry";
-    }
-  ];
-
   # k3s, docker and skopeo on psi resolve the public name to this vhost.
   networking.hosts.${currentHost.wg-admin} = [ domain ];
 
   services.nginx = {
     enable = true;
     virtualHosts.${domain} = {
-      forceSSL = true;
-      sslCertificate = "/var/lib/acme/${domain}/fullchain.pem";
-      sslCertificateKey = "/var/lib/acme/${domain}/key.pem";
+      fromEdge = true;
       locations."/" = {
         proxyPass = "http://127.0.0.1:5000";
         extraConfig = ''
@@ -43,6 +32,4 @@ in
       };
     };
   };
-
-  networking.firewall.interfaces.wg-admin.allowedTCPPorts = [ 443 ];
 }

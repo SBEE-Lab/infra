@@ -1,6 +1,5 @@
 { config, ... }:
 {
-  services.sbee.nginx.edgeVhosts."auth.sjanglab.org" = { };
   imports = [
     ../gatus/check.nix
     ./audit.nix
@@ -32,7 +31,7 @@
   };
 
   services.nginx.virtualHosts."auth.sjanglab.org" = {
-
+    edge = { };
     locations."/" = {
       proxyPass = "http://127.0.0.1:9000";
       proxyWebsockets = true;

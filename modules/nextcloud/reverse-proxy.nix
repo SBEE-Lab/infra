@@ -1,8 +1,6 @@
 { config, ... }:
 let
-  inherit (config.networking.sbee) hosts;
   domain = "cloud.sjanglab.org";
-  upstream = "https://${hosts.tau.wg-admin}";
   proxyHeaders = ''
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
@@ -17,7 +15,6 @@ let
   '';
 in
 {
-  services.sbee.nginx.edgeVhosts.${domain} = { };
   imports = [
     ../gatus/check.nix
   ];
@@ -39,6 +36,7 @@ in
   '';
 
   services.nginx.virtualHosts.${domain} = {
+    edge.backend = "tau";
 
     extraConfig = ''
       access_log /var/log/nginx/access-audit/nextcloud-edge.log nginx_access_json;
@@ -54,13 +52,12 @@ in
 
     locations = {
       "/" = {
-        proxyPass = upstream;
         proxyWebsockets = true;
         extraConfig = proxyHeaders;
       };
 
       "~ ^/(login|index\\.php/login)$" = {
-        proxyPass = upstream;
+        proxyPass = config.services.nginx.virtualHosts.${domain}.locations."/".proxyPass;
         proxyWebsockets = true;
         extraConfig = proxyHeaders + ''
           limit_req zone=nextcloud_login burst=20 nodelay;

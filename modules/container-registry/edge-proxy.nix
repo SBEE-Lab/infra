@@ -1,28 +1,16 @@
 # Public ingress for the zot registry and web UI, which run on psi.
-{ config, ... }:
+_:
 let
-  inherit (config.networking.sbee) hosts;
   domain = "registry.sjanglab.org";
   nginxStatusPort = 9114;
 in
 {
   imports = [
-    ../acme/sync.nix
     ../gatus/check.nix
     ../monitoring/audit/nginx-access-logs.nix
   ];
 
-  services.sbee.nginx.edgeVhosts.${domain} = { };
   services.sbee.nginxAccessLogs.services.${domain} = "container-registry";
-
-  acmeSyncer.mkSender = [
-    {
-      inherit domain;
-      serviceName = "acme-sync-registry-to-psi";
-      remoteUser = "acme-sync-registry";
-      remoteHost = hosts.psi.wg-admin;
-    }
-  ];
 
   services.nginx = {
     recommendedTlsSettings = true;
@@ -32,6 +20,7 @@ in
     '';
 
     virtualHosts.${domain} = {
+      edge.backend = "psi";
       extraConfig = ''
         add_header Strict-Transport-Security "max-age=31536000" always;
         access_log /var/log/nginx/access-audit/container-registry.log nginx_access_json;
@@ -42,11 +31,7 @@ in
 
       # zot serves the registry API, its own /zot API and the UI from one origin.
       locations."/" = {
-        proxyPass = "https://${hosts.psi.wg-admin}";
         extraConfig = ''
-          proxy_ssl_server_name on;
-          proxy_ssl_name ${domain};
-
           client_max_body_size 50g;
           client_body_timeout 300s;
           send_timeout 300s;

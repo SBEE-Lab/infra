@@ -4,7 +4,6 @@ let
   upstream = "http://127.0.0.1:${toString config.services.vaultwarden.config.ROCKET_PORT}";
 in
 {
-  services.sbee.nginx.edgeVhosts.${domain} = { };
   imports = [
     ../monitoring/audit/nginx-access-logs.nix
     ../gatus/check.nix
@@ -19,6 +18,7 @@ in
   ];
 
   services.nginx.virtualHosts.${domain} = {
+    edge = { };
     extraConfig = ''
       access_log /var/log/nginx/access-audit/vaultwarden-edge.log nginx_access_json;
     '';

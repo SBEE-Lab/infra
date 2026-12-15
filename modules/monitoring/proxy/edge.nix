@@ -1,27 +1,22 @@
 # Public ingress for Grafana, Prometheus, and Alertmanager; authentication remains on rho's local proxy.
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 let
-  inherit (config.networking.sbee) hosts;
   domain = "logging.sjanglab.org";
 in
 {
   imports = [ ../audit/nginx-access-logs.nix ];
 
-  services.sbee.nginx.edgeVhosts.${domain} = { };
-
   services.nginx.virtualHosts.${domain} = {
+    edge.backend = "rho";
     extraConfig = ''
       access_log /var/log/nginx/access-audit/grafana-edge.log nginx_access_json;
     '';
 
     locations = {
       "/" = {
-        proxyPass = "https://${hosts.rho.wg-admin}";
         proxyWebsockets = true;
         recommendedProxySettings = false;
         extraConfig = ''
-          proxy_ssl_server_name on;
-          proxy_ssl_name ${domain};
           proxy_ssl_verify on;
           # Cross-signed public certificate chains need multiple intermediates.
           proxy_ssl_verify_depth 4;

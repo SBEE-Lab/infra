@@ -4,10 +4,7 @@ let
   nixbotDomain = "nixbot.sjanglab.org";
 in
 {
-  imports = [
-    ../acme/sync.nix
-    ../gatus/check.nix
-  ];
+  imports = [ ../gatus/check.nix ];
 
   gatusCheck.push = [
     {
@@ -19,21 +16,5 @@ in
 
   services.nginx.enable = true;
 
-  services.nginx.virtualHosts.${nixbotDomain} = {
-    forceSSL = true;
-    sslCertificate = "/var/lib/acme/${nixbotDomain}/fullchain.pem";
-    sslCertificateKey = "/var/lib/acme/${nixbotDomain}/key.pem";
-  };
-
-  acmeSyncer.mkReceiver = [
-    {
-      domain = nixbotDomain;
-      user = "acme-sync-nixbot";
-    }
-  ];
-
-  networking.firewall.interfaces.wg-admin.allowedTCPPorts = [
-    80
-    443
-  ];
+  services.nginx.virtualHosts.${nixbotDomain}.fromEdge = true;
 }

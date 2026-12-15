@@ -4,10 +4,8 @@ let
   inherit (config.networking.sbee) hosts;
 in
 {
-  services.sbee.nginx.localCertificates.${domain} = { };
   services.nginx.virtualHosts.${domain} = {
-    forceSSL = true;
-    useACMEHost = domain;
+    edge.cert = "dns01";
     locations = {
       "/".return = "404";
       "~ ^/(nix-cache-info$|[a-z0-9]+\\.narinfo$|nar/)" = {

@@ -4,15 +4,6 @@ let
   domain = "s3.sjanglab.org";
 in
 {
-  imports = [ ../acme/sync.nix ];
-
-  acmeSyncer.mkReceiver = [
-    {
-      inherit domain;
-      user = "acme-sync-rustfs";
-    }
-  ];
-
   networking.hosts.${currentHost.wg-admin} = [ domain ];
 
   services.nginx = {
@@ -25,12 +16,10 @@ in
       }
     '';
     virtualHosts.${domain} = {
-      forceSSL = true;
+      fromEdge = true;
       extraConfig = ''
         if ($rustfs_host = "") { return 400; }
       '';
-      sslCertificate = "/var/lib/acme/${domain}/fullchain.pem";
-      sslCertificateKey = "/var/lib/acme/${domain}/key.pem";
       # The console port also serves S3; SigV4 needs the URI and this name's Host unchanged.
       locations."/" = {
         proxyPass = "http://127.0.0.1:9001";
@@ -51,6 +40,4 @@ in
       };
     };
   };
-
-  networking.firewall.interfaces.wg-admin.allowedTCPPorts = [ 443 ];
 }

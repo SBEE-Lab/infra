@@ -18,9 +18,8 @@ in
     ../monitoring/audit/nginx-access-logs.nix
   ];
 
-  services.sbee.nginx.edgeVhosts.${domain} = { };
-
   services.nginx.virtualHosts.${domain} = {
+    edge = { };
     extraConfig = ''
       access_log /var/log/nginx/access-audit/gatus.log nginx_access_json;
     '';

@@ -47,32 +47,27 @@ in
     ../modules/monitoring/proxy/edge.nix
     ../modules/monitoring/exporters/systemd-status.nix
     ../modules/nextcloud/reverse-proxy.nix
-    ../modules/acme/sync.nix
-  ];
-
-  acmeSyncer.mkSender = [
-    {
-      domain = "cloud.sjanglab.org";
-      serviceName = "acme-sync-to-tau";
-      remoteHost = hosts.tau.wg-admin;
-    }
-    {
-      domain = "logging.sjanglab.org";
-      serviceName = "acme-sync-logging-to-rho";
-      remoteUser = "acme-sync-logging";
-      remoteHost = hosts.rho.wg-admin;
-    }
   ];
 
   disko.rootDisk = "/dev/vda";
 
   networking.hostName = "eta";
 
-  services.sbee.nginx.streamProxies.k3s = {
-    listenPort = 6443;
-    upstreamHost = hosts.psi.wg-admin;
-    upstreamPort = 6443;
-  };
+  services.nginx.streamConfig = ''
+    upstream k3s {
+      server ${hosts.psi.wg-admin}:6443;
+    }
+
+    server {
+      listen 6443;
+      proxy_connect_timeout 5s;
+      proxy_timeout 1h;
+      proxy_socket_keepalive on;
+      proxy_pass k3s;
+    }
+  '';
+
+  networking.firewall.allowedTCPPorts = [ 6443 ];
 
   services.sbee.systemdStatusExporter.enable = true;
 

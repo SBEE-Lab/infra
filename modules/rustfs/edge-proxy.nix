@@ -1,26 +1,14 @@
-{ config, ... }:
+_:
 let
-  inherit (config.networking.sbee) hosts;
   domain = "s3.sjanglab.org";
 in
 {
   imports = [
-    ../acme/sync.nix
     ../gatus/check.nix
     ../monitoring/audit/nginx-access-logs.nix
   ];
 
-  services.sbee.nginx.edgeVhosts.${domain} = { };
   services.sbee.nginxAccessLogs.services.${domain} = "rustfs";
-
-  acmeSyncer.mkSender = [
-    {
-      inherit domain;
-      serviceName = "acme-sync-rustfs-to-psi";
-      remoteUser = "acme-sync-rustfs";
-      remoteHost = hosts.psi.wg-admin;
-    }
-  ];
 
   services.nginx = {
     commonHttpConfig = ''
@@ -33,6 +21,7 @@ in
     '';
 
     virtualHosts.${domain} = {
+      edge.backend = "psi";
       extraConfig = ''
         add_header Strict-Transport-Security "max-age=31536000" always;
         access_log /var/log/nginx/access-audit/rustfs.log nginx_access_json;
@@ -44,11 +33,7 @@ in
 
       # SigV4 signs the path and Host; the map passes only this name's Host through.
       locations."/" = {
-        proxyPass = "https://${hosts.psi.wg-admin}";
         extraConfig = ''
-          proxy_ssl_server_name on;
-          proxy_ssl_name ${domain};
-
           client_max_body_size 0;
           client_body_timeout 300s;
           send_timeout 300s;

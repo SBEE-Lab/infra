@@ -9,7 +9,6 @@ let
   inherit (config.networking.sbee) hosts;
   domain = "cloud.sjanglab.org";
   whiteboardPort = 3002;
-  certDir = "/var/lib/acme/${domain}";
   rhwp-nextcloud = inputs.rhwp.packages.${pkgs.stdenv.hostPlatform.system}.rhwp-nextcloud;
   oidcProvider = {
     identifier = "authentik";
@@ -26,7 +25,6 @@ in
   imports = [
     ./collabora
     ./declarative-nextcloud-apps.nix
-    ../acme/sync.nix
     ../gatus/check.nix
   ];
 
@@ -36,10 +34,6 @@ in
       group = "apps";
       url = "https://cloud.sjanglab.org/status.php";
     }
-  ];
-
-  acmeSyncer.mkReceiver = [
-    { inherit domain; }
   ];
 
   services.sbee.nextcloudAppStoreApps = {
@@ -102,9 +96,7 @@ in
   services.nginx = {
     enable = true;
     virtualHosts.${domain} = {
-      forceSSL = true;
-      sslCertificate = "${certDir}/fullchain.pem";
-      sslCertificateKey = "${certDir}/key.pem";
+      fromEdge = true;
       extraConfig = ''
         access_log /var/log/nginx/access-audit/nextcloud.log nginx_access_json;
       '';

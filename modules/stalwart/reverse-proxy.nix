@@ -3,11 +3,10 @@ let
   httpPort = 8082;
 in
 {
-  services.sbee.nginx.edgeVhosts.${publicDomain}.reloadServices = [ "stalwart.service" ];
-
   users.users.stalwart-mail.extraGroups = [ "nginx" ];
 
   services.nginx.virtualHosts.${publicDomain} = {
+    edge.reloadServices = [ "stalwart.service" ];
     locations."/" = {
       proxyPass = "http://127.0.0.1:${toString httpPort}";
       proxyWebsockets = true;
