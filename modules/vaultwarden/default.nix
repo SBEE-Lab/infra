@@ -1,5 +1,7 @@
 { config, ... }:
 {
+  imports = [ ./reverse-proxy.nix ];
+
   services.vaultwarden = {
     enable = true;
     environmentFile = config.sops.templates.vaultwarden-env.path;

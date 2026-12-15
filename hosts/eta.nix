@@ -27,26 +27,25 @@ let
 in
 {
   imports = [
-    ../modules/nix-grpc-store/edge-proxy.nix
+    ../modules/nix-grpc-store/edge.nix
     ../modules/neko/edge.nix
     ../modules/hardware/vultr-vms.nix
     ../modules/disko/ext4-root.nix
     ../modules/authentik
     ../modules/stalwart
     ../modules/vaultwarden
-    ../modules/vaultwarden/edge.nix
     ./eta/restic
-    ../modules/buildbot/edge-proxy.nix
+    ../modules/buildbot/edge.nix
     ../modules/gitea-mq
-    ../modules/container-registry/edge-proxy.nix
-    ../modules/rustfs/edge-proxy.nix
+    ../modules/container-registry/edge.nix
+    ../modules/rustfs/edge.nix
     ../modules/nginx/edge.nix
-    ../modules/harmonia/edge-proxy.nix
+    ../modules/harmonia/edge.nix
     ../modules/gatus
     ../modules/monitoring/vector
     ../modules/monitoring/proxy/edge.nix
     ../modules/monitoring/exporters/systemd-status.nix
-    ../modules/nextcloud/reverse-proxy.nix
+    ../modules/nextcloud/edge.nix
   ];
 
   disko.rootDisk = "/dev/vda";
