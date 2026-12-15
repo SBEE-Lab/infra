@@ -1,6 +1,6 @@
 { lib, ... }:
 let
-  asGB = size: toString (size * 1024 * 1024 * 1024);
+  inherit (lib.sbee.units) asGB;
   inherit (lib) mkDefault mkForce;
 in
 {

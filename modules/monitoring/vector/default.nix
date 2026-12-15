@@ -33,7 +33,7 @@ let
   lokiEndpoint =
     if isSystemCollector then "http://127.0.0.1:3100" else "http://${systemCollector}:3100";
   lokiBatch = {
-    max_bytes = 1048576;
+    max_bytes = lib.sbee.units.asMB 1;
     timeout_secs = 10;
   };
 in

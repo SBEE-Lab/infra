@@ -163,7 +163,7 @@ in
         source = "{{ source }}";
       };
       batch = {
-        max_bytes = 1048576;
+        max_bytes = lib.sbee.units.asMB 1;
         timeout_secs = 10;
       };
     };

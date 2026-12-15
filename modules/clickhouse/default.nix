@@ -1,4 +1,5 @@
-_: {
+{ lib, ... }:
+{
   services.clickhouse = {
     enable = true;
 
@@ -15,7 +16,7 @@ _: {
 
     usersConfig = {
       profiles.default = {
-        max_memory_usage = 51539607552;
+        max_memory_usage = lib.sbee.units.asGB 48;
       };
     };
   };
