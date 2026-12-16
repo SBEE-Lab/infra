@@ -33,6 +33,7 @@ in
 
       # SigV4 signs the path and Host; the map passes only this name's Host through.
       locations."/" = {
+        recommendedProxySettings = false;
         extraConfig = ''
           client_max_body_size 0;
           client_body_timeout 300s;

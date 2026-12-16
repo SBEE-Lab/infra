@@ -1,12 +1,7 @@
 { config, ... }:
 let
   domain = "cloud.sjanglab.org";
-  proxyHeaders = ''
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_set_header X-Forwarded-Host $host;
+  proxyConfig = ''
     proxy_set_header X-Forwarded-Ssl on;
 
     proxy_request_buffering off;
@@ -53,13 +48,14 @@ in
     locations = {
       "/" = {
         proxyWebsockets = true;
-        extraConfig = proxyHeaders;
+        extraConfig = proxyConfig;
       };
 
       "~ ^/(login|index\\.php/login)$" = {
         proxyPass = config.services.nginx.virtualHosts.${domain}.locations."/".proxyPass;
         proxyWebsockets = true;
-        extraConfig = proxyHeaders + ''
+        recommendedProxySettings = true;
+        extraConfig = proxyConfig + ''
           limit_req zone=nextcloud_login burst=20 nodelay;
         '';
       };

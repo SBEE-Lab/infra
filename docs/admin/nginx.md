@@ -20,7 +20,7 @@ services.nginx.virtualHosts.${domain} = {
 | --- | --- |
 | `edge = { }` | forceSSL과 공개 HTTP-01 인증서 |
 | `edge.cert = "dns01"` | 공개 challenge endpoint 없이 Cloudflare DNS-01 인증서 |
-| `edge.backend = "psi"` | `/`를 psi wg-admin 주소로 HTTPS proxy, SNI와 `proxy_ssl_name`을 hostname으로 설정, 인증서를 psi로 동기화 |
+| `edge.backend = "psi"` | `/`를 psi wg-admin 주소로 HTTPS proxy, SNI와 `proxy_ssl_name`을 hostname으로 설정, nixpkgs 권장 proxy 헤더(`Host`, `X-Forwarded-*`) 전달, 인증서를 psi로 동기화 |
 | `edge.reloadServices`, `edge.group` | 인증서 갱신 후 reload할 unit과 인증서 group |
 
 다른 호스트에서 도는 서비스는 eta가 import하는 `edge.nix`에 공개 vhost를, 서비스가 도는 호스트의 모듈에 내부 vhost를 둡니다.

@@ -11,8 +11,6 @@ in
     locations."/" = {
       proxyWebsockets = true;
       extraConfig = ''
-        proxy_set_header Host ${nixbotDomain};
-
         # GitHub webhook payloads can be large and nixbot log streams use SSE.
         client_max_body_size 25m;
         proxy_connect_timeout 120s;

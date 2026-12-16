@@ -30,7 +30,7 @@ let
     backend = lib.mkOption {
       type = lib.types.nullOr (lib.types.enum (lib.attrNames others));
       default = null;
-      description = "Host whose nginx serves this name over wg-admin. Proxies / there over TLS and syncs the certificate to it.";
+      description = "Host whose nginx serves this name over wg-admin. Proxies / there over TLS with the recommended proxy headers and syncs the certificate to it.";
     };
     group = lib.mkOption {
       type = lib.types.str;
@@ -65,7 +65,10 @@ let
           useACMEHost = lib.mkIf (config.edge.cert == "dns01") name;
         })
         (lib.mkIf (config.edge != null && config.edge.backend != null) {
-          locations."/".proxyPass = "https://${hosts.${config.edge.backend}.wg-admin}";
+          locations."/" = {
+            proxyPass = "https://${hosts.${config.edge.backend}.wg-admin}";
+            recommendedProxySettings = lib.mkDefault true;
+          };
           extraConfig = ''
             proxy_ssl_server_name on;
             proxy_ssl_name ${name};
