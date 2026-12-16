@@ -1,7 +1,3 @@
-# Vector agent configuration for log/metrics collection
-# - Collects sshd logs with user/IP extraction
-# - Collects auditd session events for correlation
-# - Streams to central Loki/Prometheus on rho
 {
   config,
   lib,
@@ -37,7 +33,7 @@ let
   lokiEndpoint =
     if isSystemCollector then "http://127.0.0.1:3100" else "http://${systemCollector}:3100";
   lokiBatch = {
-    max_bytes = 1048576;
+    max_bytes = lib.sbee.units.asMB 1;
     timeout_secs = 10;
   };
 in
@@ -68,7 +64,6 @@ in
           since_now = true;
         };
 
-        # Audit logs for session tracking
         audit_logs = {
           type = "journald";
           include_units = [ "auditd" ];
@@ -90,7 +85,6 @@ in
       };
 
       transforms = {
-        # Parse SSH logs - extract user, IP, port, auth method, and key metadata
         parse_ssh = {
           type = "remap";
           inputs = [ "sshd_logs" ];
@@ -101,14 +95,14 @@ in
             message = string!(.message)
             .event = "other"
 
-            # Accepted publickey for alice from 203.0.113.50 port 52431 ssh2: ED25519 SHA256:abc
-            # Failed password for invalid user bob from 2001:db8::1 port 22 ssh2
             if match(message, r'(Accepted|Failed)') {
               parsed = parse_regex(message, r'(?P<status>Accepted|Failed) (?P<method>\w+) for (?:invalid user )?(?P<user>\S+) from (?P<ip>\S+) port (?P<port>\d+)(?: ssh2(?:: (?P<key_type>\S+) (?P<key_fingerprint>SHA256:\S+))?)?') ?? {}
 
               if exists(parsed.status) {
                 .user = parsed.user
                 .source_ip = parsed.ip
+            # Accepted publickey for alice from 203.0.113.50 port 52431 ssh2: ED25519 SHA256:abc
+            # Failed password for invalid user bob from 2001:db8::1 port 22 ssh2
                 .source_port = parsed.port
                 .auth_method = parsed.method
 
@@ -127,57 +121,56 @@ in
               }
             }
 
-            # session closed for user alice
             if match(message, r'session closed') {
               .event = "session_closed"
               parsed = parse_regex(message, r'session closed for user (?P<user>\S+)') ?? {}
               if exists(parsed.user) {
                 .user = parsed.user
               }
+            # session closed for user alice
             }
 
-            # session opened for user alice
             if match(message, r'session opened') {
               .event = "session_opened"
               parsed = parse_regex(message, r'session opened for user (?P<user>\S+)') ?? {}
               if exists(parsed.user) {
                 .user = parsed.user
               }
+            # session opened for user alice
             }
 
-            # Disconnected/Connection closed
             if match(message, r'Disconnected|Connection closed') {
               .event = "disconnected"
               parsed = parse_regex(message, r'user (?P<user>\S+)') ?? {}
               if exists(parsed.user) {
                 .user = parsed.user
               }
+            # Disconnected/Connection closed
             }
 
             # Key-only auth means scanners never reach "Failed"; count where they stop.
-            # Invalid user bob from 203.0.113.9 port 4242
             if starts_with(message, "Invalid user ") {
               .event = "invalid_user"
               parsed = parse_regex(message, r'^Invalid user (?P<user>\S*) from (?P<ip>\S+) port (?P<port>\d+)') ?? {}
               if exists(parsed.ip) {
                 .user = parsed.user
                 .source_ip = parsed.ip
+            # Invalid user bob from 203.0.113.9 port 4242
               }
             }
 
-            # Connection closed by authenticating user root 203.0.113.9 port 4242 [preauth]
-            # Unable to negotiate with 203.0.113.9 port 4242: no matching cipher found
             if contains(message, "[preauth]") || starts_with(message, "Unable to negotiate") {
               .event = "preauth_rejected"
               parsed = parse_regex(message, r'(?P<ip>[0-9a-fA-F:.]+) port (?P<port>\d+)') ?? {}
               if exists(parsed.ip) {
                 .source_ip = parsed.ip
               }
+            # Connection closed by authenticating user root 203.0.113.9 port 4242 [preauth]
+            # Unable to negotiate with 203.0.113.9 port 4242: no matching cipher found
             }
           '';
         };
 
-        # Parse audit logs - extract session ID for correlation
         parse_audit = {
           type = "remap";
           inputs = [ "audit_logs" ];
@@ -188,8 +181,6 @@ in
 
             message = string!(.message)
 
-            # USER_LOGIN: user login event with session ID
-            # type=USER_LOGIN ... pid=1234 uid=0 auid=1000 ses=12345 ... acct="alice" addr=203.0.113.50
             if match(message, r'type=USER_LOGIN') {
               .event = "session_start"
               parsed = parse_regex(message, r'ses=(?P<ses>\d+)') ?? {}
@@ -197,12 +188,13 @@ in
 
               parsed_user = parse_regex(message, r'acct="(?P<user>[^"]+)"') ?? {}
               if exists(parsed_user.user) { .user = parsed_user.user }
+            # USER_LOGIN: user login event with session ID
+            # type=USER_LOGIN ... pid=1234 uid=0 auid=1000 ses=12345 ... acct="alice" addr=203.0.113.50
 
               parsed_addr = parse_regex(message, r'addr=(?P<ip>[\d.]+)') ?? {}
               if exists(parsed_addr.ip) { .source_ip = parsed_addr.ip }
             }
 
-            # USER_END: session end
             if match(message, r'type=USER_END') {
               .event = "session_end"
               parsed = parse_regex(message, r'ses=(?P<ses>\d+)') ?? {}
@@ -212,7 +204,6 @@ in
               if exists(parsed_user.user) { .user = parsed_user.user }
             }
 
-            # USER_AUTH: authentication attempt
             if match(message, r'type=USER_AUTH') {
               .event = "auth_attempt"
               parsed_user = parse_regex(message, r'acct="(?P<user>[^"]+)"') ?? {}
@@ -224,7 +215,6 @@ in
           '';
         };
 
-        # Filter out "other" events to reduce noise
         filter_ssh = {
           type = "filter";
           inputs = [ "parse_ssh" ];
@@ -252,7 +242,6 @@ in
           '';
         };
 
-        # Server errors to public clients become a counter so Prometheus can alert on bursts.
         public_server_errors = {
           type = "filter";
           inputs = [ "parse_nginx_access" ];
@@ -263,6 +252,7 @@ in
           inputs = [ "public_server_errors" ];
           metrics = [
             {
+              # Server errors to public clients become a counter so Prometheus can alert on bursts.
               type = "counter";
               field = "status";
               name = "nginx_public_server_errors_total";
@@ -271,28 +261,28 @@ in
           ];
         };
 
-        # Any process that dies with a core dump, whatever the product: exploit
-        # attempts against memory-safety bugs crash workers before they succeed.
         process_crashes = {
           type = "remap";
           inputs = [ "coredump_journal" ];
           source = ''
-            if !exists(.COREDUMP_SIGNAL_NAME) { abort }
-            unit = string(.COREDUMP_UNIT) ?? "none"
-            comm = string(.COREDUMP_COMM) ?? "unknown"
-            # Build sandboxes run under nix-daemon; their crashes are failing tests, not services.
-            if unit == "nix-daemon.service" && comm != "nix-daemon" { abort }
-            # Login sessions get a numbered scope per login; keep the label bounded.
-            if starts_with(unit, "session-") { unit = "session" }
-            .comm = comm
-            .signal = string!(.COREDUMP_SIGNAL_NAME)
-            .unit = unit
+                if !exists(.COREDUMP_SIGNAL_NAME) { abort }
+                unit = string(.COREDUMP_UNIT) ?? "none"
+                comm = string(.COREDUMP_COMM) ?? "unknown"
+                if unit == "nix-daemon.service" && comm != "nix-daemon" { abort }
+                if starts_with(unit, "session-") { unit = "session" }
+                .comm = comm
+            # Any process that dies with a core dump, whatever the product: exploit
+            # attempts against memory-safety bugs crash workers before they succeed.
+                .signal = string!(.COREDUMP_SIGNAL_NAME)
+                .unit = unit
           '';
         };
         process_crash_metrics = {
           type = "log_to_metric";
           inputs = [ "process_crashes" ];
+          # Build sandboxes run under nix-daemon; their crashes are failing tests, not services.
           metrics = [
+            # Login sessions get a numbered scope per login; keep the label bounded.
             {
               type = "counter";
               field = "signal";
@@ -438,7 +428,6 @@ in
   systemd.tmpfiles.rules = [
     "d /var/lib/vector 0700 vector vector - -"
   ];
-  # Vector permissions
   systemd.services.vector.serviceConfig = {
     SupplementaryGroups = [
       "systemd-journal"

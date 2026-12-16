@@ -16,14 +16,13 @@ in
     ./default.nix
   ];
 
-  # Vector:collect nextflow webhook & serve loki
   services.vector = {
     enable = true;
 
     settings = {
       sources = {
-        # Nextflow webhook
         nextflow_weblog = {
+          # Nextflow webhook
           type = "http_server";
           address = "${wgAdminAddr}:9000";
           encoding = "json";
@@ -32,7 +31,6 @@ in
       };
 
       transforms = {
-        # parse nextflow logs
         parse_nextflow = {
           type = "remap";
           inputs = [ "nextflow_weblog" ];
@@ -68,14 +66,12 @@ in
       };
 
       sinks = {
-        # save in loki
         nextflow_logs = monitoring.mkVectorLokiSink {
           input = "parse_nextflow";
           endpoint = "http://${wgAdminAddr}:3100";
           labels.log_type = "nextflow";
         };
 
-        # backup file
         nextflow_backup = {
           type = "file";
           inputs = [ "parse_nextflow" ];
@@ -109,7 +105,7 @@ in
       };
 
       limits_config = {
-        retention_period = "336h"; # 14 days
+        retention_period = "336h";
         ingestion_burst_size_mb = 32;
       };
 

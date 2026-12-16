@@ -1,9 +1,3 @@
-/**
- * When the safety-net reconciles run: the next of a few local times of day,
- * computed in the configured time zone rather than the host's.
- */
-
-/** Milliseconds until the next of `times` (HH:MM) in `timezone`. */
 export function untilNext(times: readonly string[], timezone: string, now = new Date()): number {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-GB", {

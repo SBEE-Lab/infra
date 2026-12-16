@@ -1,5 +1,5 @@
-# ClickHouse server for analytical workloads (e.g., OpenAlex)
-_: {
+{ lib, ... }:
+{
   services.clickhouse = {
     enable = true;
 
@@ -16,12 +16,11 @@ _: {
 
     usersConfig = {
       profiles.default = {
-        max_memory_usage = 51539607552; # 48GB
+        max_memory_usage = lib.sbee.units.asGB 48;
       };
     };
   };
 
-  # Ensure data directory exists on the SSD RAID
   systemd.tmpfiles.rules = [
     "d /workspace/clickhouse 0750 clickhouse clickhouse - -"
     "d /workspace/clickhouse/tmp 0750 clickhouse clickhouse - -"

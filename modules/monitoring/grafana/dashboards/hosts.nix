@@ -1,13 +1,11 @@
-# SjangLab Hosts dashboard
-# Host reachability, resources, storage health, and deployment state.
 { datasources }:
 let
   inherit (datasources) prometheus;
   p = import ./panels.nix { inherit datasources; };
   inherit (p) grid;
-  # Same mounts the disk alerts watch.
   dataMounts = ''path=~"/|/srv|/data"'';
 
+  # Same mounts the disk alerts watch.
   tablePanel =
     {
       id,

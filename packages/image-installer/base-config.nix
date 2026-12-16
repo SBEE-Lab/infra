@@ -39,7 +39,7 @@ in
     diskrsync
     partclone
     curl
-    gitMinimal # for flakes
+    gitMinimal
     jq
   ];
 

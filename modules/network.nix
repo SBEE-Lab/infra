@@ -26,11 +26,9 @@ in
   imports = [ ./wireguard ];
 
   config = {
-    # use networkd
     networking.dhcpcd.enable = false;
     systemd.network.enable = true;
 
-    # add an entry to /etc/hosts for each host
     networking.extraHosts = lib.concatStringsSep "\n" (
       lib.mapAttrsToList (name: host: ''
         ${host.ipv4} ${name}
@@ -39,10 +37,10 @@ in
 
     boot.initrd.systemd.network.networks."10-ethernet" = config.systemd.network.networks."10-ethernet";
 
-    # we only manage our in-house instances
-    # provisioned instances are managed by provider
     systemd.network.networks = {
       "10-ethernet" = {
+        # we only manage our in-house instances
+        # provisioned instances are managed by provider
         matchConfig.MACAddress = cfg.mac;
         address = [ "${cfg.ipv4}/${subnet}" ];
         routes = [ { Gateway = "${cfg.gateway}"; } ];

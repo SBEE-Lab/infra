@@ -8,24 +8,20 @@
 export const DEACTIVATED_MARK = "slack-group-sync/deactivated";
 
 export interface Mapping {
-  /** Slack user group handle to the authentik group it grants. */
   readonly groups: Readonly<Record<string, string>>;
-  /** Group an account sits in until a mapped group is granted. */
   readonly pending: string;
-  /** Accounts in these groups are never deactivated. */
   readonly protected: readonly string[];
 }
+  /** Accounts in these groups are never deactivated. */
 
 export interface SlackGroup {
   readonly handle: string;
   readonly members: readonly string[];
-  /** Slack user who last changed the group. */
   readonly updatedBy: string;
 }
 
 export interface SlackUser {
   readonly deleted: boolean;
-  /** Workspace admin or owner. */
   readonly admin: boolean;
 }
 
@@ -37,9 +33,7 @@ export interface SlackState {
 export interface AuthentikUser {
   readonly pk: number;
   readonly name: string;
-  /** Identifier of the user's Slack source connection, if any. */
   readonly slackId: string | undefined;
-  /** Names of the groups the user belongs to. */
   readonly groups: ReadonlySet<string>;
   readonly active: boolean;
   readonly attributes: Readonly<Record<string, unknown>>;
@@ -58,16 +52,13 @@ export interface Action {
 export interface Plan {
   readonly actions: readonly Action[];
   readonly warnings: readonly string[];
-  /** Set when nothing may be applied; says why. */
   readonly halt?: string;
 }
 
 export interface PlanOptions {
-  /** Apply even a removal larger than the safety limit. */
   readonly force?: boolean;
 }
 
-/** Losses above this share of synced accounts look like a mistake, not policy. */
 const maxLossShare = 0.3;
 const minLossLimit = 3;
 
@@ -76,12 +67,11 @@ export function plan(
   authentik: AuthentikState,
   mapping: Mapping,
   options: PlanOptions = {},
+/** Losses above this share of synced accounts look like a mistake, not policy. */
 ): Plan {
   const warnings: string[] = [];
   const byHandle = new Map(slack.groups.map((group) => [group.handle, group]));
 
-  // An absent group would read as "nobody", so its members would all lose
-  // access; refuse rather than guess.
   const missing = Object.keys(mapping.groups).filter((h) => !byHandle.has(h));
   if (missing.length > 0) {
     return {
@@ -90,10 +80,9 @@ export function plan(
       halt: `Slack user group(s) missing: ${missing.join(", ")}`,
     };
   }
+  // An absent group would read as "nobody", so its members would all lose
+  // access; refuse rather than guess.
 
-  // Only workspace admins may grant access through a group. A group last
-  // changed by anyone else keeps its current authentik members until an admin
-  // touches it again.
   const trusted = new Set<string>();
   for (const handle of Object.keys(mapping.groups)) {
     const group = byHandle.get(handle);
@@ -102,6 +91,9 @@ export function plan(
     } else {
       warnings.push(
         `Slack user group @${handle} was last changed by ${group?.updatedBy ?? "unknown"}, not an admin; its members are left as they are`,
+  // Only workspace admins may grant access through a group. A group last
+  // changed by anyone else keeps its current authentik members until an admin
+  // touches it again.
       );
     }
   }
@@ -164,6 +156,6 @@ export function plan(
     };
   }
 
-  // Grants first, so a role change never leaves a gap without access.
   return { actions: [...adds, ...removes, ...states], warnings };
 }
+  // Grants first, so a role change never leaves a gap without access.

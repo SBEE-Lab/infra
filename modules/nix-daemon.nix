@@ -1,7 +1,6 @@
-# https://github.com/nix-community/infra/blob/d886971901070f0d1f5265cef08582051c856e7d/modules/shared/nix-daemon.nix
 { lib, ... }:
 let
-  asGB = size: toString (size * 1024 * 1024 * 1024);
+  inherit (lib.sbee.units) asGB;
   inherit (lib) mkDefault mkForce;
 in
 {
@@ -23,9 +22,9 @@ in
     };
 
     settings = {
+      allowed-users = [ "*" ];
       # Local accounts need the daemon for nix shell/develop; trusted-users
       # separately controls privileged daemon operations.
-      allowed-users = [ "*" ];
 
       substituters = [
         "https://cache.nixos.org"
@@ -49,11 +48,9 @@ in
         "uid-range"
       ];
 
-      # auto-free the /nix/store
       min-free = asGB 10;
       max-free = asGB 50;
 
-      # Hard-link duplicated files
       auto-optimise-store = true;
     };
   };

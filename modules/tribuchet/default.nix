@@ -22,7 +22,7 @@
           cert = "${./worker.crt}";
           # Shares psi with the SBEE nixbot.
           max-jobs = 12;
-          # FODs reach only the public internet on fetcher ports; first match wins.
+          # First match wins.
           fod-network = {
             default = "deny";
             rules = [

@@ -1,12 +1,11 @@
-# Nixbot database helpers (deployed on psi)
 {
   lib,
   pkgs,
   ...
 }:
 {
-  # services.nixbot provisions the nixbot database and peer-authenticated user.
   services.postgresql = {
+    # services.nixbot provisions the nixbot database and peer-authenticated user.
     enable = true;
     package = pkgs.postgresql_17;
 

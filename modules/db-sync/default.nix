@@ -1,7 +1,3 @@
-# db-sync - Database sync and snapshot management
-#
-# All databases are synced via rclone. Remotes are configured in rcloneConf
-# below. Each database entry specifies a syncUrl using these remote names.
 {
   config,
   lib,
@@ -48,7 +44,6 @@ let
 
   enabledDatabases = lib.filterAttrs (_: db: db.enable) cfg.databases;
 
-  # rclone remote configuration
   rcloneConf = pkgs.writeText "db-sync-rclone.conf" ''
     [ncbi]
     type = ftp
@@ -65,7 +60,6 @@ let
     url = https://ftp.pdbj.org
   '';
 
-  # Helper to install a script with @var@ substitutions
   mkScript =
     name: file:
     pkgs.writeShellScriptBin name (
@@ -96,7 +90,6 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # CLI utilities
     environment.systemPackages = [
       (mkScript "db-list" "db-list.sh")
       (mkScript "db-sync-all" "db-sync-all.sh")
@@ -106,7 +99,6 @@ in
       (mkScript "db-thaw" "db-thaw.sh")
     ];
 
-    # Create database directories
     systemd.tmpfiles.rules = [
       "d ${cfg.root} 0755 root users -"
     ]
@@ -117,7 +109,6 @@ in
       } 0755 root users -"
     ) enabledDatabases);
 
-    # Generate sync services
     systemd.services = lib.mapAttrs' (
       name: db:
       lib.nameValuePair "db-sync-${name}" {
@@ -161,7 +152,6 @@ in
       }
     ) enabledDatabases;
 
-    # Generate timers
     systemd.timers = lib.mapAttrs' (
       name: db:
       lib.nameValuePair "db-sync-${name}" {

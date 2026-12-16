@@ -1,5 +1,3 @@
-# Rsync mirror of borg repos from tau to rho
-# Provides redundancy for borg backups (3-2-1 rule)
 {
   config,
   pkgs,
@@ -10,12 +8,10 @@ let
   mirrorDir = "/backup/borg-mirror";
 in
 {
-  # Ensure mirror directory exists
   systemd.tmpfiles.rules = [
     "d ${mirrorDir} 0750 root root -"
   ];
 
-  # Rsync borg repos from tau
   systemd.services.borg-mirror-sync = {
     description = "Mirror borg repos from tau";
     after = [ "network-online.target" ];

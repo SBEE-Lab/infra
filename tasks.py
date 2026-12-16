@@ -50,8 +50,7 @@ def deploy(_: Any, hosts: str) -> None:
         data = json.loads(res.stdout)
         path = data["path"]
 
-        # Archive realizes the local source path before copying it. `nix copy`
-        # alone fails when metadata computed a store path that is not yet valid.
+        # `nix copy` alone fails when flake metadata names a store path that is not yet valid.
         h.run_local(f"nix flake archive --to ssh://{target}")
 
         hostname = h.host
@@ -224,7 +223,6 @@ def generate_ssh_cert(c: Any, host: str, aliases: str = "") -> None:
     h = host
     sops_file = f"{ROOT}/hosts/{host}.yaml"
     with TemporaryDirectory() as tmpdir:
-        # should we use ssh-keygen -A (Generate host keys of all default key types) here?
         c.run(f"mkdir -p {tmpdir}/etc/ssh")
 
         keytype = "ed25519"
@@ -236,7 +234,6 @@ def generate_ssh_cert(c: Any, host: str, aliases: str = "") -> None:
         privkey = Path(f"{tmpdir}/etc/ssh/ssh_host_{keytype}_key")
         pubkey = Path(f"{tmpdir}/etc/ssh/ssh_host_{keytype}_key.pub")
         if len(res.stdout) == 0:
-            # create host key with comment -c and empty passphrase -N ''
             c.run(f"ssh-keygen -f {privkey} -t {keytype} -C 'host key for host {host}' -N ''")
             c.run(
                 f"sops --set '[\"ssh_host_{keytype}_key\"] {json.dumps(privkey.read_text())}' {sops_file}"
@@ -245,7 +242,6 @@ def generate_ssh_cert(c: Any, host: str, aliases: str = "") -> None:
                 f"sops --set '[\"ssh_host_{keytype}_key.pub\"] {json.dumps(pubkey.read_text())}' {sops_file}"
             )
         else:
-            # save existing cert so we can generate an ssh certificate
             pubkey.write_text(res.stdout)
 
         os.umask(0o077)
@@ -650,19 +646,15 @@ def check_expired_accounts() -> dict[str, Any]:
 
     students_file = ROOT / "modules" / "users" / "students.nix"
 
-    # Parse the students.nix file for expires lines
     with open(students_file, "r") as f:
         content = f.read()
 
-    # Find all user blocks with expires field
-    # Pattern to match user = { ... expires = "YYYY-MM-DD"; ... }
     user_pattern = r'(\w+)\s*=\s*\{[^}]*expires\s*=\s*"(\d{4}-\d{2}-\d{2})"[^}]*\}'
 
     expired = []
     expiring = []
     today = datetime.now(timezone.utc).date()
 
-    # Find all matches
     for match in re.finditer(user_pattern, content, re.DOTALL):
         username = match.group(1)
         expires_str = match.group(2)
@@ -670,8 +662,6 @@ def check_expired_accounts() -> dict[str, Any]:
             datetime.strptime(expires_str, "%Y-%m-%d").replace(tzinfo=timezone.utc).date()
         )
 
-        # Skip if this is inside a comment
-        # Check if the line with expires is commented
         expires_line_start = match.start(2)
         line_start = content.rfind("\n", 0, expires_line_start) + 1
         line = content[line_start:expires_line_start]
@@ -685,7 +675,6 @@ def check_expired_accounts() -> dict[str, Any]:
         elif days_until_expiry <= 30:
             expiring.append((username, expires_str, days_until_expiry))
 
-    # Sort by expiration date
     expired.sort(key=lambda x: x[1])
     expiring.sort(key=lambda x: x[2])
 
@@ -718,7 +707,6 @@ def expired_accounts(_: Any) -> None:
         for username, expires, days_left in expiring:
             print(f"  {username:<20} Expires: {expires} ({days_left} days)")
 
-    # Summary
     print("\n📊 Summary:")
     print(f"  Expired: {len(expired)}")
     print(f"  Expiring soon: {len(expiring)}")
@@ -732,7 +720,6 @@ def expired_accounts_json(_: Any) -> None:
     """
     data = check_expired_accounts()
 
-    # Convert to JSON-friendly format - only include what GitHub action needs
     result = {
         "expired": [
             {"username": username, "expiration_date": expires}
@@ -761,7 +748,6 @@ def expired_accounts_create_issues(c: Any) -> None:
     for username, expires, days_ago in expired:
         print(f"\nProcessing expired account: {username}")
 
-        # Check if an issue already exists
         result = c.run(
             f'gh issue list --search "Expired student account: {username}" --state all --json number --jq ".[0].number"',
             hide=True,
@@ -775,7 +761,6 @@ def expired_accounts_create_issues(c: Any) -> None:
 
         print(f"  Creating issue for {username}")
 
-        # Create the issue body
         issue_body = f"""## Expired Student Account
 
 **Username:** {username}
@@ -799,7 +784,6 @@ This student account has expired and should be reviewed for removal.
 
 cc @SBEE-Lab/infra-admins"""
 
-        # Create the issue
         c.run(
             f"gh issue create "
             f'--title "Expired student account: {username}" '

@@ -1,7 +1,3 @@
-# SjangLab Apps dashboard
-# Host-side Gatus checks beside external Blackbox probes: outside down with the
-# inside up points at ingress or network; inside down points at the app itself.
-# Access side-effects live in the Security & audit dashboard.
 { datasources }:
 let
   inherit (datasources) prometheus;

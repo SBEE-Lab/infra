@@ -1,9 +1,3 @@
-# ACME certificate rsync sync module
-#
-# Usage:
-#   imports = [ ../acme/sync.nix ];
-#   acmeSyncer.mkSender = [ { domain = "example.com"; serviceName = "acme-sync-to-host"; remoteHost = "10.0.0.1"; } ];
-#   acmeSyncer.mkReceiver = [ { domain = "example.com"; } ];
 {
   config,
   lib,
@@ -58,10 +52,8 @@ in
     };
   };
 
-  # Fixed-size list for lib.mkMerge to avoid infinite recursion.
-  # Dynamic content lives inside attrset VALUES (lazy), not in the list structure.
+  # Fixed-size list: lib.mkMerge recurses infinitely when the list shape depends on config.
   config = lib.mkMerge [
-    # --- Senders ---
     {
       security.acme.certs = builtins.listToAttrs (
         map (
@@ -114,7 +106,6 @@ in
       );
     }
 
-    # Shared SSH key (only when senders exist)
     (lib.mkIf (cfg.mkSender != [ ]) {
       sops.secrets.acme-sync-ssh-key = {
         sopsFile = ./secrets.yaml;
@@ -123,7 +114,6 @@ in
       };
     })
 
-    # --- Receivers ---
     {
       users.users = builtins.listToAttrs (
         map (

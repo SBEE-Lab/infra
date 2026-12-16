@@ -1,6 +1,3 @@
-# SjangLab Access & Audit dashboard
-# Top: intrusion indicators (0 is normal), who got in, and attack pressure.
-# Below: the original drilldown rows, collapsed until an indicator needs explaining.
 { datasources }:
 let
   inherit (datasources) loki;
@@ -9,7 +6,6 @@ let
 
   summaryHeight = 23;
 
-  # Each drilldown row starts collapsed and carries the panels that followed it.
   collapseRows =
     panels:
     let

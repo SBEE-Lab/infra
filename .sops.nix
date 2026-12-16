@@ -17,17 +17,13 @@ let
   keys = builtins.fromJSON (builtins.readFile ./pubkeys.json);
   groups = with keys.users; {
     admin = [
-      # admins may access all secrets
       seungwon
       seungwon-citra
     ];
     all = builtins.attrValues (keys.users // keys.machines);
   };
 
-  # This is the list of permissions per file. The admin group has permissions
-  # for all files. amy.yml additionally can be decrypted by amy.
   sopsPermissions =
-    # === secrets for each machines ===
     builtins.listToAttrs (
       mapAttrsToList (hostname: key: {
         name = "hosts/${hostname}.yaml$";

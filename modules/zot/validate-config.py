@@ -1,5 +1,3 @@
-"""Validate structure without reading runtime secrets into the Nix store."""
-
 import json
 import sys
 from pathlib import Path

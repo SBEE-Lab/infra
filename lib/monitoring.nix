@@ -1,5 +1,6 @@
 { lib }:
 let
+  inherit (import ./units.nix) asMB;
   optionPathToString = lib.concatStringsSep ".";
 
   hasOption = options: path: lib.hasAttrByPath path options;
@@ -196,7 +197,7 @@ in
       endpoint,
       units,
       service ? name,
-      maxBatchBytes ? 1048576,
+      maxBatchBytes ? asMB 1,
       batchTimeoutSecs ? 10,
     }:
     let

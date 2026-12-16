@@ -1,4 +1,3 @@
-# https://github.com/TUM-DSE/doctor-cluster-config/tree/4702b65ba00ccaf932fa87c71eee5a5b584896ab/modules/users/extra-user-options.nix
 {
   config,
   lib,
@@ -21,7 +20,6 @@ in
       description = "List of user names whose home directories, scratchspaces, and shares are to be deleted. Make sure you have backups before using this option!";
     };
 
-    # whitelist users only for selected hosts
     users.users = lib.mkOption {
       type = lib.types.attrsOf (
         lib.types.submodule (
@@ -37,7 +35,6 @@ in
             };
             options.allowedHosts = lib.mkOption {
               type = lib.types.listOf lib.types.str;
-              # for students and reviewers, we have an explicit list of allowed hosts
               default =
                 if
                   config.isNormalUser
@@ -55,11 +52,6 @@ in
                 !(builtins.elem "all" config.allowedHosts)
                 && !(builtins.elem globalConfig.networking.hostName config.allowedHosts)
               ) (lib.mkForce "/run/current-system/sw/bin/nologin");
-              # hashedPasswordFile =
-              #   lib.mkIf (
-              #     globalConfig.services.xrdp.enable && config.xrdpAccess
-              #   )
-              #   globalConfig.sops.secrets."${config.name}-password-hash".path;
             };
           }
         )

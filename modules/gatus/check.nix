@@ -1,14 +1,3 @@
-# Gatus health check registration module
-#
-# Pull (Gatus server polls the URL directly from eta):
-#   gatusCheck.pull = [
-#     { name = "Authentik"; url = "https://auth.sjanglab.org"; group = "auth"; }
-#   ];
-#
-# Push (host checks localhost, pushes result to Gatus external endpoint API):
-#   gatusCheck.push = [
-#     { name = "borgbackup"; group = "backup"; systemdService = "borgbackup-job-main.service"; }
-#   ];
 {
   config,
   lib,
@@ -31,7 +20,6 @@ let
     check_url ${lib.escapeShellArg check.url} ${lib.escapeShellArg (toString check.expectedStatus)}
   '';
 
-  # Gatus on eta restarts during deploys; retry so a restart is not reported as a failed check.
   pushResult = ep: ''
     ${pkgs.curl}/bin/curl -sf --max-time 10 \
       --retry 5 --retry-connrefused --retry-delay 10 --retry-max-time 120 \
@@ -165,9 +153,7 @@ in
     };
   };
 
-  # Push: systemd timers on the declaring host
   config = lib.mkIf (cfg.push != [ ]) {
-    # Validate: each push entry must have exactly one check source.
     assertions = lib.concatMap (ep: [
       {
         assertion =
@@ -221,6 +207,4 @@ in
     );
   };
 
-  # Pull: consumed by gatus/default.nix via config.gatusCheck.pull
-  # (no config generated here — the Gatus server reads it)
 }

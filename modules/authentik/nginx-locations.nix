@@ -1,32 +1,12 @@
-# Shared Authentik forward auth nginx locations
-#
-# Usage:
-#   let
-#     authentikAuth = import ../authentik/nginx-locations.nix { inherit (config.networking.sbee) hosts; };
-#   in
-#   {
-#     services.nginx.virtualHosts.${domain}.locations = authentikAuth.locations // {
-#       "/" = {
-#         proxyPass = "http://127.0.0.1:${port}";
-#         extraConfig = authentikAuth.protectLocation + ''
-#           client_max_body_size 100M;
-#         '';
-#       };
-#     };
-#   }
 { hosts }:
 let
   authentikOutpost = "http://${hosts.eta.wg-admin}:9000";
 in
 {
-  # Add these locations to an nginx virtualHost for Authentik forward auth
   locations = {
-    # Auth endpoint (internal, for auth_request subrequest)
     "/outpost.goauthentik.io/auth/nginx" = {
       proxyPass = "${authentikOutpost}/outpost.goauthentik.io/auth/nginx";
-      # extraConfig sets all headers the outpost needs; the recommended-proxy
-      # include would duplicate Host/X-Forwarded-* and the embedded outpost
-      # rejects requests with duplicated headers (400).
+      # The embedded outpost rejects duplicated Host/X-Forwarded-* headers with 400.
       recommendedProxySettings = false;
       extraConfig = ''
         internal;
@@ -40,10 +20,8 @@ in
       '';
     };
 
-    # Start/callback (external, for browser redirects)
     "/outpost.goauthentik.io" = {
       proxyPass = "${authentikOutpost}/outpost.goauthentik.io";
-      # Same duplicated-header opt-out as the auth endpoint above.
       recommendedProxySettings = false;
       extraConfig = ''
         proxy_set_header Host $host;
@@ -54,7 +32,6 @@ in
       '';
     };
 
-    # Signin redirect (same domain, not auth.sjanglab.org)
     "@authentik_signin" = {
       extraConfig = ''
         internal;
@@ -63,7 +40,6 @@ in
     };
   };
 
-  # Add this to extraConfig of locations protected by Authentik
   protectLocation = ''
     auth_request /outpost.goauthentik.io/auth/nginx;
     auth_request_set $authentik_email $upstream_http_x_authentik_email;

@@ -1,4 +1,3 @@
-# Hercules-style nixbot effects.
 { inputs, self }:
 { primaryRepo, ... }:
 let

@@ -1,4 +1,3 @@
-# PostgreSQL health metrics and bounded replication audit snapshots.
 {
   config,
   lib,
@@ -101,8 +100,7 @@ in
     runAsLocalSuperUser = true;
     extraFlags = [
       "--collector.stat_wal_receiver"
-      # postgres_exporter 0.20 queries nonexistent pg_stat_replication.slot_name,
-      # which floods PostgreSQL logs and prevents this collector from emitting data.
+      # postgres_exporter 0.20 queries the nonexistent pg_stat_replication.slot_name.
       "--no-collector.stat_replication"
     ];
   };

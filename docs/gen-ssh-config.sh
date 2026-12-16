@@ -9,7 +9,6 @@ if [[ -z $user ]]; then
   exit 1
 fi
 
-# GitHub directory pages change independently of this script; use the stable API.
 tempfile=$(mktemp -t sbee-hosts.XXXXXX)
 trap 'rm -f "$tempfile"' EXIT
 

@@ -73,7 +73,6 @@ in
 
       ui.default-sort-by = "group";
 
-      # Consumed from gatusCheck.pull declared by service modules
       endpoints = map (ep: {
         inherit (ep)
           name
@@ -85,10 +84,10 @@ in
           ep.conditions ++ lib.optional (lib.hasPrefix "https://" ep.url) "[CERTIFICATE_EXPIRATION] > 168h";
       }) cfg.pull;
 
-      # External endpoints: each remote host pushes its own health status
-      # Cannot be auto-collected from gatusCheck.push (cross-host boundary)
-      # Token interpolated from environmentFile at runtime
       external-endpoints =
+        # External endpoints: each remote host pushes its own health status
+        # Cannot be auto-collected from gatusCheck.push (cross-host boundary)
+        # Token interpolated from environmentFile at runtime
         let
           mkExtEndpoint = name: group: {
             inherit name group;
@@ -97,14 +96,14 @@ in
           };
         in
         [
-          # psi
           (mkExtEndpoint "Nixbot" "ci")
+          # psi
           (mkExtEndpoint "Harmonia" "cache")
           (mkExtEndpoint "vLLM" "ai")
-          # tau
           (mkExtEndpoint "Nextcloud" "apps")
-          # rho
+          # tau
           (mkExtEndpoint "Gatus" "monitoring")
+          # rho
           (mkExtEndpoint "Grafana" "monitoring")
           (mkExtEndpoint "Prometheus" "monitoring")
           (mkExtEndpoint "Loki" "monitoring")
@@ -113,8 +112,8 @@ in
         ++ [
           (mkExtEndpoint "PostgreSQL primary rho" "platform")
           (mkExtEndpoint "PostgreSQL replica tau" "platform")
-          # eta
           (mkExtEndpoint "Slack group sync" "platform")
+          # eta
         ];
     };
   };
@@ -123,8 +122,6 @@ in
     sopsFile = ./secrets.yaml;
   };
 
-  # Vector: scrape Gatus /metrics → push to rho Prometheus
-  # Independent source+sink pair, does not interfere with existing Vector pipeline
   services.vector.settings = {
     sources.gatus_metrics = {
       type = "prometheus_scrape";

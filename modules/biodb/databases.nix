@@ -1,12 +1,3 @@
-# Pre-configured bioinformatics databases
-#
-# All databases use rclone for sync. Remote names are defined in
-# modules/biodb/compiler.nix (rcloneConf).
-#
-# Remotes:
-#   ncbi:  FTP  ftp.ncbi.nlm.nih.gov (anonymous)
-#   ebi:   HTTP ftp.ebi.ac.uk
-#   pdbj:  HTTP ftp.pdbj.org (Japan mirror, closest to KREN)
 { lib, ... }:
 let
   # NCBI FTP limits concurrent connections; restrict rclone accordingly
@@ -24,8 +15,6 @@ let
 
   blastSyncSubdir = ".staging";
   blastPostSync = ''
-    # Verify MD5 checksums before extraction; delete corrupt files so
-    # rclone re-downloads them on the next sync run.
     failed=0
     for f in .staging/*.tar.gz; do
       [ -f "$f" ] || continue
@@ -35,6 +24,8 @@ let
           echo "MD5 FAILED: $f — removing both files for re-download"
           rm -f "$f" "$md5"
           failed=1
+    # Verify MD5 checksums before extraction; delete corrupt files so
+    # rclone re-downloads them on the next sync run.
           continue
         fi
       else
@@ -52,8 +43,6 @@ let
 in
 {
   services.biodb.databases = {
-    # NCBI BLAST databases
-    # https://ftp.ncbi.nlm.nih.gov/blast/db/
     blast-nr = {
       enable = lib.mkDefault false;
       syncUrl = "ncbi:blast/db/";
@@ -118,8 +107,6 @@ in
       postSync = blastPostSync;
     };
 
-    # UniProt Reference Clusters (EBI mirror)
-    # https://ftp.uniprot.org/pub/databases/uniprot/uniref/
     uniref90 = {
       enable = lib.mkDefault false;
       syncUrl = "ebi:pub/databases/uniprot/uniref/uniref90/";
@@ -146,28 +133,23 @@ in
       ];
     };
 
-    # Protein Data Bank — PDBj Japan mirror (closest to KREN)
-    # https://pdbj.org/info/archive
     pdb = {
       enable = lib.mkDefault false;
       syncUrl = "pdbj:pub/pdb/data/structures/divided/pdb/";
     };
 
-    # PDB in mmCIF format
     pdb-mmcif = {
       enable = lib.mkDefault false;
       syncUrl = "pdbj:pub/pdb/data/structures/divided/mmCIF/";
     };
 
-    # RNAcentral
-    # https://rnacentral.org/downloads
     rnacentral = {
       enable = lib.mkDefault false;
       syncUrl = "ebi:pub/databases/RNAcentral/current_release/";
+      # Protein Data Bank — PDBj Japan mirror (closest to KREN)
+      # https://pdbj.org/info/archive
     };
 
-    # AlphaFold Database (GCS public bucket)
-    # https://alphafold.ebi.ac.uk/download
     alphafold = {
       enable = lib.mkDefault false;
       syncUrl = "gs://public-datasets-deepmind-alphafold-v4";
@@ -177,22 +159,16 @@ in
       ];
     };
 
-    # Pfam
-    # https://www.ebi.ac.uk/interpro/download/pfam/
     pfam = {
       enable = lib.mkDefault false;
       syncUrl = "ebi:pub/databases/Pfam/current_release/";
     };
 
-    # Rfam (RNA families)
-    # https://rfam.org/
     rfam = {
       enable = lib.mkDefault false;
       syncUrl = "ebi:pub/databases/Rfam/CURRENT/";
     };
 
-    # InterPro
-    # https://www.ebi.ac.uk/interpro/download/
     interpro = {
       enable = lib.mkDefault false;
       syncUrl = "ebi:pub/databases/interpro/current_release/";

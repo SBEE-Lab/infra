@@ -43,24 +43,18 @@
           exclude = [
             "docker:.*"
             "file://.*/404.html#__skip"
-            # Local and method-specific API examples cannot be validated with
-            # the link checker's HTTP GET/HEAD requests.
+            # The link checker's GET/HEAD cannot validate these local and method-specific endpoints.
             "http://localhost:8000/?$"
             "https://nixbot\\.sjanglab\\.org/(auth/github/callback|webhooks/github)$"
-            # Generated source links for new pages do not exist on main until
-            # the documentation PR is merged.
             "https://github\\.com/sbee-lab/infra/(raw|edit)/main/docs/.*$"
           ];
           root_dir = "${site}";
         };
         remap = {
-          # Check canonical documentation links against this build so pages
-          # added by the current branch need not already be published.
           "https://sbee-lab.github.io/infra" = site;
           "https://sjanglab.org" = site;
           "file://(.+)/infra$" = "file://$1";
           "file://(.+)/infra/(.*)" = "file://$1/$2";
-          # Resolve directory-style URLs to index.html for fragment checking
           "file://(.+)/([a-z][-a-z0-9]*)#(.*)" = "file://$1/$2/index.html#$3";
         };
         site = config.packages.docs;

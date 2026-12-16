@@ -19,7 +19,6 @@ data "vultr_os" "selected" {
   }
 }
 
-# Main instance resource
 resource "vultr_instance" "eta" {
   hostname = var.hostname
   region   = data.vultr_region.selected.id
@@ -29,7 +28,6 @@ resource "vultr_instance" "eta" {
   enable_ipv6 = false
   backups     = "disabled"
 
-  # Security configuration
   firewall_group_id = vultr_firewall_group.eta.id
 }
 

@@ -1,5 +1,3 @@
-# SjangLab public edge dashboard
-# What reaches eta's public vhosts. Blackbox probes are excluded so traffic means people and scanners.
 { datasources }:
 let
   p = import ./panels.nix { inherit datasources; };

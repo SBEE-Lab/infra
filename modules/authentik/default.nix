@@ -31,9 +31,6 @@
     mode = "0400";
   };
 
-  # ACME certificate
-
-  # Nginx reverse proxy
   services.nginx.virtualHosts."auth.sjanglab.org" = {
 
     locations."/" = {
@@ -53,7 +50,7 @@
     443
   ];
 
-  # Allow Authentik outpost access from internal hosts via WireGuard
-  # Used for forward auth (nginx auth_request) on tau, psi
   networking.firewall.interfaces.wg-admin.allowedTCPPorts = [ 9000 ];
 }
+# Allow Authentik outpost access from internal hosts via WireGuard
+# Used for forward auth (nginx auth_request) on tau, psi

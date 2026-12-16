@@ -1,4 +1,3 @@
-# Nixbot CI service (deployed on psi)
 {
   config,
   inputs,
@@ -15,9 +14,9 @@ in
   services.nixbot = {
     enable = true;
     domain = nixbotDomain;
+    useHTTPS = true;
     # Public traffic terminates on eta first, then reaches psi's nginx over
     # wg-admin. Generate external URLs with the public HTTPS scheme.
-    useHTTPS = true;
 
     buildSystems = [ "x86_64-linux" ];
     evalWorkerCount = 8;
@@ -26,8 +25,8 @@ in
     # Large Rust crates link silently for over 20 minutes.
     buildMaxSilentTime = 60 * 60;
 
-    # Keep buildbot-era check names so existing branch protection rules match.
     statusContextPrefix = "buildbot";
+    # Keep buildbot-era check names so existing branch protection rules match.
 
     github = {
       enable = true;

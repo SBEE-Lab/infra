@@ -1,8 +1,3 @@
-/**
- * Reads the Slack side of a reconcile: the user groups with their members and
- * last editor, and every user's active and admin flags.
- */
-
 import type { WebClient } from "@slack/web-api";
 import { z } from "zod";
 

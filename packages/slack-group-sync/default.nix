@@ -31,8 +31,7 @@ buildNpmPackage {
   npmBuildScript = "ci";
   nativeBuildInputs = [ makeWrapper ];
 
-  # Node refuses to strip types from files under a node_modules directory,
-  # which is where npm's own install step would put this package.
+  # Node refuses to strip types under node_modules, where npm's install step would put this package.
   installPhase = ''
     runHook preInstall
     npm prune --omit=dev --offline --no-audit --no-fund
