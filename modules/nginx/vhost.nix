@@ -200,9 +200,11 @@ in
         domain: _: lib.nameValuePair (syncUser domain) { members = [ "nginx" ]; }
       ) receivers;
 
-      systemd.tmpfiles.rules = lib.mapAttrsToList (
-        domain: _: "d ${certDir domain} 0750 ${syncUser domain} ${syncUser domain} - -"
-      ) receivers;
+      # Unprivileged rsync cannot chown, so a renamed sync user leaves stale owners behind.
+      systemd.tmpfiles.rules = lib.concatMap (domain: [
+        "d ${certDir domain} 0750 ${syncUser domain} ${syncUser domain} - -"
+        "Z ${certDir domain} - ${syncUser domain} ${syncUser domain} - -"
+      ]) (lib.attrNames receivers);
     }
 
     (lib.mkIf (receivers != { }) {
