@@ -15,6 +15,7 @@ in
       fromEdge = true;
       locations."/" = {
         proxyPass = "http://127.0.0.1:5000";
+        recommendedProxySettings = true;
         extraConfig = ''
           client_max_body_size 50g;
           client_body_timeout 300s;
@@ -26,8 +27,6 @@ in
 
           proxy_http_version 1.1;
           proxy_set_header Connection "";
-          proxy_set_header Host $host;
-          proxy_set_header X-Forwarded-Proto $scheme;
         '';
       };
     };

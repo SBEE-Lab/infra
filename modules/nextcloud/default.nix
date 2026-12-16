@@ -110,10 +110,7 @@ in
       locations."/whiteboard/" = {
         proxyPass = "http://127.0.0.1:${toString whiteboardPort}/";
         proxyWebsockets = true;
-        extraConfig = ''
-          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-          proxy_set_header Host $host;
-        '';
+        recommendedProxySettings = true;
       };
     };
   };

@@ -20,46 +20,30 @@ in
       locations = authentikAuth.locations // {
         "/" = {
           proxyPass = "http://127.0.0.1:3000";
-          extraConfig = authentikAuth.protectLocation + ''
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
-          '';
+          recommendedProxySettings = true;
+          extraConfig = authentikAuth.protectLocation;
         };
         "/api/live/" = {
           proxyPass = "http://127.0.0.1:3000";
           proxyWebsockets = true;
-          extraConfig = authentikAuth.protectLocation + ''
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
-          '';
+          recommendedProxySettings = true;
+          extraConfig = authentikAuth.protectLocation;
         };
         "= /alertmanager" = {
           return = "301 /alertmanager/";
         };
         "/alertmanager/" = {
           proxyPass = "http://127.0.0.1:9093";
-          extraConfig = authentikAuth.protectLocation + ''
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
-          '';
+          recommendedProxySettings = true;
+          extraConfig = authentikAuth.protectLocation;
         };
         "= /prometheus" = {
           return = "301 /prometheus/";
         };
         "/prometheus/" = {
           proxyPass = "http://127.0.0.1:9090/";
-          extraConfig = authentikAuth.protectLocation + ''
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
-          '';
+          recommendedProxySettings = true;
+          extraConfig = authentikAuth.protectLocation;
         };
       };
     };
