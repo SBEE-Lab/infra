@@ -1,5 +1,11 @@
 {
   description = "SBEE laboratory infrastructures flake";
+  nixConfig = {
+    extra-substituters = [ "https://cache.sjanglab.org" ];
+    extra-trusted-public-keys = [
+      "cache.sjanglab.org-1:VzE09zCt/P+zsSqRq7nyIPVoQXdADRyRsoF1x25ul1U="
+    ];
+  };
 
   inputs = {
     # Shared roots. Other flakes follow these to avoid duplicate lock nodes.
