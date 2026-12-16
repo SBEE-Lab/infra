@@ -39,7 +39,7 @@ TLS passthrough가 필요한 서비스는 자신의 모듈에서 `services.nginx
 
 ## 내부 endpoint
 
-`fromEdge = true`인 vhost는 eta가 동기화한 `/var/lib/acme/<hostname>` 인증서로 forceSSL을 켜고 wg-admin 443을 엽니다. 수신 계정 `acme-sync-<첫 label>`, 인증서 변경 감지 path unit, nginx reload unit이 함께 생깁니다. 이 호스트들에 공개 edge 모듈을 import하지 않습니다.
+`fromEdge = true`인 vhost는 eta가 동기화한 `/var/lib/acme/<hostname>` 인증서로 forceSSL을 켜고 wg-admin 443을 엽니다. 수신 계정 `acme-sync-<첫 label>`, 인증서 변경 감지 path unit, nginx reload unit이 함께 생깁니다. `public-ip` 호스트의 wg-admin 주소에서 온 `X-Forwarded-For`만 신뢰해 접근 로그와 애플리케이션이 실제 클라이언트 주소를 봅니다. 권장 proxy 헤더가 서명을 깨는 location(s3의 `Host`)은 `recommendedProxySettings = false`로 직접 씁니다. 이 호스트들에 공개 edge 모듈을 import하지 않습니다.
 
 ## 인증서 소유권과 검증
 

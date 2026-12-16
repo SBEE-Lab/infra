@@ -17,6 +17,11 @@ let
   edgeVhosts = lib.filterAttrs (_: vhost: vhost.edge != null) vhosts;
   senders = lib.filterAttrs (_: vhost: vhost.edge.backend != null) edgeVhosts;
   receivers = lib.filterAttrs (_: vhost: vhost.fromEdge) vhosts;
+  realIpConfig =
+    lib.concatMapStrings (host: "set_real_ip_from ${host.wg-admin};\n") (
+      lib.filter (host: lib.elem "public-ip" host.tags) (lib.attrValues hosts)
+    )
+    + "real_ip_header X-Forwarded-For;\n";
 
   edgeOptions = {
     cert = lib.mkOption {
@@ -54,7 +59,7 @@ let
         fromEdge = lib.mkOption {
           type = lib.types.bool;
           default = false;
-          description = "Serve this name over wg-admin with the certificate the edge host syncs here.";
+          description = "Serve this name over wg-admin with the certificate the edge host syncs here, taking the client address from the edge host's X-Forwarded-For.";
         };
       };
 
@@ -78,6 +83,7 @@ let
           forceSSL = true;
           sslCertificate = "${certDir name}/fullchain.pem";
           sslCertificateKey = "${certDir name}/key.pem";
+          extraConfig = lib.mkBefore realIpConfig;
         })
       ];
     };
