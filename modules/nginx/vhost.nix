@@ -199,18 +199,31 @@ in
       users.groups = lib.mapAttrs' (
         domain: _: lib.nameValuePair (syncUser domain) { members = [ "nginx" ]; }
       ) receivers;
-
-      # Unprivileged rsync cannot chown, so a renamed sync user leaves stale owners behind.
-      systemd.tmpfiles.rules = lib.concatMap (domain: [
-        "d ${certDir domain} 0750 ${syncUser domain} ${syncUser domain} - -"
-        "Z ${certDir domain} - ${syncUser domain} ${syncUser domain} - -"
-      ]) (lib.attrNames receivers);
     }
 
     (lib.mkIf (receivers != { }) {
       systemd.services.nginx.serviceConfig.SupplementaryGroups = lib.mapAttrsToList (
         domain: _: syncUser domain
       ) receivers;
+
+      # tmpfiles refuses a directory owned by another user under acme's /var/lib/acme.
+      systemd.services.acme-sync-own = {
+        description = "Hand synced certificates to their sync users";
+        wantedBy = [
+          "multi-user.target"
+          "nginx.service"
+        ];
+        before = [ "nginx.service" ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+        };
+        script = lib.concatMapStrings (domain: ''
+          install -d -m 0750 -o ${syncUser domain} -g ${syncUser domain} ${certDir domain}
+          chown -R ${syncUser domain}:${syncUser domain} ${certDir domain}
+        '') (lib.attrNames receivers);
+      };
+
       networking.firewall.interfaces.wg-admin.allowedTCPPorts = [ 443 ];
     })
   ];
