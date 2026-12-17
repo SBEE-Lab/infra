@@ -1,0 +1,646 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "인프라 서비스 아키텍처",
+    "subtitle": "공개 엣지, 인증 게이트, SSH bastion, 앱, 데이터, 관측 경로",
+    "output": "docs/admin/infra-services-architecture.html",
+    "visual_preset": "blueprint",
+    "quality_profile": "standard",
+    "views": [
+      {
+        "id": "public-auth-path",
+        "label": "공개 인증 경로",
+        "focus": [
+          "users",
+          "cloudflare",
+          "eta-edge",
+          "authentik",
+          "tau-apps"
+        ],
+        "note": "브라우저 요청은 Cloudflare DNS와 eta nginx를 거쳐 Authentik Forward Auth 또는 OIDC로 앱에 도달합니다."
+      },
+      {
+        "id": "member-access",
+        "label": "멤버 접근",
+        "focus": [
+          "users",
+          "cloudflare",
+          "eta-edge",
+          "authentik",
+          "bastion",
+          "wg-admin",
+          "rho-observe",
+          "tau-apps"
+        ],
+        "note": "멤버의 웹 접근은 eta edge와 Authentik을, SSH는 eta bastion ProxyJump를 거쳐 wg-admin upstream으로 들어갑니다."
+      },
+      {
+        "id": "data-protection",
+        "label": "데이터 보호",
+        "focus": [
+          "psi-ci",
+          "rho-db",
+          "tau-db",
+          "local-borg",
+          "eta-data",
+          "eta-restic",
+          "eta-r2"
+        ],
+        "note": "psi/rho/tau의 시스템 SSD·SQL 덤프는 각 호스트 HDD의 Borg로, eta DB·Vaultwarden은 별도 R2 Restic으로 보호합니다. WAL replica는 백업이 아닙니다."
+      },
+      {
+        "id": "operations-plane",
+        "label": "운영 평면",
+        "focus": [
+          "admin",
+          "terraform",
+          "sops",
+          "eta-edge",
+          "wg-admin",
+          "psi-ci",
+          "rho-observe",
+          "tau-apps"
+        ],
+        "note": "관리자는 NixOS 배포, Terraform 리소스, sops 시크릿, wg-admin 네트워크를 통해 서비스를 운영합니다."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "users",
+      "type": "external",
+      "label": "사용자",
+      "sublabel": "브라우저 · SSH",
+      "pos": [
+        40,
+        250
+      ],
+      "size": [
+        124,
+        62
+      ],
+      "tag": "student/researcher"
+    },
+    {
+      "id": "admin",
+      "type": "external",
+      "label": "관리자",
+      "sublabel": "Nix · SSH",
+      "pos": [
+        40,
+        420
+      ],
+      "size": [
+        124,
+        62
+      ],
+      "tag": "admin"
+    },
+    {
+      "id": "cloudflare",
+      "type": "cloud",
+      "label": "Cloudflare",
+      "sublabel": "DNS · ACME",
+      "pos": [
+        225,
+        250
+      ],
+      "size": [
+        132,
+        62
+      ],
+      "tag": "public"
+    },
+    {
+      "id": "terraform",
+      "type": "cloud",
+      "label": "Terraform",
+      "sublabel": "Auth · DNS",
+      "pos": [
+        225,
+        420
+      ],
+      "size": [
+        132,
+        62
+      ],
+      "tag": "state"
+    },
+    {
+      "id": "sops",
+      "type": "security",
+      "label": "sops-nix",
+      "sublabel": "age secrets",
+      "pos": [
+        225,
+        560
+      ],
+      "size": [
+        132,
+        62
+      ],
+      "tag": "encrypted"
+    },
+    {
+      "id": "eta-edge",
+      "type": "security",
+      "label": "eta nginx",
+      "sublabel": "공개 엣지 · TLS",
+      "pos": [
+        455,
+        240
+      ],
+      "size": [
+        150,
+        70
+      ],
+      "tag": "Vultr"
+    },
+    {
+      "id": "authentik",
+      "type": "security",
+      "label": "Authentik",
+      "sublabel": "SSO · Forward Auth",
+      "pos": [
+        455,
+        370
+      ],
+      "size": [
+        150,
+        70
+      ],
+      "tag": "OIDC"
+    },
+    {
+      "id": "bastion",
+      "type": "security",
+      "label": "SSH bastion",
+      "sublabel": "eta :10022 ProxyJump",
+      "pos": [
+        455,
+        500
+      ],
+      "size": [
+        150,
+        70
+      ],
+      "tag": "공개 키"
+    },
+    {
+      "id": "gatus",
+      "type": "backend",
+      "label": "Gatus",
+      "sublabel": "상태 점검",
+      "pos": [
+        455,
+        645
+      ],
+      "size": [
+        150,
+        62
+      ],
+      "tag": "eta"
+    },
+    {
+      "id": "wg-admin",
+      "type": "messagebus",
+      "label": "wg-admin",
+      "sublabel": "10.100.0.0/24",
+      "pos": [
+        690,
+        370
+      ],
+      "size": [
+        142,
+        62
+      ],
+      "tag": "관리망"
+    },
+    {
+      "id": "psi-ci",
+      "type": "backend",
+      "label": "psi CI",
+      "sublabel": "Nixbot · niks3",
+      "pos": [
+        930,
+        115
+      ],
+      "size": [
+        155,
+        68
+      ],
+      "tag": "KREN"
+    },
+    {
+      "id": "rho-db",
+      "type": "database",
+      "label": "rho DB",
+      "sublabel": "PostgreSQL primary",
+      "pos": [
+        930,
+        367
+      ],
+      "size": [
+        155,
+        68
+      ],
+      "tag": "lab"
+    },
+    {
+      "id": "rho-observe",
+      "type": "backend",
+      "label": "rho 관측",
+      "sublabel": "Grafana · Loki",
+      "pos": [
+        930,
+        497
+      ],
+      "size": [
+        155,
+        68
+      ],
+      "tag": "monitoring"
+    },
+    {
+      "id": "tau-apps",
+      "type": "backend",
+      "label": "tau 앱",
+      "sublabel": "Nextcloud",
+      "pos": [
+        930,
+        625
+      ],
+      "size": [
+        155,
+        68
+      ],
+      "tag": "apps"
+    },
+    {
+      "id": "tau-db",
+      "type": "database",
+      "label": "tau DB",
+      "sublabel": "PostgreSQL replica",
+      "pos": [
+        1135,
+        370
+      ],
+      "size": [
+        145,
+        62
+      ],
+      "tag": "replica"
+    },
+    {
+      "id": "eta-r2",
+      "type": "database",
+      "label": "eta R2 Restic",
+      "sublabel": "eta-restic-backups",
+      "pos": [
+        1135,
+        500
+      ],
+      "size": [
+        145,
+        62
+      ],
+      "tag": "private"
+    },
+    {
+      "id": "local-borg",
+      "type": "database",
+      "label": "각 호스트 Borg",
+      "sublabel": "psi · rho · tau 로컬 HDD",
+      "pos": [
+        1135,
+        240
+      ],
+      "size": [
+        180,
+        68
+      ],
+      "tag": "외부 사본 아님"
+    },
+    {
+      "id": "eta-data",
+      "type": "database",
+      "label": "eta DB · 앱",
+      "sublabel": "PostgreSQL · Vaultwarden",
+      "pos": [
+        455,
+        790
+      ],
+      "size": [
+        180,
+        68
+      ]
+    },
+    {
+      "id": "eta-restic",
+      "type": "backend",
+      "label": "eta Restic",
+      "sublabel": "별도 prefix · 암호화",
+      "pos": [
+        730,
+        790
+      ],
+      "size": [
+        170,
+        68
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Vultr 공개 엣지",
+      "wraps": [
+        "eta-edge",
+        "authentik",
+        "bastion",
+        "gatus",
+        "eta-data"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "인증 게이트",
+      "wraps": [
+        "eta-edge",
+        "authentik",
+        "bastion"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "KREN 베어메탈",
+      "wraps": [
+        "psi-ci"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "랩 내부 NAT",
+      "wraps": [
+        "rho-db",
+        "rho-observe",
+        "tau-apps",
+        "tau-db"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "운영 관리 평면",
+      "wraps": [
+        "terraform",
+        "sops",
+        "wg-admin",
+        "psi-ci",
+        "rho-db",
+        "rho-observe",
+        "tau-apps"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "users-to-cloudflare",
+      "from": "users",
+      "to": "cloudflare",
+      "label": "도메인",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cloudflare-to-edge",
+      "from": "cloudflare",
+      "to": "eta-edge",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "edge-to-authentik",
+      "from": "eta-edge",
+      "to": "authentik",
+      "label": "forward auth",
+      "variant": "security",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        530,
+        324
+      ]
+    },
+    {
+      "id": "edge-to-wg",
+      "from": "eta-edge",
+      "to": "wg-admin",
+      "label": "프록시",
+      "variant": "security",
+      "route": "orthogonal-h"
+    },
+    {
+      "id": "users-to-bastion",
+      "from": "users",
+      "to": "bastion",
+      "label": "SSH ProxyJump",
+      "variant": "security",
+      "route": "orthogonal-h",
+      "fromSide": "bottom",
+      "toSide": "left",
+      "via": [
+        [
+          102,
+          366
+        ],
+        [
+          400,
+          366
+        ],
+        [
+          400,
+          535
+        ]
+      ],
+      "labelAt": [
+        250,
+        366
+      ]
+    },
+    {
+      "id": "bastion-to-wg",
+      "from": "bastion",
+      "to": "wg-admin",
+      "label": "SSH",
+      "variant": "security",
+      "route": "orthogonal-h"
+    },
+    {
+      "id": "wg-to-psi-ci",
+      "from": "wg-admin",
+      "to": "psi-ci",
+      "label": "Nixbot",
+      "variant": "security",
+      "route": "orthogonal-h",
+      "via": [
+        [
+          860,
+          401
+        ],
+        [
+          860,
+          149
+        ]
+      ],
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "wg-to-rho-db",
+      "from": "wg-admin",
+      "to": "rho-db",
+      "label": "SSH · DB",
+      "variant": "security"
+    },
+    {
+      "id": "wg-to-rho-observe",
+      "from": "wg-admin",
+      "to": "rho-observe",
+      "label": "Grafana",
+      "variant": "security",
+      "route": "orthogonal-h"
+    },
+    {
+      "id": "wg-to-tau-apps",
+      "from": "wg-admin",
+      "to": "tau-apps",
+      "label": "앱 upstream",
+      "variant": "security",
+      "route": "orthogonal-h",
+      "via": [
+        [
+          860,
+          401
+        ],
+        [
+          860,
+          659
+        ]
+      ],
+      "labelAt": [
+        860,
+        590
+      ],
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "rho-db-to-tau-db",
+      "from": "rho-db",
+      "to": "tau-db",
+      "label": "WAL",
+      "variant": "security"
+    },
+    {
+      "id": "admin-to-terraform",
+      "from": "admin",
+      "to": "terraform",
+      "label": "apply",
+      "variant": "dashed"
+    },
+    {
+      "id": "admin-to-sops",
+      "from": "admin",
+      "to": "sops",
+      "label": "secrets",
+      "variant": "security",
+      "route": "orthogonal-h"
+    },
+    {
+      "id": "terraform-to-authentik",
+      "from": "terraform",
+      "to": "authentik",
+      "label": "그룹",
+      "variant": "security",
+      "route": "orthogonal-h"
+    },
+    {
+      "id": "sops-to-edge",
+      "from": "sops",
+      "to": "eta-edge",
+      "label": "ACME secrets",
+      "variant": "security",
+      "route": "orthogonal-h"
+    },
+    {
+      "id": "psi-borg",
+      "labelDx": -16,
+      "from": "psi-ci",
+      "to": "local-borg",
+      "label": "각 로컬 SSD·SQL",
+      "variant": "dashed"
+    },
+    {
+      "id": "rho-borg",
+      "from": "rho-db",
+      "to": "local-borg",
+      "label": "각 로컬 SSD·SQL",
+      "variant": "dashed"
+    },
+    {
+      "id": "tau-borg",
+      "from": "tau-db",
+      "to": "local-borg",
+      "label": "각 로컬 SSD·SQL",
+      "variant": "dashed"
+    },
+    {
+      "id": "eta-source",
+      "from": "eta-data",
+      "to": "eta-restic",
+      "label": "SQL · SQLite",
+      "variant": "dashed"
+    },
+    {
+      "id": "eta-restic-r2",
+      "from": "eta-restic",
+      "to": "eta-r2",
+      "label": "암호화 S3",
+      "variant": "dashed",
+      "labelAt": [
+        1088,
+        707
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "인증 게이트",
+      "items": [
+        "eta nginx가 공개 TLS와 reverse proxy를 담당",
+        "Authentik은 앱 SSO와 Forward Auth 결정점",
+        "eta SSH bastion은 공개 키로만 접속하고 ssh-bastion-audit가 기록"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "서비스 배치",
+      "items": [
+        "psi: Nixbot, niks3, BioDB",
+        "rho: PostgreSQL primary, Grafana, Loki",
+        "tau: Nextcloud, PostgreSQL standby",
+        "eta: Authentik, Vaultwarden, Gatus"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "운영/복구",
+      "items": [
+        "Terraform은 외부 API, NixOS는 시스템 상태 관리",
+        "Borg는 각 호스트 HDD에 저장: 호스트 전체 장애의 외부 사본 아님",
+        "eta Restic과 메일 R2 blob copy는 별도 저장소·토큰 사용"
+      ]
+    }
+  ]
+}
