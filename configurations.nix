@@ -21,7 +21,10 @@ let
     }
   );
 
-  pkgs = import nixpkgs { inherit system; };
+  pkgs = import nixpkgs {
+    inherit system;
+    overlays = [ (import ./overlays/stalwart) ];
+  };
 
   pkgsCuda = import nixpkgs {
     inherit system;
