@@ -60,7 +60,11 @@ async function reconcile(
   authentik: Authentik,
   options: { dryRun: boolean; force: boolean },
 ): Promise<Outcome> {
-  const managed = [...Object.values(config.mapping.groups), config.mapping.pending];
+  const managed = [
+    ...Object.values(config.mapping.groups),
+    ...Object.values(config.mapping.tasks ?? {}),
+    config.mapping.pending,
+  ];
   const [slackState, authentikState] = await Promise.all([
     readSlack(slack),
     authentik.read(config.sourceSlug, managed),
