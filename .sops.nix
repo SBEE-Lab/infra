@@ -37,6 +37,7 @@ let
         "tau"
       ];
       "modules/authentik/secrets.yaml" = [ "eta" ];
+      "modules/bulwark/secrets.yaml" = [ "eta" ];
       "modules/stalwart/secrets.yaml" = [
         "eta"
         "rho"
