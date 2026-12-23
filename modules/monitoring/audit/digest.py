@@ -150,7 +150,11 @@ def post(bridge_url: str, token: str, payload: dict[str, object]) -> None:
     request = urllib.request.Request(
         bridge_url,
         data=json.dumps(payload).encode(),
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "User-Agent": "sbee-infra-audit-digest/1.0",
+        },
         method="POST",
     )
     with urllib.request.urlopen(request, timeout=60) as response:
