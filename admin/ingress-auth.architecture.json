@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Ingress와 인증 게이트",
+    "subtitle": "공개 eta edge의 Forward Auth와 앱 OIDC",
+    "output": "docs/admin/ingress-auth-architecture.html",
+    "visual_preset": "blueprint",
+    "quality_profile": "standard",
+    "views": [
+      {
+        "id": "forward-auth",
+        "label": "Forward Auth",
+        "focus": [
+          "user",
+          "eta-nginx",
+          "internal-nginx",
+          "apps",
+          "authentik-outpost",
+          "authentik"
+        ],
+        "note": "Grafana·Prometheus·Alertmanager는 공개 eta edge를 거쳐 rho nginx에 도달합니다. rho가 outpost 인가 후 identity를 설정하며, 세 경로 모두 Authentik 인가가 필요합니다."
+      },
+      {
+        "id": "oidc",
+        "label": "앱 OIDC",
+        "focus": [
+          "user",
+          "eta-nginx",
+          "oidc-apps",
+          "authentik"
+        ],
+        "note": "Nextcloud와 Vaultwarden은 공개 eta edge로 접근하고 각각 Authentik OIDC로 로그인합니다. Vaultwarden은 SSO 로그인만 허용합니다."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "사용자",
+      "sublabel": "브라우저",
+      "pos": [
+        60,
+        360
+      ],
+      "size": [
+        180,
+        68
+      ]
+    },
+    {
+      "id": "internal-nginx",
+      "type": "security",
+      "label": "rho nginx",
+      "sublabel": "TLS · auth_request",
+      "pos": [
+        720,
+        360
+      ],
+      "size": [
+        180,
+        68
+      ]
+    },
+    {
+      "id": "apps",
+      "type": "backend",
+      "label": "모니터링 UI",
+      "sublabel": "Grafana · Prometheus · Alertmanager",
+      "pos": [
+        1050,
+        360
+      ],
+      "size": [
+        180,
+        68
+      ]
+    },
+    {
+      "id": "authentik-outpost",
+      "type": "security",
+      "label": "Forward Auth",
+      "sublabel": "outpost · wg-admin :9000",
+      "pos": [
+        720,
+        140
+      ],
+      "size": [
+        180,
+        68
+      ]
+    },
+    {
+      "id": "authentik",
+      "type": "security",
+      "label": "Authentik",
+      "sublabel": "SSO · 앱별 OIDC",
+      "pos": [
+        1050,
+        140
+      ],
+      "size": [
+        180,
+        68
+      ]
+    },
+    {
+      "id": "eta-nginx",
+      "type": "security",
+      "label": "eta 공개 nginx",
+      "sublabel": "공개 edge proxy",
+      "pos": [
+        390,
+        360
+      ],
+      "size": [
+        180,
+        68
+      ]
+    },
+    {
+      "id": "oidc-apps",
+      "type": "backend",
+      "label": "OIDC 앱",
+      "sublabel": "Nextcloud · Vaultwarden",
+      "pos": [
+        390,
+        620
+      ],
+      "size": [
+        180,
+        68
+      ]
+    }
+  ],
+  "boundaries": [],
+  "connections": [
+    {
+      "id": "nginx-apps",
+      "from": "internal-nginx",
+      "to": "apps",
+      "label": "허용된 요청",
+      "variant": "emphasis"
+    },
+    {
+      "id": "nginx-outpost",
+      "from": "internal-nginx",
+      "to": "authentik-outpost",
+      "label": "auth_request",
+      "variant": "security"
+    },
+    {
+      "id": "outpost-auth",
+      "from": "authentik-outpost",
+      "to": "authentik",
+      "label": "세션 확인",
+      "variant": "security"
+    },
+    {
+      "id": "public-https",
+      "from": "user",
+      "to": "eta-nginx",
+      "label": "공개 HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "edge-rho",
+      "from": "eta-nginx",
+      "to": "internal-nginx",
+      "label": "wg-admin TLS",
+      "variant": "security"
+    },
+    {
+      "id": "edge-oidc-app",
+      "from": "eta-nginx",
+      "to": "oidc-apps",
+      "label": "cloud · vault",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        480,
+        524
+      ]
+    },
+    {
+      "id": "apps-oidc",
+      "from": "oidc-apps",
+      "to": "authentik",
+      "label": "앱별 OIDC",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "right",
+      "route": "orthogonal-h",
+      "via": [
+        [
+          480,
+          740
+        ],
+        [
+          1300,
+          740
+        ],
+        [
+          1300,
+          174
+        ]
+      ],
+      "labelAt": [
+        1300,
+        550
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "인증과 네트워크",
+      "items": [
+        "모든 사용자 웹 경로는 공개 eta edge를 거침",
+        "Vaultwarden runtime과 edge는 모두 eta"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "공개 예외",
+      "items": [
+        "Grafana·Prometheus·Alertmanager 공개 경로는 rho에서 Authentik 인가 필수",
+        "Nixbot은 별도 GitHub OAuth"
+      ]
+    }
+  ]
+}
