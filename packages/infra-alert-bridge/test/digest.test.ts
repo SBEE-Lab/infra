@@ -22,7 +22,7 @@ afterEach(() => {
 });
 
 describe("digest", () => {
-  it("posts the digest to the audit channel", async () => {
+  it("posts the digest to the alerts channel", async () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ ok: true, ts: "1.2" })));
     vi.stubGlobal("fetch", fetchMock);
 
@@ -37,7 +37,7 @@ describe("digest", () => {
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://slack.com/api/chat.postMessage");
     const body = JSON.parse(init.body as string);
-    expect(body.channel).toBe("C_AUDIT");
+    expect(body.channel).toBe("C_ALERTS");
     expect(body.text).toBe("Weekly audit 10/16-10/23");
     expect(body.blocks.map((block: { type: string }) => block.type)).toEqual(["header", "section", "section"]);
     expect(body.blocks[1].text.text).toBe("*Indicators*\nall 0");
