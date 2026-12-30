@@ -198,7 +198,7 @@ alert별 1차 확인:
 
 알림 판정은 Prometheus만 합니다. Loki는 원인 조사와 감사 조회용이며, 로그에서 나온 신호는 Vector `log_to_metric`으로 숫자로 바꾼 뒤 Prometheus 규칙이 판정합니다. 보안 알림(`SshLoginUnclassified`, `SensitivePathServed`)도 `#infra-alerts`로 갑니다. 사용자명, source IP, app 정보를 기록하고 계정 탈취 가능성이 있으면 Authentik 계정 비활성화와 해당 SSH 키 폐기를 우선합니다. 공격 압력(스캔, 차단, forward-auth 거부)은 알림 없이 Security & audit 대시보드에서 추세로 봅니다.
 
-`#infra-audit`에는 rho의 `infra-audit-digest.timer`가 매주 금요일 15:30 KST에 주간 감사 요약을 게시합니다. 침해 징후 3개(평소 0), SSH 로그인 출처, 공격 압력(fail2ban, 인증 전 거부, forward-auth 거부, 스캐너 출처와 404 범주)을 담고, 0건이어도 게시합니다. 요약이 오지 않으면 파이프라인 고장입니다. 쿼리가 실패하면 요약에 실패 항목을 표시하고 서비스가 실패로 끝나 `ScheduledJobFailed`가 `#infra-alerts`로 갑니다. 수동 실행은 `systemctl start infra-audit-digest`, 게시 없이 확인은 rho에서 `digest.py --dry-run`입니다.
+rho의 `infra-audit-digest.timer`가 매주 금요일 15:30 KST에 `#infra-alerts`로 주간 감사 요약을 보냅니다. 침해 징후 3개(평소 0), SSH 로그인 출처, 공격 압력(fail2ban, 인증 전 거부, forward-auth 거부, 스캐너 출처와 404 범주)을 담고, 0건이어도 게시합니다. 요약이 오지 않으면 파이프라인 고장입니다. 쿼리가 실패하면 요약에 실패 항목을 표시하고 서비스가 실패로 끝나 `ScheduledJobFailed`가 `#infra-alerts`로 갑니다. 수동 실행은 `systemctl start infra-audit-digest`, 게시 없이 확인은 rho에서 `digest.py --dry-run`입니다.
 
 ### Alert delivery bootstrap
 
@@ -213,7 +213,7 @@ direnv allow
 
 - Slack app/bot/scope: manifest JSON으로 선언하고 Slack CLI가 `.slack/hooks.json`을 통해 app을 생성/업데이트합니다.
 - Slack app install: Slack CLI로 app을 install하고, 필요하면 admin OAuth 승인을 완료합니다.
-- Slack channel: workspace resource라 수동으로 준비합니다 (`#infra-alerts`, `#infra-audit`).
+- Slack 관리자가 `#infra-alerts`에 `@infra-alerts` 봇을 초대합니다. 감사 요약에 SSH 사용자명, 출발지 IP, 키 지문이 포함되므로 전송 전에 채널 구성원을 확인합니다.
 - Slack bot token: external alert bridge가 `chat:write`로 메시지를 생성/수정할 때 사용합니다. CI에 넣지 않습니다.
 - healthchecks.io checks: `terraform/healthchecksio`에서 `rho-alertmanager-watchdog`와 `infra-alert-bridge-heartbeat`를 관리하고, sensitive `ping_url` output을 SOPS에 수동 저장합니다. healthchecks.io Slack integration은 bridge migration 동안 유지합니다.
 - Alert bridge: `terraform/alert-bridge`가 Cloudflare Worker/D1/secret binding/cron을 관리합니다. D1 migration은 Worker 배포 후 수동으로 실행합니다.
@@ -236,7 +236,8 @@ alertmanager-healthchecks-ping-url: ENC[...]
 1. `packages/infra-alert-bridge`에서 D1 migration 실행
 1. Worker `GET /healthz`와 cron heartbeat 확인
 1. Alertmanager receiver가 bridge `POST /alertmanager`와 bearer token을 사용하는지 확인
-1. 실제 선언된 receiver의 대상인 `#infra-alerts`에서 firing/resolved/update 메시지가 같은 thread로 정상 생성되는지 확인. bridge의 `#infra-audit` 지원만으로 감사 채널 전송을 가정하지 않으며, 전용 receiver 추가 시 별도 검증
+1. `#infra-alerts`에서 firing, update, resolved 메시지가 같은 스레드에 표시되는지 확인
+1. 같은 채널에 주간 감사 요약이 별도 메시지로 올라오는지 확인
 
 healthchecks.io webhook integration은 아직 legacy Slack integration을 유지합니다. 이후 bridge `POST /healthchecks`와 bearer token으로 전환합니다. Worker 장애가 Watchdog ping 자체를 막지 않도록 `rho-alertmanager-watchdog`은 healthchecks.io로 직접 ping합니다.
 

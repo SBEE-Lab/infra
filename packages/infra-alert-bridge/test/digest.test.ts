@@ -5,7 +5,6 @@ import type { Env } from "../src/types";
 const env = {
   SLACK_BOT_TOKEN: "xoxb-test",
   SLACK_INFRA_ALERTS_CHANNEL_ID: "C_ALERTS",
-  SLACK_INFRA_AUDIT_CHANNEL_ID: "C_AUDIT",
   ALERTMANAGER_WEBHOOK_TOKEN: "am-token",
 } as Env;
 

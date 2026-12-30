@@ -69,7 +69,6 @@ async function resolveAlert(
 
 export function canonicalizeAlertmanagerPayload(payload: AlertmanagerPayload, env: Env): CanonicalAlert[] {
   const receiver = payload.receiver ?? "infra-alerts";
-  const channelId = channelForReceiver(receiver, env);
   return (payload.alerts ?? []).map((alert) => {
     const labels = alert.labels ?? {};
     const annotations = alert.annotations ?? {};
@@ -87,17 +86,12 @@ export function canonicalizeAlertmanagerPayload(payload: AlertmanagerPayload, en
       annotations,
       startsAt: alert.startsAt ?? new Date(0).toISOString(),
       endsAt: alert.endsAt ?? "",
-      channelId,
+      channelId: env.SLACK_INFRA_ALERTS_CHANNEL_ID,
     };
     if (payload.externalURL) canonical.externalURL = payload.externalURL;
     if (alert.generatorURL) canonical.sourceURL = alert.generatorURL;
     return canonical;
   });
-}
-
-function channelForReceiver(receiver: string, env: Env): string {
-  if (receiver === "infra-audit") return env.SLACK_INFRA_AUDIT_CHANNEL_ID;
-  return env.SLACK_INFRA_ALERTS_CHANNEL_ID;
 }
 
 function fallbackFingerprint(labels: Record<string, string>): string {

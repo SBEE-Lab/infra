@@ -1,4 +1,3 @@
-# Weekly audit digest for Slack #infra-audit, posted through the alert bridge.
 {
   config,
   lib,
@@ -13,7 +12,7 @@ let
 in
 lib.mkIf enabled {
   systemd.services.infra-audit-digest = {
-    description = "Post the weekly audit digest to Slack #infra-audit";
+    description = "Post the weekly audit digest to Slack #infra-alerts";
     after = [
       "network-online.target"
       "loki.service"

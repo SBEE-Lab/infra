@@ -14,7 +14,6 @@ locals {
 
   plain_text_bindings = {
     SLACK_INFRA_ALERTS_CHANNEL_ID = data.sops_file.secrets.data["SLACK_INFRA_ALERTS_CHANNEL_ID"]
-    SLACK_INFRA_AUDIT_CHANNEL_ID  = data.sops_file.secrets.data["SLACK_INFRA_AUDIT_CHANNEL_ID"]
     VERSION                       = filesha256(var.worker_bundle_path)
   }
 }

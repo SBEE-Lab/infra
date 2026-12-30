@@ -34,7 +34,7 @@ export async function handleDigest(request: Request, env: Env): Promise<Response
     { type: "header", text: { type: "plain_text", text: title } },
     ...(sections as string[]).map((text) => ({ type: "section", text: { type: "mrkdwn", text } })),
   ];
-  const ts = await postBlocks(env, env.SLACK_INFRA_AUDIT_CHANNEL_ID, title, blocks);
+  const ts = await postBlocks(env, env.SLACK_INFRA_ALERTS_CHANNEL_ID, title, blocks);
   return new Response(JSON.stringify({ ok: true, ts }), {
     headers: { "Content-Type": "application/json" },
   });

@@ -4,7 +4,6 @@ import type { AlertmanagerPayload, Env } from "../src/types";
 
 const env = {
   SLACK_INFRA_ALERTS_CHANNEL_ID: "C-alerts",
-  SLACK_INFRA_AUDIT_CHANNEL_ID: "C-audit",
 } as Env;
 
 describe("Alertmanager payload canonicalization", () => {

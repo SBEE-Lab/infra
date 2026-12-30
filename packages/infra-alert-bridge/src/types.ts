@@ -2,7 +2,6 @@ export interface Env {
   DB: D1Database;
   SLACK_BOT_TOKEN: string;
   SLACK_INFRA_ALERTS_CHANNEL_ID: string;
-  SLACK_INFRA_AUDIT_CHANNEL_ID: string;
   ALERTMANAGER_WEBHOOK_TOKEN: string;
   HEALTHCHECKS_WEBHOOK_TOKEN: string;
   BRIDGE_HEARTBEAT_PING_URL?: string;

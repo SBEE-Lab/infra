@@ -107,21 +107,19 @@ diff -u /tmp/slack-local-manifest.json /tmp/slack-remote-manifest.json
 Review the diff before updating the Slack app. Slack may normalize some fields;
 do not treat normalization-only output as an urgent incident.
 
-## Channels and bot token
+## Channel and bot token
 
-Channels are workspace resources, not Slack app manifest resources. Keep them
-under Slack admin ownership:
+Slack admins manage `#infra-alerts` for operational alerts and the weekly audit digest.
+Check channel membership before enabling delivery. The digest includes SSH usernames,
+source IP addresses, and key fingerprints.
 
-- `#infra-alerts`: operational alerts
-- `#infra-audit`: access and security anomaly alerts
-
-Invite the bot once to each channel before using `chat.postMessage`:
+Run this command in `#infra-alerts` to invite the bot:
 
 ```text
 /invite @infra-alerts
 ```
 
-Store the bot token and channel IDs in the external bridge secret store. Do not
+Store the bot token and channel ID in the external bridge secret store. Do not
 commit bot tokens or incoming webhook URLs.
 
 ## Why not Terraform for Slack
