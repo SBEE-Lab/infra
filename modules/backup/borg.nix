@@ -37,7 +37,11 @@ in
       "/"
       "/boot"
     ];
-    exclude = map (path: "pp:${path}") excludedPaths;
+    # Nix creates and removes these during builds, so borg exits 1 when one overlaps.
+    exclude = map (path: "pp:${path}") excludedPaths ++ [
+      "sh:/nix/store/*.drv.chroot"
+      "sh:/nix/store/*.lock"
+    ];
     preHook = acquireLock;
     readWritePaths = [ lockDir ];
 
