@@ -21,7 +21,7 @@
           ca-cert = "${./ca.crt}";
           cert = "${./worker.crt}";
           # Shares psi with the SBEE nixbot.
-          max-jobs = 12;
+          max-jobs = 16;
           # First match wins.
           fod-network = {
             default = "deny";
