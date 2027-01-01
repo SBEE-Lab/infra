@@ -40,7 +40,6 @@ in
     ../modules/harmonia
     ../modules/container-registry
     ../modules/rustfs
-    ../modules/vllm
     ../modules/agentgateway
     ../modules/biodb
     ../modules/biodb/databases.nix

@@ -98,7 +98,6 @@ in
           (mkExtEndpoint "Nixbot" "ci")
           # psi
           (mkExtEndpoint "Harmonia" "cache")
-          (mkExtEndpoint "vLLM" "ai")
           (mkExtEndpoint "Nextcloud" "apps")
           # tau
           (mkExtEndpoint "Gatus" "monitoring")

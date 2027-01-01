@@ -21,79 +21,14 @@ in
   annotations.list = [ ];
   panels = [
     {
-      id = 1;
-      title = "AI endpoint status";
-      type = "table";
-      datasource = prometheus;
-      gridPos = {
-        h = 8;
-        w = 12;
-        x = 0;
-        y = 0;
-      };
-      options = {
-        showHeader = true;
-        cellHeight = "sm";
-        footer.show = false;
-      };
-      transformations = [
-        { id = "labelsToFields"; }
-        {
-          id = "organize";
-          options = {
-            excludeByName = {
-              Time = true;
-              __name__ = true;
-              key = true;
-              type = true;
-            };
-            indexByName = {
-              group = 0;
-              name = 1;
-              Value = 2;
-              gatus_results_endpoint_success = 2;
-            };
-            renameByName = {
-              Value = "status";
-              gatus_results_endpoint_success = "status";
-            };
-          };
-        }
-      ];
-      fieldConfig.defaults.mappings = [
-        {
-          type = "value";
-          options = {
-            "0" = {
-              text = "DOWN";
-              color = "red";
-            };
-            "1" = {
-              text = "UP";
-              color = "green";
-            };
-          };
-        }
-      ];
-      targets = [
-        {
-          refId = "A";
-          datasource = prometheus;
-          expr = ''last_over_time(gatus_results_endpoint_success{name="vLLM"}[5m])'';
-          instant = true;
-          format = "table";
-        }
-      ];
-    }
-    {
       id = 2;
       title = "psi CPU busy";
       type = "gauge";
       datasource = prometheus;
       gridPos = {
         h = 8;
-        w = 6;
-        x = 12;
+        w = 12;
+        x = 0;
         y = 0;
       };
       fieldConfig.defaults = {
@@ -116,8 +51,8 @@ in
       datasource = prometheus;
       gridPos = {
         h = 8;
-        w = 6;
-        x = 18;
+        w = 12;
+        x = 12;
         y = 0;
       };
       fieldConfig.defaults = {
@@ -134,30 +69,6 @@ in
       ];
     }
     {
-      id = 4;
-      title = "AI endpoint success over time";
-      type = "timeseries";
-      datasource = prometheus;
-      gridPos = {
-        h = 8;
-        w = 24;
-        x = 0;
-        y = 8;
-      };
-      fieldConfig.defaults = {
-        min = 0;
-        max = 1;
-      };
-      targets = [
-        {
-          refId = "A";
-          datasource = prometheus;
-          expr = ''avg by (name) (gatus_results_endpoint_success{name="vLLM"})'';
-          legendFormat = "{{name}}";
-        }
-      ];
-    }
-    {
       id = 6;
       title = "GPU utilization";
       type = "timeseries";
@@ -166,7 +77,7 @@ in
         h = 8;
         w = 8;
         x = 0;
-        y = 16;
+        y = 8;
       };
       fieldConfig.defaults = {
         unit = "percentunit";
@@ -191,7 +102,7 @@ in
         h = 8;
         w = 8;
         x = 8;
-        y = 16;
+        y = 8;
       };
       fieldConfig.defaults = {
         unit = "bytes";
@@ -221,7 +132,7 @@ in
         h = 8;
         w = 8;
         x = 16;
-        y = 16;
+        y = 8;
       };
       fieldConfig.defaults.min = 0;
       targets = [

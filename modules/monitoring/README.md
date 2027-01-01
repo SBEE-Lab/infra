@@ -31,7 +31,7 @@ Grafana dashboards are provisioned from Nix under `modules/monitoring/grafana/da
 - `jobs.nix`: biodb and batch/sync/backup status freshness.
 - `access-audit.nix`: intrusion indicators, login origins, attack pressure, and collapsed SSH/Authentik drilldowns.
 - `edge.nix`: public edge traffic, scanner paths, large request bodies, 5xx, and sensitive paths served.
-- `ai-resources.nix`: AI endpoint smoke, psi resources, GPU metrics.
+- `ai-resources.nix`: psi resources, GPU metrics.
 
 Datasource UIDs are pinned so dashboard JSON stays stable:
 

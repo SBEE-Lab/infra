@@ -79,6 +79,12 @@ in
     ];
   };
 
+  # The model releases mount these as PersistentVolumes, which do not create a missing directory.
+  systemd.tmpfiles.rules = [
+    "d /workspace/shared/huggingface 0755 root root -"
+    "d /var/cache/vllm 0755 root root -"
+  ];
+
   sops.secrets.flux-github-app-key.restartUnits = [ "flux-github-app-secret.service" ];
 
   systemd.services.flux-github-app-secret = {
