@@ -1,1 +1,11 @@
-{ }
+{
+  seungwon = {
+    hash = "sha256:998e6363d0d3bb71c0e636a7f45b15c54bb5daf7ded54cade5bbd9c1fe395ffe";
+    models = [
+      "glimmer"
+      "qwen-tts"
+      "qwen-asr"
+      "kure-v3"
+    ];
+  };
+}
