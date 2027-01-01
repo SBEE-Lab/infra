@@ -43,6 +43,15 @@ in
           }
         ];
         deviceIDStrategy = "index";
+        config.map.default = builtins.toJSON {
+          version = "v1";
+          sharing.timeSlicing.resources = [
+            {
+              name = "nvidia.com/gpu";
+              replicas = 48;
+            }
+          ];
+        };
         image.tag = "v0.20.1@sha256:27c1b2553a690ca3d29889dcd61df97525d46f58272c0be8dc63c2b18f120075";
       };
     };
