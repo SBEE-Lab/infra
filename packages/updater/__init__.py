@@ -7,6 +7,7 @@ from pathlib import Path
 __all__ = [
     "get_nix_hash",
     "get_nix_hash_unpack",
+    "nix_update",
     "read_srcs",
     "update_srcs",
     "write_srcs",
@@ -49,6 +50,15 @@ def get_nix_hash_unpack(url: str) -> str:
         check=True,
     )
     return sri_result.stdout.strip()
+
+
+def nix_update(pkg_dir: Path, *args: str) -> None:
+    """Run nix-update on the flake package that has the name of pkg_dir."""
+    subprocess.run(
+        ["nix-update", "--flake", pkg_dir.name, *args],
+        cwd=pkg_dir.parent.parent,
+        check=True,
+    )
 
 
 def read_srcs(pkg_dir: Path) -> dict[str, str]:

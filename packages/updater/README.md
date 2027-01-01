@@ -98,6 +98,8 @@ if __name__ == "__main__":
 The `updater` module provides:
 
 - `get_nix_hash(url)` - Fetch SRI hash using nix-prefetch-url
+- `nix_update(pkg_dir, *args)` - Run nix-update on the flake package with the
+  name of `pkg_dir`, for an `update.py` that first has to choose the version
 - `read_srcs(pkg_dir)` - Read srcs.json
 - `write_srcs(pkg_dir, data)` - Write srcs.json
 - `update_srcs(pkg_dir, version, url, hash=None)` - Update if version changed
