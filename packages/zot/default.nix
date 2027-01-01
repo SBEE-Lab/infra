@@ -45,7 +45,7 @@ buildGo127Module (finalAttrs: {
     "-s"
     "-w"
     "-X zotregistry.dev/zot/v2/pkg/buildinfo.ReleaseTag=v${version}"
-    "-X zotregistry.dev/zot/v2/pkg/buildinfo.Commit=v${version}-0-gd7915e8"
+    "-X zotregistry.dev/zot/v2/pkg/buildinfo.Commit=v${version}"
     "-X zotregistry.dev/zot/v2/pkg/buildinfo.BinaryType=${binaryType}"
     "-X zotregistry.dev/zot/v2/pkg/buildinfo.GoVersion=go${finalAttrs.passthru.go.version}"
   ];

@@ -3,14 +3,14 @@
   buildNpmPackage,
   fetchFromGitHub,
 }:
-buildNpmPackage {
+buildNpmPackage (finalAttrs: {
   pname = "zui";
-  # Match the UI commit selected by the zot v2.1.23 release Makefile.
-  version = "0-unstable-2026-10-10";
+  # The release Makefile of the packaged zot selects this tag as ZUI_VERSION.
+  version = "commit-ce3819c";
   src = fetchFromGitHub {
     owner = "project-zot";
     repo = "zui";
-    rev = "ce3819cdad951940adc095870cdd16314af579a5";
+    tag = finalAttrs.version;
     hash = "sha256-FwqpghOsuSLRsJN/d7uxO1Tp8RGPZompkdQAdtPeenc=";
   };
   npmDepsHash = "sha256-gcO5P5VRkOGfv6HmdONyXO8kHmC6ZsF+rn6vP+WYR8I=";
@@ -24,4 +24,4 @@ buildNpmPackage {
     homepage = "https://github.com/project-zot/zui";
     license = lib.licenses.asl20;
   };
-}
+})
