@@ -98,13 +98,18 @@ let
     HTTPServer(("127.0.0.1", 9000), Handler).serve_forever()
   '';
 
+  listener = import ./listener.nix { inherit pkgs; };
+
   credential = name: "/run/credentials/agentgateway.service/${name}";
 in
 {
   name = "agentgateway";
 
+  nodes.models = listener.node;
+  nodes.stranger = { };
+
   nodes.machine = {
-    imports = [ ../default.nix ];
+    imports = [ ../modules.nix ];
 
     systemd.services.stub-upstream = {
       wantedBy = [ "multi-user.target" ];
@@ -310,5 +315,6 @@ in
             + " where gen_ai_request_model = 'claude-test' limit 1\" | grep -qx 'test|f'"
         )
         assert machine.succeed(f"{db} 'select count(*) from request_log_payloads'").strip() == "0"
-  '';
+  ''
+  + listener.testScript;
 }

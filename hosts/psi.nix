@@ -114,8 +114,6 @@ in
 
   services.fstrim.enable = true;
 
-  services.agentgateway.enable = true;
-
   networking.hostName = "psi";
 
   nix.settings.narinfo-cache-negative-ttl = 24 * 60 * 60;
