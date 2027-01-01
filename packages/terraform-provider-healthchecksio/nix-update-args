@@ -1,0 +1,1 @@
+--use-github-releases --override-filename packages/terraform-provider-healthchecksio/default.nix

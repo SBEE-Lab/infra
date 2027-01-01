@@ -5,27 +5,6 @@
       pkgs,
       ...
     }:
-    let
-      authentikProvider = pkgs.terraform-providers.mkProvider {
-        owner = "goauthentik";
-        repo = "terraform-provider-authentik";
-        rev = "v2026.8.2";
-        hash = "sha256-vI1WO0jpMh2IkOBXGH/DpSZl4sf3p5E93aWZ3aGBm9I=";
-        vendorHash = "sha256-dg745GGpMnHzxZN4jgLWHdQaZjpWfUu21bUneZ0dTqQ=";
-        spdx = "GPL-3.0-only";
-        homepage = "https://registry.terraform.io/providers/goauthentik/authentik";
-      };
-
-      healthchecksioProvider = pkgs.terraform-providers.mkProvider {
-        owner = "kristofferahl";
-        repo = "terraform-provider-healthchecksio";
-        rev = "v2.3.0";
-        hash = "sha256-mR4mJiXF3YFY0DG9M9EjuR+V1cNTfvbY1gPL5A+V9T0=";
-        vendorHash = "sha256-NauILuu4noOVZIBRfueFBx5Mx2sl7GGzyhL7254MndY=";
-        spdx = "Apache-2.0";
-        homepage = "https://registry.terraform.io/providers/kristofferahl/healthchecksio";
-      };
-    in
     {
       devShells.terraform = pkgs.mkShellNoCC {
         TG_NON_INTERACTIVE = "true";
@@ -81,8 +60,8 @@
           p.hashicorp_null
           p.cloudflare_cloudflare
           p.aminueza_minio
-          authentikProvider
-          healthchecksioProvider
+          config.packages.terraform-provider-authentik
+          config.packages.terraform-provider-healthchecksio
         ]);
       };
     };
