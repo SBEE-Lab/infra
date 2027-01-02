@@ -59,6 +59,7 @@ in
           "10.43.100.11"
           "10.43.100.12"
           "10.43.100.13"
+          "10.43.100.14"
         ];
 
     systemd.services.stub-model = {
@@ -86,6 +87,7 @@ in
         return json.loads(models.succeed("cat /tmp/seen.json"))
 
     ping = {"messages": [{"role": "user", "content": "ping"}]}
+    rerank = {"query": "ping", "documents": ["pong"]}
 
     models.wait_for_unit("stub-model.service")
     models.wait_for_open_port(8000)
@@ -96,8 +98,9 @@ in
             ("glimmer", "/v1/chat/completions", "10.43.100.10", "muse-glimmer-1.5-30b"),
             ("qwen-tts", "/v1/audio/speech", "10.43.100.11", "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"),
             ("kure-v3", "/v1/embeddings", "10.43.100.13", "kure-v3"),
+            ("kure-reranker-nano", "/v1/rerank", "10.43.100.14", "kure-reranker-nano"),
         ]:
-            ask(path, form_json(model=f"local/{name}", input="ping", **(ping if name == "glimmer" else {})))
+            ask(path, form_json(model=f"local/{name}", input="ping", **(ping if name == "glimmer" else {}), **(rerank if path == "/v1/rerank" else {})))
             at, asked, sent = seen()
             assert (at, asked, json.loads(sent)["model"]) == (address, path, upstream), seen()
 

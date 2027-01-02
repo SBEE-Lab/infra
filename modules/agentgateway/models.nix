@@ -16,4 +16,8 @@
     address = "10.43.100.13";
     upstream = "kure-v3";
   };
+  kure-reranker-nano = {
+    address = "10.43.100.14";
+    upstream = "kure-reranker-nano";
+  };
 }

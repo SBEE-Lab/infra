@@ -6,6 +6,7 @@
       "qwen-tts"
       "qwen-asr"
       "kure-v3"
+      "kure-reranker-nano"
     ];
   };
 }

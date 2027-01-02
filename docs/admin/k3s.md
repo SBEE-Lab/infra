@@ -24,6 +24,7 @@ containerd 이미지와 snapshot 캐시는 `/workspace/.system/k3s-containerd`�
 | `local/qwen-tts` | `/v1/audio/speech` |
 | `local/qwen-asr` | `/v1/audio/transcriptions` |
 | `local/kure-v3` | `/v1/embeddings` |
+| `local/kure-reranker-nano` | `/v1/rerank` |
 
 사용자마다 키를 하나씩 발급합니다. 키는 쓰는 쪽에만 두고, 여기에는 키의 SHA-256 해시와 쓸 수 있는 모델을 `modules/agentgateway/clients.nix`에 적습니다. 키는 `openssl rand -hex 32`처럼 무작위로 만듭니다. 사람이 정한 짧은 값은 공개된 해시에서 알아낼 수 있습니다.
 
