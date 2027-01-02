@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  self,
   ...
 }:
 let
@@ -12,6 +13,7 @@ let
   '';
   cdiGenerator = "nvidia-container-toolkit-cdi-generator.service";
   runtimeClass = "nvidia-cdi";
+  chart = self.packages.${pkgs.stdenv.hostPlatform.system}.nvidia-device-plugin;
   requestsGpu = ''
     (object.spec.containers + (has(object.spec.initContainers) ? object.spec.initContainers : []))
       .exists(c, has(c.resources) && has(c.resources.limits) && 'nvidia.com/gpu' in c.resources.limits)
@@ -26,10 +28,7 @@ in
     };
 
     services.k3s.autoDeployCharts.nvidia-device-plugin = {
-      repo = "https://nvidia.github.io/k8s-device-plugin/stable";
-      name = "nvidia-device-plugin";
-      version = "0.20.1";
-      hash = "sha256-twUULwOsF5Br/PrOkxni97mlcNKvfwTyMlJyPOLAu44=";
+      package = chart;
       targetNamespace = "kube-system";
       values = {
         runtimeClassName = runtimeClass;
@@ -52,7 +51,8 @@ in
             }
           ];
         };
-        image.tag = "v0.20.1@sha256:27c1b2553a690ca3d29889dcd61df97525d46f58272c0be8dc63c2b18f120075";
+        # k3s upgrades a release only when its HelmChart changes, and the chart URL there has no version.
+        image.tag = "v${chart.version}";
       };
     };
 

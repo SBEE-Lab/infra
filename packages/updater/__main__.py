@@ -215,7 +215,11 @@ def run_custom_update(pkg: Package, dry_run: bool = False) -> bool:
         print(f"  Error: {update_script} has no main() function")
         return False
 
-    module.main()
+    try:
+        module.main()
+    except Exception as error:
+        print(f"  Error: {error}")
+        return False
     return True
 
 

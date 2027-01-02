@@ -163,7 +163,19 @@ GitHub built-in merge queue는 사용하지 않습니다. Nixbot의 `buildbot/ni
 
 ## Package 자동 업데이트
 
-Nixbot scheduled effect가 매일 03:00 UTC에 `.#updater -- --pr`를 실행합니다. Updater는 `packages/*/nix-update-args` 또는 `packages/*/update.py`를 발견해 package별 update branch와 PR을 만듭니다. 현재 `slack-cli`가 `nix-update`/GitHub releases 기반 업데이트 대상으로 등록되어 있습니다.
+Nixbot scheduled effect가 매일 03:00 UTC에 `.#updater -- --pr`를 실행합니다. Updater는 `packages/*/nix-update-args` 또는 `packages/*/update.py`를 발견해 package별 update branch와 PR을 만듭니다. 등록된 항목은 다음과 같습니다.
+
+| 항목 | 방식 | 따라가는 버전 |
+|------|------|---------------|
+| `agentgateway` | `nix-update-args` | GitHub release. Web UI의 pnpm hash도 함께 바꿉니다. |
+| `neko` | `update.py` | `ghcr.io/m1k1o/neko/chromium`의 가장 높은 `X.Y.Z` tag와 digest. `modules/neko`가 `packages/neko/srcs.json`을 읽습니다. |
+| `nvidia-device-plugin` | `nix-update-args` | GitHub release의 Helm chart. `modules/k3s/gpu.nix`가 image tag를 chart 버전에서 만듭니다. |
+| `slack-cli` | `nix-update-args` | GitHub release |
+| `terraform-provider-authentik` | `update.py` | `flake.lock`의 authentik 서버와 같은 `YYYY.M` 계열까지의 최신 tag |
+| `terraform-provider-healthchecksio` | `nix-update-args` | GitHub release |
+| `zot` | `update.py` | GitHub release. `zui`는 그 release의 Makefile이 지정한 tag로 같은 PR에서 바꿉니다. |
+
+`infra-alert-bridge`와 `slack-group-sync`의 npm 의존성은 Dependabot이 갱신합니다.
 
 생성된 PR에는 `auto-merge` label이 붙습니다. auto-merge 워크플로우는 병합 요청을 활성화하고, gitea-mq가 batch의 required checks를 통과한 tree만 반영합니다.
 

@@ -6,6 +6,7 @@
   nix,
   git,
   gh,
+  skopeo,
 }:
 
 python3.pkgs.buildPythonApplication {
@@ -31,6 +32,7 @@ python3.pkgs.buildPythonApplication {
           nix
           git
           gh
+          skopeo
         ]
       } \
       --set PYTHONPATH $out/lib

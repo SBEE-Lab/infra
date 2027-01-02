@@ -5,6 +5,8 @@
   ...
 }:
 let
+  image = lib.importJSON ../../packages/neko/srcs.json;
+
   ports = {
     ui = {
       host = 8082;
@@ -279,7 +281,7 @@ in
   virtualisation.oci-containers = {
     backend = "podman";
     containers.neko = {
-      image = "ghcr.io/m1k1o/neko/chromium:3.2.0@sha256:270face8b8111e639744fb7bcdbbf0deed227900bb89d58b2f8adfc12af8c41e";
+      image = "${image.url}:${image.version}@${image.hash}";
       hostname = "neko";
       networks = [ network.name ];
       environmentFiles = [ config.sops.templates.neko-oauth-env.path ];
