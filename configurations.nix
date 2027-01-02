@@ -23,9 +23,7 @@ let
 
   pkgs = import nixpkgs {
     inherit system;
-    overlays = [
-      (import ./overlays/stalwart)
-    ];
+    overlays = [ (import ./overlays/stalwart) ];
   };
 
   pkgsCuda = import nixpkgs {

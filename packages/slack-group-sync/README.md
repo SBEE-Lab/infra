@@ -10,7 +10,9 @@ revoked by editing Slack user groups. Runs on eta as `slack-group-sync.service`
 Only accounts that have a Slack source connection, and only:
 
 - membership of the three synced groups, adding before removing so a role change leaves no gap;
-- `sjanglab-pending`, removed once a synced group is granted;
+- membership of the task groups named in `TASK_GROUPS`, such as `orders=sjanglab-orders`, synced
+  the same way but granted on top of a role;
+- `sjanglab-pending`, removed once a role group is granted, so a task group alone approves no one;
 - activation: an account whose Slack user is deactivated is deactivated and marked with the
   attribute `slack-group-sync/deactivated`; it is reactivated only while that mark is present, so
   an account deactivated by hand stays deactivated.

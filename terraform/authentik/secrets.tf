@@ -13,3 +13,7 @@ data "sops_file" "rustfs_secrets" {
 data "sops_file" "paperless_secrets" {
   source_file = "./paperless-secrets.yaml"
 }
+
+data "sops_file" "bulwark_secrets" {
+  source_file = "./bulwark-secrets.yaml"
+}

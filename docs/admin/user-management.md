@@ -9,7 +9,7 @@
 
 사람 계정은 Terraform에 두지 않습니다. Terraform은 그룹·앱 접근 binding 같은 구조만 관리합니다.
 
-역할 그룹의 멤버는 Slack user group이 정하고, `sjanglab-admins`와 `sjanglab-office`는 Authentik UI에서 관리합니다.
+역할 그룹의 멤버는 Slack user group이 정하고, `sjanglab-admins`와 하는 일 그룹 `sjanglab-orders`, `sjanglab-receipts`는 Authentik UI에서 관리합니다.
 
 ______________________________________________________________________
 
@@ -141,7 +141,7 @@ Authentik은 웹 서비스(Nextcloud, Vaultwarden 등)의 SSO 인증과 앱별 �
 
 Slack user group에 넣기 전에 로그인한 사람은 `sjanglab-pending`에 머물며 어떤 앱도 쓸 수 없습니다. 승인 대기자는 Authentik UI의 `sjanglab-pending` 그룹에서 볼 수 있습니다. 가입은 SBEE Lab workspace의 Slack 계정만 가능합니다.
 
-Paperless 업무 담당자는 Authentik UI에서 `sjanglab-office`에 넣습니다. 이 그룹은 Paperless 접근만 더하므로 담당자는 Slack 역할 그룹에도 그대로 남습니다. 동기화는 이 그룹을 건드리지 않습니다.
+하는 일 그룹은 역할 그룹에 더해 넣습니다. 주문 담당자는 `sjanglab-orders`에 넣고, 영수증을 처리하는 담당자는 `sjanglab-receipts`에 넣습니다. 두 그룹은 [메일 서버](mail.md)의 공용 메일함을 열고, `sjanglab-receipts`는 Paperless도 엽니다. 담당자는 Slack 역할 그룹에도 그대로 남고, 동기화는 두 그룹을 건드리지 않습니다.
 
 ### 역할 변경
 
@@ -205,4 +205,5 @@ flowchart LR
 | `sjanglab-admins` | — | O | 전체 서비스 |
 | `sjanglab-researchers` | — | O | 앱 + Neko |
 | `sjanglab-students` | — | O | 앱 |
-| `sjanglab-office` | — | O | Paperless |
+| `sjanglab-orders` | — | O | `orders@` 메일함 |
+| `sjanglab-receipts` | — | O | `receipts@` 메일함, Paperless |

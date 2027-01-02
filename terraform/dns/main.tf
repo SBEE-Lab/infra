@@ -81,13 +81,23 @@ resource "cloudflare_dns_record" "mail" {
   type    = "A"
   ttl     = 300
   proxied = false
+  comment = "Reserved for webmail on eta"
+}
+
+resource "cloudflare_dns_record" "stalwart" {
+  zone_id = data.sops_file.secrets.data["CLOUDFLARE_ZONE_ID"]
+  name    = "stalwart.sjanglab.org"
+  content = cloudflare_dns_record.eta.content
+  type    = "A"
+  ttl     = 300
+  proxied = false
   comment = "Stalwart mail server on eta"
 }
 
 resource "cloudflare_dns_record" "mail_mx" {
   zone_id  = data.sops_file.secrets.data["CLOUDFLARE_ZONE_ID"]
   name     = "sjanglab.org"
-  content  = "mail.sjanglab.org"
+  content  = cloudflare_dns_record.stalwart.name
   type     = "MX"
   priority = 10
   ttl      = 300
