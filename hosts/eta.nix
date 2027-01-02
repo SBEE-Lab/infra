@@ -46,6 +46,7 @@ in
     ../modules/monitoring/proxy/edge.nix
     ../modules/monitoring/exporters/systemd-status.nix
     ../modules/nextcloud/edge.nix
+    ../modules/paperless/edge.nix
   ];
 
   disko.rootDisk = "/dev/vda";
